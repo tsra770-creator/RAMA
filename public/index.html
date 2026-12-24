@@ -6,146 +6,74 @@
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&family=Secular+One&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
-:root{--gold:#ffd23f;--gold2:#f59f00;--cream:#fff8dc;--ink:#2a0b3f;--red:#c1121f}
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;overflow:hidden}
-body{font:500 2vmin Rubik,Arial,sans-serif;color:#fff;text-align:center;background:radial-gradient(ellipse at 50% -10%,#6d28a8 0,#2c0f5c 40%,#0c0524 80%)}
-h1,h2,h3,.disp{font-family:'Secular One',Rubik,sans-serif;font-weight:400}
-button{font:700 2.4vmin Rubik,Arial;border:0;border-radius:99px;padding:.6em 1.6em;cursor:pointer;color:var(--ink);background:linear-gradient(#ffe680,var(--gold2));box-shadow:0 .25em #9a5b00,0 .4em 1em #0007}
-button:active{transform:translateY(.2em);box-shadow:0 .05em #9a5b00}
-button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
-input{font:500 max(18px,2.6vmin) Rubik,Arial;border:3px solid var(--gold);border-radius:99px;padding:.55em 1em;text-align:center;background:var(--cream);color:var(--ink);max-width:100%}
-
-/* ===== תפאורה ===== */
-.beam{position:fixed;top:-20vh;width:26vw;height:120vh;pointer-events:none;z-index:0;background:linear-gradient(#fff5c22b,#fff5c200 85%);clip-path:polygon(45% 0,55% 0,100% 100%,0 100%);transform-origin:top;mix-blend-mode:screen;animation:sway 7s ease-in-out infinite alternate}
-.beam.a1{left:5vw}.beam.a2{right:5vw;animation-delay:-3.5s}
-@keyframes sway{from{rotate:-14deg}to{rotate:14deg}}
-#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
-.velvet{background:repeating-linear-gradient(90deg,#3d0006 0,#a50f1c 1.6vw,#e0202f 2.3vw,#8d0b16 3.4vw,#3d0006 4.6vw)}
-.side{position:fixed;top:0;bottom:0;width:3.2vw;z-index:3;pointer-events:none;box-shadow:0 0 4vmin #000c}
-.side.l{left:0;border-radius:0 0 60% 0}.side.r{right:0;border-radius:0 0 0 60%}
-.valance{position:fixed;top:0;left:0;right:0;height:3.6vh;z-index:4;pointer-events:none;-webkit-mask:radial-gradient(3vw 1.8vh at 50% 0,#000 98%,#0000) 50% 100%/6vw 1.8vh repeat-x,linear-gradient(#000 0 0) top/100% calc(100% - 1.7vh) no-repeat;mask:radial-gradient(3vw 1.8vh at 50% 0,#000 98%,#0000) 50% 100%/6vw 1.8vh repeat-x,linear-gradient(#000 0 0) top/100% calc(100% - 1.7vh) no-repeat}
-.curtain{position:fixed;top:0;bottom:0;width:50.5vw;z-index:20;pointer-events:none;box-shadow:0 0 6vmin #000;transition:translate 1.3s cubic-bezier(.7,0,.25,1)}
-.curtain.l{left:0;translate:-101% 0}.curtain.r{right:0;translate:101% 0}
-body.closed .curtain{translate:0 0}
-.curtain:after{content:"";position:absolute;inset:auto 0 0;height:1.4vh;background:repeating-linear-gradient(90deg,var(--gold) 0 .5vw,var(--gold2) .5vw 1vw)}
-
-/* ===== מסגרת המסך ===== */
-#app{position:relative;z-index:1;height:100vh;height:100dvh;display:flex;flex-direction:column;gap:1.6vmin;padding:5vh 4.6vw 1.6vh;min-height:0}
+@font-face{font-family:Tamlil;font-weight:300;src:url(/fonts/FBTAMLIL-LIGHT.OTF);font-display:swap}
+@font-face{font-family:Tamlil;font-weight:400 600;src:url(/fonts/FBTAMLIL-REGULAR.OTF);font-display:swap}
+@font-face{font-family:Tamlil;font-weight:700 900;src:url(/fonts/FBTAMLIL-BLACK.OTF);font-display:swap}
+:root{--gold:#f5c542;--cyan:#00f0ff;--vio:#7c3aed;--bg:#070913}
+*{box-sizing:border-box;margin:0;padding:0}html,body{height:100%;overflow:hidden}
+body{font:400 2.2vmin Tamlil,Rubik,sans-serif;color:#fff;text-align:center;background:radial-gradient(90% 60% at 15% 0,#00f0ff26,#0000),radial-gradient(80% 70% at 90% 10%,#7c3aed4d,#0000),radial-gradient(70% 60% at 50% 110%,#f5c54226,#0000),var(--bg)}
+body:before{content:"";position:fixed;inset:45% -40% -30%;background:linear-gradient(#00f0ff22 1px,#0000 1px) 0 0/6vmin 6vmin,linear-gradient(90deg,#00f0ff22 1px,#0000 1px) 0 0/6vmin 6vmin;transform:perspective(60vh) rotateX(62deg);mask:linear-gradient(#0000,#000);animation:floor 3s linear infinite}@keyframes floor{to{background-position:0 6vmin}}
+h1,h2,h3{font-weight:900}
+#fx{position:fixed;inset:0;pointer-events:none}
+.side,.valance,.beam,.curtain,.stars{display:none}
+#app{position:relative;z-index:1;height:100dvh;display:flex;flex-direction:column;gap:2vmin;padding:3vmin 4vmin}
 .grow{flex:1;min-height:0;min-width:0}
-.pill{display:inline-flex;align-items:center;gap:.5em;background:#0006;border:2px solid #ffd23f88;border-radius:99px;padding:.35em 1.2em;font-weight:700;white-space:nowrap}
-.foot{display:flex;align-items:center;justify-content:space-between;gap:2vmin;min-height:7vh}
-.tools{position:fixed;left:4.2vw;top:4.4vh;z-index:15;display:flex;gap:.6vmin;opacity:.45}.tools:hover,.tools:focus-within{opacity:1}
-.tools button,.tools a{font-size:2vmin;width:2.4em;height:2.4em;padding:0;border-radius:50%;display:grid;place-items:center;background:#0008;color:#fff;box-shadow:none;text-decoration:none;border:1px solid #fff5}
-
-.logo{display:flex;justify-content:center;align-items:center;gap:1.5vmin;line-height:1.1}
-.logo h1{font-size:9vmin;color:var(--gold);text-shadow:0 .05em #d9480f,0 .1em #7a1f00,0 0 .5em #ffb30088;padding-inline:.2em;white-space:nowrap;max-width:60vw;overflow:hidden;text-overflow:ellipsis}
-.logo svg{height:9vmin;filter:drop-shadow(0 0 1.5vmin #ffd23f);animation:zap 2.4s infinite}
-@keyframes zap{0%,86%,100%{rotate:0deg;scale:1}90%{rotate:-12deg;scale:1.2}94%{rotate:8deg}}
-.marquee{position:relative;border-radius:3vmin;padding:1.4vmin}
-.marquee:before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1vmin;background:radial-gradient(circle,#fff 0 22%,#ffd23f 40%,#0000 55%) 0 0/2.4vmin 2.4vmin,#8a2c00;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:bulbs 1s steps(2) infinite}
-@keyframes bulbs{to{background-position:2.4vmin 2.4vmin}}
-
-/* ===== לובי ===== */
-.lobby{display:flex;gap:2vmin;min-height:0}
-.join{width:36vmin;flex:none;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1.3vmin;background:linear-gradient(#ffb627,#f26a00);color:var(--ink);border-radius:3vmin;box-shadow:0 0 4vmin #ffb30055,inset 0 0 0 .5vmin #ffe39a;padding:2vmin;font-size:2.3vmin;overflow:hidden}
-.join b.big{font:400 3.4vmin 'Secular One';background:var(--cream);border-radius:99px;padding:.15em .8em;max-width:100%;overflow-wrap:anywhere;line-height:1.3}
-#qr{background:#fff;padding:1vmin;border-radius:1.6vmin;width:22vmin;height:22vmin}#qr img,#qr canvas{width:100%!important;height:100%!important}
-.or{display:flex;align-items:center;gap:1vmin;width:80%;font-weight:700}.or:before,.or:after{content:"";flex:1;border-top:2px dashed var(--ink)}
-.hall{position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:var(--gap,8px);overflow:hidden}
-.seat{width:var(--w);height:var(--h);position:relative;flex:none}
-.seat svg{width:100%;height:100%;display:block}
-.seat.blank{opacity:.28;filter:saturate(.5)}
-.seat .nm{position:absolute;left:2%;right:2%;bottom:20%;background:linear-gradient(#fff3b0,#ffb627);color:#4a0d00;border-radius:99px;border:2px solid #fff;font:700 calc(var(--w)*.14)/1.35 Rubik;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-inline:.4em;box-shadow:0 0 calc(var(--w)*.12) var(--gold)}
-.seat .face{position:absolute;top:13%;left:50%;translate:-50% 0;font-size:calc(var(--w)*.36);line-height:1}
-.seat.new{animation:drop .7s cubic-bezier(.3,1.7,.5,1)}
-@keyframes drop{from{transform:translateY(-60%) scale(1.5);opacity:0}}
-
-/* ===== שאלה ===== */
-.meta{display:flex;justify-content:center;gap:1.5vmin;font-size:2.3vmin}
-.meta .joker{background:var(--red)}
-.qcard{background:linear-gradient(var(--cream),#ffeaa0);color:#7a1024;border-radius:2vmin;box-shadow:0 0 5vmin #ffd23f66,inset 0 0 0 .4vmin var(--gold);height:19vh;flex:none;display:flex;align-items:center;justify-content:center;padding:1.6vmin 3vmin;overflow:hidden;animation:down .5s}
-.qcard h2{font-size:6vmin;line-height:1.2;width:100%;overflow-wrap:anywhere}
-@keyframes down{from{translate:0 -4vh;opacity:0}}
-.mid{display:flex;gap:2vmin;min-height:0}
-.pic{width:34vw;flex:none;border-radius:2vmin;background:#0006;border:.5vmin solid var(--gold);overflow:hidden;display:flex}
-.pic img{width:100%;height:100%;object-fit:contain}
-.answers{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);gap:1.8vmin}
-.answers.n3{grid-template-columns:1fr 1fr 1fr}
-.a{position:relative;display:flex;align-items:center;gap:2vmin;padding:1.2vmin 2vmin;border-radius:3vmin;overflow:hidden;min-height:0;min-width:0;border:.45vmin solid #fff;box-shadow:inset 0 -1.2vmin #0003,inset 0 1vmin #fff3,0 1vmin 2vmin #0006;animation:rise .5s backwards;transition:scale .4s,opacity .4s,filter .4s}
-@keyframes rise{from{translate:0 6vh;opacity:0}}
-.c0{background:linear-gradient(#f43f5e,#be123c)}.c1{background:linear-gradient(#3b82f6,#1d4ed8)}.c2{background:linear-gradient(#f59e0b,#c2620a)}.c3{background:linear-gradient(#22c55e,#15803d)}
-.a .num{position:relative;z-index:1;flex:none;width:8vmin;height:8vmin;border-radius:50%;background:#fff;color:var(--ink);font:900 5vmin/8vmin Rubik;box-shadow:0 0 2vmin #fff8}
-.a .txt{position:relative;z-index:1;flex:1;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;font:400 4.6vmin/1.2 'Secular One';text-shadow:0 .08em #0006;overflow-wrap:anywhere}
-.a .pct{position:relative;z-index:1;flex:none;min-width:11vmin;font:900 3.6vmin Rubik;text-shadow:0 0 .4em #000}.a .pct small{display:block;font-size:2vmin;font-weight:700}
-.a .meter{position:absolute;inset:0 0 0 auto;width:0;background:#fff4;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
-.a.dim{opacity:.35;filter:saturate(.45);scale:.96}
-.a.win{outline:.8vmin solid var(--gold);animation:glow 1s infinite alternate}
-@keyframes glow{to{box-shadow:0 0 6vmin 1vmin var(--gold),inset 0 0 4vmin #fff6}}
-.a.win .num:after{content:"✔";position:absolute;inset:-12%;border-radius:50%;background:#16a34a;color:#fff;animation:pop .5s .2s backwards}
-@keyframes pop{from{scale:0}70%{scale:1.2}}
-.timer{--p:100%;width:13vh;height:13vh;flex:none;border-radius:50%;background:conic-gradient(#fff var(--p),#ffffff2e 0);display:grid;place-items:center}
-.timer i{width:82%;height:82%;border-radius:50%;background:radial-gradient(#ff4d5a,#a10f1c);display:grid;place-items:center;font:900 6vh Rubik;font-style:normal;font-variant-numeric:tabular-nums}
-.timer.hot{animation:beat .5s infinite alternate}@keyframes beat{to{scale:1.12;filter:drop-shadow(0 0 2vmin #ff2d3d)}}
-.online{width:13vh;height:13vh;flex:none;border-radius:50%;background:radial-gradient(#ffcd3c,#f08c00);border:.5vmin solid #fff;display:flex;flex-direction:column;justify-content:center;font:900 4.6vh/1 Rubik;animation:pulse 2s infinite}
-.online small{font-size:1.6vh;font-weight:700}
-@keyframes pulse{0%{box-shadow:0 0 0 0 #ffb300cc}80%,100%{box-shadow:0 0 0 2.5vmin #ffb30000}}
-.center{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4vmin;min-width:0}
-.truebar{display:flex;width:min(44vw,100%);height:5vh;border-radius:99px;overflow:hidden;background:#0007;border:.4vmin solid var(--gold);font:900 2.6vh/4.2vh Rubik}
-.truebar span{white-space:nowrap;overflow:hidden;transition:flex-grow 1.2s;flex:1 1 0}.truebar .yes{background:#16a34a}.truebar .no{background:#dc2626}
-.stars{position:fixed;inset:0;pointer-events:none;z-index:8;overflow:hidden}
-.star{position:absolute;bottom:-12vh;left:var(--x);display:flex;flex-direction:column;align-items:center;animation:fly 2.6s cubic-bezier(.2,.7,.5,1) forwards}
-.star svg{width:7vmin;animation:spin 2.6s linear}.star span{background:#ffb627;color:#4a0d00;border-radius:99px;padding:.1em .9em;font-weight:900;white-space:nowrap;box-shadow:0 0 2vmin var(--gold)}
-@keyframes fly{0%{translate:0 0;opacity:0}12%{opacity:1}75%{opacity:1}100%{translate:0 -38vh;opacity:0}}
-@keyframes spin{to{rotate:360deg}}
-
-/* ===== לוח שחקנים, מובילים, מנצחים ===== */
-.title{font-size:6vmin;color:var(--gold);text-shadow:0 .08em #7a1f00;line-height:1.1}
-.chip{width:var(--w);height:var(--h);flex:none;display:flex;align-items:center;justify-content:center;gap:.4em;border-radius:99px;font:700 var(--fs)/1 Rubik;padding-inline:.6em;border:.3vmin solid;animation:pop .5s backwards;min-width:0}
-.chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chip.ok{background:radial-gradient(#22c55e,#14672f);border-color:#a7ffbf;box-shadow:0 0 2vmin #3cff6e88}.chip.bad{background:#000a;border-color:#7f1d1d;color:#fca5a5}.chip.idle{background:#4c1d95;border-color:#a78bfa}
-.lb{position:relative;display:flex;flex-direction:column;justify-content:center;gap:1.1vmin;width:min(62vw,120vmin);margin-inline:auto}
-.row{flex:0 1 8vh;min-height:0;display:flex;align-items:center;gap:2vmin;padding-inline:2.4vmin;border-radius:99px;background:linear-gradient(90deg,#3b1578,#5b21b6);border:.3vmin solid #c4b5fd66;font:700 3.2vmin Rubik}
-.row.first{background:linear-gradient(90deg,#ffb627,#ffe680);color:var(--ink);border-color:#fff}
-.row .pl{width:2.2em;flex:none}.row .nm{flex:1;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row .gain{font-size:.75em;color:#86efac}.row.first .gain{color:#14532d}.row .sc{font-weight:900;min-width:3.5em;text-align:left;font-variant-numeric:tabular-nums}
-.podium{display:flex;justify-content:center;align-items:flex-end;gap:1.5vw}
-.step{width:24vw;display:flex;flex-direction:column;justify-content:flex-end;height:100%;min-height:0;visibility:hidden}
-.step.on{visibility:visible;animation:up 1s cubic-bezier(.3,1.5,.5,1)}
-@keyframes up{from{translate:0 40vh;opacity:0}}
-.step .who{font:400 4.4vmin 'Secular One';white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.step .box{border-radius:2vmin 2vmin 0 0;background:linear-gradient(#ffe680,#f08c00);color:var(--ink);font:900 3.4vmin Rubik;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4vmin;box-shadow:0 0 4vmin #ffb30066}
-.step .box b{font-size:8vmin;line-height:1}
-.step svg{height:14vh;margin-inline:auto;filter:drop-shadow(0 0 3vmin #ffd23f);flex:none}
-.rest{display:flex;justify-content:center;gap:1vmin;flex-wrap:wrap;max-height:11vh;overflow:hidden}.rest .pill{font-size:2vmin}
-
-/* ===== ספירה לאחור ===== */
-#over{position:fixed;inset:0;z-index:25;display:none;place-items:center;pointer-events:none}
-#over.on{display:grid}
-#over .n{font:400 38vmin/1 'Secular One';color:var(--gold);text-shadow:0 .04em #d9480f,0 0 .3em #000,0 0 .5em #ffb300;animation:count 1s both}
-#over .lbl{font:400 7vmin 'Secular One';text-shadow:0 0 1em #000,0 0 .3em #000}
-#over .jk{background:radial-gradient(#fff3b0,#ffb627);color:var(--red);border-radius:50%;width:66vmin;height:66vmin;display:flex;flex-direction:column;align-items:center;justify-content:center;font:400 8vmin 'Secular One';box-shadow:0 0 10vmin var(--gold);animation:pop .6s,beat .7s .6s infinite alternate}
-#over .jk b{font:900 20vmin/1 Rubik}
-@keyframes count{0%{scale:2.4;opacity:0}25%{scale:1;opacity:1}80%{opacity:1}100%{scale:.6;opacity:.2}}
-.conf{position:fixed;top:-3vh;width:1.1vmin;height:2vmin;z-index:30;pointer-events:none;animation:fall 3.2s cubic-bezier(.3,.2,.7,1) forwards}
-@keyframes fall{to{translate:var(--dx) 108vh;rotate:900deg}}
-
-/* ===== כניסה ושחקן בטלפון ===== */
+button{font:900 2.6vmin Tamlil,Rubik;border:1px solid #ffffff55;border-radius:1.6vmin;padding:.6em 1.5em;color:#fff;background:linear-gradient(135deg,#00f0ff44,#7c3aedaa);box-shadow:0 0 3vmin #7c3aed66;cursor:pointer}button:hover{filter:brightness(1.3)}
+input{font:700 max(18px,2.8vmin) Tamlil,Rubik;border:2px solid #00f0ff66;border-radius:14px;padding:.6em 1em;background:#0b0f1d;color:#fff;text-align:center;max-width:100%}
+.logo h1{font-size:9vmin;line-height:1.15;background:linear-gradient(120deg,var(--cyan),var(--vio),var(--gold),var(--cyan)) 0/300%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 3vmin #7c3aedaa);animation:flow 6s linear infinite}@keyframes flow{to{background-position:300%}}
+.glass,.pill,.qcard,.a,.list,.row{background:linear-gradient(145deg,#ffffff17,#ffffff05);border:1px solid #ffffff2b;backdrop-filter:blur(14px);box-shadow:0 1.5vmin 4vmin #0008,inset 0 1px #ffffff2b}
+.pill{display:inline-block;border-radius:99px;padding:.45em 1.4em;font-weight:700}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:2vmin;min-height:8vmin}
+.tools{position:fixed;left:1vmin;bottom:1vmin;z-index:15;display:flex;gap:.5vmin;opacity:.25}.tools:hover{opacity:1}.tools button,.tools a{width:2.6em;height:2.6em;padding:0;font-size:1.8vmin;border-radius:50%;background:#000a;color:#fff;display:grid;place-items:center;text-decoration:none}
+.ver{position:fixed;right:1vmin;bottom:.5vmin;opacity:.35;font-size:12px}
+.join{display:flex;justify-content:center;align-items:stretch;gap:3vmin}.join .glass{border-radius:3vmin;padding:2.5vmin 5vmin;display:flex;flex-direction:column;justify-content:center;font-size:3vmin}
+.join b{font-weight:900;font-size:6vmin;color:var(--cyan);text-shadow:0 0 3vmin #00f0ff99}.join .tel b{color:var(--gold);text-shadow:0 0 3vmin #f5c54299;font-size:7vmin}
+#qr{background:#fff;padding:1.2vmin;border-radius:2vmin;width:23vmin;height:23vmin;box-shadow:0 0 5vmin #00f0ff66}#qr img,#qr canvas{width:100%!important;height:100%!important}
+.names{display:flex;flex-wrap:wrap;gap:1.6vmin;justify-content:center;align-content:center;overflow:hidden}
+.names span{font-weight:900;font-size:3.4vmin;padding:.35em 1.1em;border-radius:1.4vmin;background:#0b0f1dcc;border:2px solid var(--cyan);box-shadow:0 0 2.5vmin #00f0ff66,inset 0 0 2vmin #7c3aed66;animation:zoom .6s cubic-bezier(.2,2,.4,1)}@keyframes zoom{from{scale:0;rotate:-8deg}}
+.count{font-weight:900;font-size:5vmin;color:var(--gold)}
+.meta{display:flex;justify-content:center;gap:1.5vmin}
+.stage{display:flex;gap:2.5vmin}.col{display:flex;flex-direction:column;gap:2.5vmin}
+.qcard{height:22vh;flex:none;display:flex;align-items:center;justify-content:center;border-radius:3vmin;padding:2vmin 4vmin;border:2px solid #0000;background:linear-gradient(#0d1124f2,#0d1124f2) padding-box,linear-gradient(120deg,var(--cyan),var(--vio),var(--gold),var(--cyan)) border-box 0/300%;animation:flow 6s linear infinite,up .5s}.qcard h2{font-size:6.5vmin;line-height:1.2;width:100%}
+@keyframes up{from{translate:0 4vh;opacity:0}}
+.answers{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);gap:2vmin}
+.a{--k:#00f0ff;position:relative;overflow:hidden;min-height:0;border-radius:2.6vmin;padding:1.2vmin 2vmin;display:flex;align-items:center;gap:2vmin;border-color:var(--k);animation:up .5s backwards;transition:.5s}
+.c1{--k:#a855f7}.c2{--k:#f5c542}.c3{--k:#f43f8e}
+.a .num{flex:none;width:9vmin;height:9vmin;border-radius:2vmin;background:var(--k);color:var(--bg);font:900 6vmin/9vmin Tamlil,Rubik;box-shadow:0 0 3vmin var(--k)}
+.a .txt{flex:1;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;font-weight:900;font-size:5vmin}
+.a .pct{font-weight:900;font-size:4vmin;color:var(--k)}
+.a .meter{position:absolute;bottom:0;right:0;height:1vmin;width:0;background:var(--k);transition:width 1.2s}
+.a .first{position:absolute;bottom:1.6vmin;left:2vmin;right:2vmin;display:flex;gap:1vmin;justify-content:center}.first em{font-style:normal;font-weight:700;font-size:2.2vmin;background:#000a;border:1px solid var(--k);border-radius:99px;padding:.1em 1em;animation:zoom .5s .5s backwards}
+.a.dim{opacity:.35;scale:.97}.a.win{border-width:.5vmin;border-color:#10b981;background:linear-gradient(135deg,#10b98166,#0b0f1dee);animation:win 1s infinite alternate}.a.win .num{background:#10b981}@keyframes win{to{box-shadow:0 0 6vmin #10b981,inset 0 0 4vmin #10b98188}}
+.list{width:24vw;flex:none;border-radius:3vmin;padding:2vmin;display:flex;flex-direction:column;gap:1vmin;overflow:hidden;border-color:#10b98188}.list h3{font-size:3.6vmin;color:#34d399}
+.list div{display:flex;justify-content:space-between;gap:1vmin;background:#10b98122;border-radius:1.2vmin;padding:.5em 1em;font-weight:700;animation:slide .5s backwards}.list div small{color:#a7f3d0}@keyframes slide{from{translate:-6vw 0;opacity:0}}
+.timer{--p:100%;width:13vmin;height:13vmin;border-radius:50%;background:conic-gradient(var(--cyan),var(--vio) var(--p),#ffffff1a 0);display:grid;place-items:center;filter:drop-shadow(0 0 2vmin #00f0ff88)}.timer i{width:84%;height:84%;border-radius:50%;background:var(--bg);display:grid;place-items:center;font:900 6vmin Tamlil,Rubik}.timer.hot{animation:beat .5s infinite alternate;filter:drop-shadow(0 0 3vmin #ef4444)}@keyframes beat{to{scale:1.15}}
+.online{font-weight:900;font-size:5vmin;color:var(--gold);min-width:13vmin}.online small{display:block;font-size:2vmin;color:#fff9}
+.title{font-size:8vmin;color:var(--gold);text-shadow:0 0 4vmin #f5c54288}
+.lb{display:flex;flex-direction:column;justify-content:center;gap:1.2vmin;width:min(70vw,130vmin);margin-inline:auto}
+.row{display:flex;align-items:center;gap:3vmin;padding:0 3vmin;flex:0 1 8.5vh;border-radius:1.8vmin;font-weight:900;font-size:3.6vmin}.row.first{border-color:var(--gold);box-shadow:0 0 4vmin #f5c54288;background:linear-gradient(90deg,#f5c54244,#ffffff08)}.row .pl{width:2em;color:var(--cyan)}.row .nm{flex:1;text-align:right}.row .gain{color:#34d399}
+#over{position:fixed;inset:0;z-index:25;display:none;place-items:center;pointer-events:none;background:#070913cc}#over.on{display:grid}
+.cd{font-weight:900;font-size:50vmin;line-height:1;text-shadow:0 0 4vmin var(--cyan),0 0 14vmin var(--vio),.04em .04em var(--vio),-.04em -.02em var(--cyan);animation:slam 1s both}@keyframes slam{0%{scale:5;opacity:0;filter:blur(3vmin)}25%{scale:1;opacity:1;filter:none}80%{opacity:1}100%{scale:.3;opacity:0}}
+.wave{position:fixed;left:50%;top:50%;width:30vmin;height:30vmin;margin:-15vmin;border-radius:50%;border:1vmin solid var(--cyan);box-shadow:0 0 5vmin var(--cyan);animation:wave 1s ease-out forwards;pointer-events:none;z-index:26}@keyframes wave{to{scale:7;opacity:0}}
+/* ceremony */
+.cer{position:fixed;inset:0;z-index:12;overflow:hidden;background:radial-gradient(80% 60% at 50% 100%,#4c1dff88,#0000),#08041c}
+.cer .ray{position:absolute;top:-10vh;width:20vw;height:125vh;left:var(--x);background:linear-gradient(#fff6,#fff0);clip-path:polygon(46% 0,54% 0,100% 100%,0 100%);transform-origin:top;mix-blend-mode:screen;animation:sweep 3.5s var(--d) infinite alternate ease-in-out}@keyframes sweep{from{rotate:-26deg}to{rotate:26deg}}
+.md{position:absolute;top:0;left:var(--x);translate:-50% 0;width:18vw;display:flex;flex-direction:column;align-items:center}
+.md .hang{display:flex;flex-direction:column;align-items:center;translate:0 -110vh}.md.on .hang{animation:drop 1.3s cubic-bezier(.25,1.45,.4,1) forwards,swing 4s 1.3s ease-in-out infinite;transform-origin:50% 0}@keyframes drop{to{translate:0 0}}@keyframes swing{50%{rotate:1.6deg}}
+.md .rib{width:4.5vw;height:var(--l);background:linear-gradient(90deg,#312e81 30%,#fff 30% 70%,#312e81 70%)}
+.disc{position:relative;width:var(--s);height:var(--s);border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:calc(var(--s)*.55);color:#0007;background:conic-gradient(var(--m),#fff,var(--m),#0005,var(--m),#fff,var(--m));box-shadow:0 0 6vmin var(--m)}.disc:before{content:"";position:absolute;inset:9%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--m) 65%)}.disc span{position:relative}
+.plate{margin-top:3vmin;width:100%;padding:1.4vmin 2vmin;background:linear-gradient(#2e1a8f,#0d0630);clip-path:polygon(0 0,100% 0,91% 50%,100% 100%,0 100%,9% 50%);font-weight:900;font-size:4vmin;line-height:1.15;border-block:3px solid var(--m)}.plate small{display:block;font-size:2.2vmin;color:var(--m)}.md.p0 .plate{background:linear-gradient(#fff,#e2e8f0);color:#1e1065;font-size:5.4vmin}
+.ghost{position:absolute;top:var(--l);left:50%;translate:-50% 0;width:var(--s);height:var(--s);border:3px dashed #fff3;border-radius:50%;display:grid;place-items:center;font-size:6vmin;color:#fff4}.md.on .ghost{display:none}
+.md.p0.on:before{content:"";position:absolute;width:110vmax;height:110vmax;top:calc(var(--l) + var(--s)/2 - 55vmax);z-index:-1;background:repeating-conic-gradient(#f5c54233 0 6deg,#0000 6deg 14deg);border-radius:50%;mask:radial-gradient(#000,#0000 65%);animation:spin 20s linear infinite}@keyframes spin{to{rotate:360deg}}
+.cer h2{position:absolute;bottom:8vh;inset-inline:0;font-size:11vmin;text-shadow:0 0 5vmin #a855f7}.cer .foot{position:absolute;bottom:1vmin;inset-inline:0;justify-content:center}
+.spot{position:fixed;inset:0;z-index:24;display:grid;place-content:center;gap:2vmin;background:radial-gradient(circle,#2e1a8fee,#000 75%)}.spot small{font-weight:700;font-size:8vmin;color:var(--gold)}.spot b{font-size:17vmin;line-height:1.1;animation:slam2 .7s cubic-bezier(.2,1.6,.4,1);text-shadow:0 0 6vmin var(--gold),0 0 12vmin var(--vio)}@keyframes slam2{from{scale:4;opacity:0}}
+.flash{position:fixed;inset:0;background:#fff;z-index:28;pointer-events:none;animation:fl .8s forwards}@keyframes fl{to{opacity:0}}
+.quake{animation:q .5s}@keyframes q{20%,60%{translate:-1vmin .8vmin}40%,80%{translate:1vmin -.8vmin}}
 .gate{margin:auto;display:flex;flex-direction:column;align-items:center;gap:2.4vmin}
-body.phone #app{padding:12px;gap:10px;font-size:18px}
-body.phone .side,body.phone .valance,body.phone .curtain,body.phone .beam{display:none}
-body.phone h1{font-size:64px;color:var(--gold);text-shadow:0 .06em #d9480f}
-body.phone h2{font-size:26px}
-body.phone button{font-size:20px}
-.me{display:flex;justify-content:space-between;gap:8px}
-.pad{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:10px}
-.pad .a{flex-direction:column;justify-content:center;gap:8px;padding:10px;box-shadow:inset 0 -8px #0003;border-width:3px;color:#fff;border-radius:20px;font:400 clamp(22px,7vw,40px)/1.2 'Secular One';overflow-wrap:anywhere;min-width:0}
-.pad .a:active{scale:.96}
-.pad .num{width:44px;height:44px;font:900 26px/44px Rubik}
-.pad .txt{flex:0 1 auto;height:auto;font:inherit}
-.res{font:900 96px/1 Rubik}
-
-@media(orientation:portrait){body:not(.phone) .lobby{flex-direction:column}body:not(.phone) .join{width:100%}body:not(.phone) .answers,body:not(.phone) .answers.n3{grid-template-columns:1fr}body:not(.phone) .mid{flex-direction:column}body:not(.phone) .pic{width:100%;height:25vh}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}}
+body.phone #app{padding:14px;gap:12px;font-size:19px}body.phone h1{font-size:46px}body.phone h2{font-size:28px}body.phone button{font-size:22px}
+.me{display:flex;justify-content:space-between;gap:8px}.pad{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:12px}
+.pad .a{flex-direction:column;justify-content:center;color:#fff;border-width:3px}.pad .a .num{width:48px;height:48px;font-size:32px;line-height:48px}.pad .a .txt{flex:0;height:auto;font-size:clamp(22px,7vw,40px)}
+.res{font-size:96px}
 </style>
 <body>
 <i class="beam a1"></i><i class="beam a2"></i><canvas id="fx"></canvas>
@@ -220,7 +148,7 @@ let timers=[],seen=new Set(),done=new Set(),ceremony='';
 const later=(f,ms)=>timers.push(setTimeout(f,ms));
 const cmd=c=>post('/admin',{key,cmd:c});
 const nextBtn=t=>`<button onclick="cmd('next')">${t}</button>`;
-const logo=t=>`<div class="logo">${BOLT}<h1>${esc(t)}</h1>${BOLT}</div>`;
+const logo=t=>`<div class="logo"><h1>${esc(t)}</h1></div>`;
 function tools(){if($('.tools'))return;document.body.insertAdjacentHTML('beforeend',`<div class="tools"><button title="השתקה" aria-label="השתקה" id="mute">${muted?'🔇':'🔊'}</button><button title="מסך מלא" aria-label="מסך מלא" id="full">⛶</button><a title="ניהול" aria-label="ניהול" href="/admin" target="_blank">⚙</a></div>`);
   $('#mute').onclick=e=>{muted=!muted;store('muted',muted?'1':'0',localStorage);if(out)out.gain.value=muted?0:1;e.currentTarget.textContent=muted?'🔇':'🔊';e.currentTarget.blur();};
   $('#full').onclick=e=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();e.currentTarget.blur();};}
@@ -270,7 +198,7 @@ function board(s){
   app.innerHTML=`<h2 class="title">${s.players.filter(p=>p.ok).length} מתוך ${s.count} צדקו</h2><div class="hall grow" data-ar="3.2" data-max="${Math.round(innerWidth*.2)}">${[...s.players].sort((a,b)=>a.name.localeCompare(b.name,'he')).map((p,k)=>`<div class="chip ${p.ok?'ok':p.done?'bad':'idle'}" style="animation-delay:${Math.min(k*.04,1.5)}s">${p.ok?'✔':p.done?'✖':'–'}<span>${esc(p.name)}</span></div>`).join('')}</div>
   <div class="foot"><span></span>${nextBtn('לטבלת המובילים ◀')}<span></span></div>`;refit();
 }
-const lbRow=(p,k)=>`<div class="row ${k?'':'first'}" data-id="${esc(p.id)}"><span class="pl">${['🥇','🥈','🥉'][k]||k+1}</span><span class="nm">${esc(p.name)} ${p.phone?'📞':''} ${p.streak>1?`🔥${p.streak}`:''}</span><span class="gain">${p.gain?'+'+p.gain:''}</span><span class="sc">${p.score-p.gain}</span></div>`;
+const lbRow=(p,k)=>`<div class="row ${k?'':'first'}" data-id="${esc(p.id)}"><span class="pl">${k+1}</span><span class="nm">${esc(p.name)} </span><span class="gain">${p.gain?'+'+p.gain:''}</span><span class="sc">${p.score-p.gain}</span></div>`;
 function leaders(s){
   const top=s.players.slice(0,8);
   app.innerHTML=`<h2 class="title">🏆 המובילים</h2><div class="lb grow">${top.map(lbRow).join('')}</div><div class="foot"><span></span>${nextBtn(s.i+1<s.total?'לשאלה הבאה ◀':'לטקס המנצחים 🎉')}<span></span></div>`;
@@ -363,33 +291,6 @@ if(host){
 } else {document.body.classList.add('phone');connect();}
 onhashchange=()=>location.reload();
 </script>
-<style>
-body{background:radial-gradient(ellipse at 50% 0,#1d2a78,#0b0f33 55%,#04050f)}
-.side,.valance,.beam,.stars{display:none!important}
-.curtain.velvet{background:linear-gradient(160deg,#141c5c,#05061a)}.curtain:after{width:.4vmin}
-body:before{content:"";position:fixed;inset:-30%;pointer-events:none;background:radial-gradient(35% 30% at 30% 35%,#7c3aed55,#0000),radial-gradient(30% 30% at 70% 60%,#06b6d444,#0000),radial-gradient(25% 25% at 55% 25%,#f59e0b33,#0000);animation:aurora 14s ease-in-out infinite alternate}
-@keyframes aurora{to{transform:translate(8%,5%) rotate(20deg) scale(1.15)}}
-.logo svg{display:none}.logo h1{background:linear-gradient(100deg,#fff 20%,#ffd23f 40%,#ff7a18 55%,#fff 75%) 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;animation:shine 5s linear infinite}@keyframes shine{to{background-position:250% 0}}
-.qcard,.pill,.row{backdrop-filter:blur(10px)}
-.qcard{background:linear-gradient(135deg,#ffffff1f,#ffffff08);color:#fff;border:1px solid #ffffff44;box-shadow:0 0 6vmin #6366f155,inset 0 1px #fff6}
-.a{border:1px solid #fff5;border-radius:2.4vmin;box-shadow:0 1.5vmin 4vmin #0007,inset 0 1px #fff7}
-.pill{background:#ffffff14;border:1px solid #ffffff33}
-.join2{display:flex;justify-content:center;align-items:center;gap:4vmin;flex-wrap:wrap}
-.glass{background:#ffffff12;border:1px solid #ffffff33;border-radius:3vmin;padding:2.4vmin 4vmin;font-size:2.6vmin}.glass b{display:block;font:400 6vmin 'Secular One';color:#ffd23f}
-.names{display:flex;flex-wrap:wrap;gap:1.4vmin;justify-content:center;align-content:center;overflow:hidden}
-.names span{background:linear-gradient(135deg,#4f46e5,#7c3aed);border-radius:99px;padding:.4em 1.2em;font:700 2.8vmin Rubik;box-shadow:0 0 2.5vmin #7c3aed88;animation:pop .5s,bob 4s ease-in-out infinite}@keyframes bob{50%{translate:0 -.8vmin}}
-.cd{font:400 45vmin/1 'Secular One';color:#fff;text-shadow:0 0 4vmin #ffd23f,0 0 12vmin #ff7a18;animation:slam 1s both}
-@keyframes slam{0%{scale:4;opacity:0;rotate:-12deg}25%{scale:1;opacity:1;rotate:0deg}85%{opacity:1}100%{scale:.4;opacity:0}}
-.ring{position:fixed;left:50%;top:50%;width:30vmin;height:30vmin;margin:-15vmin;border-radius:50%;border:1vmin solid #ffd23f;animation:ring 1s ease-out forwards}@keyframes ring{to{scale:5;opacity:0;border-width:.1vmin}}
-.cer{display:flex;justify-content:center;align-items:flex-start;gap:2vw;height:64vh}
-.md{width:17vw;display:flex;flex-direction:column;align-items:center;visibility:hidden}.md.on{visibility:visible;animation:hang 1.4s cubic-bezier(.3,1.5,.5,1)}@keyframes hang{from{translate:0 -80vh}}
-.md i{width:4vw;height:var(--l);background:linear-gradient(90deg,#4338ca 33%,#fff 33% 66%,#4338ca 66%)}
-.md .disc{width:var(--d);height:var(--d);border-radius:50%;display:grid;place-items:center;font:900 calc(var(--d)*.5) Rubik;color:#0008;background:radial-gradient(circle at 35% 30%,#fff,var(--m) 60%);border:1vmin solid var(--m);box-shadow:0 0 5vmin var(--m)}
-.md .plate{margin-top:2vmin;width:100%;border-radius:2vmin;padding:1.2vmin;background:#ffffff18;border:2px solid var(--m);font:400 3.2vmin 'Secular One';overflow-wrap:anywhere}
-.spot{position:fixed;inset:0;z-index:24;display:grid;place-content:center;background:radial-gradient(circle,#1e1b4bee,#000f 75%);animation:fadein .4s}@keyframes fadein{from{opacity:0}}
-.spot small{font:400 7vmin 'Secular One';color:#ffd23f}.spot b{font:400 13vmin/1.2 'Secular One';animation:slam2 .8s .9s both;text-shadow:0 0 6vmin #ffd23f}@keyframes slam2{from{scale:3;opacity:0}}
-.spot.first:before{content:"";position:fixed;inset:-50%;background:repeating-conic-gradient(#ffd23f33 0 8deg,#0000 8deg 16deg);animation:spin 12s linear infinite}.spot>*{position:relative}
-</style>
 <script>
 /* ===== music: a small step sequencer, one mood per part of the game ===== */
 {const N=m=>440*2**((m-69)/12);
@@ -402,36 +303,56 @@ music=name=>{if(name===loopName)return;loopName=name;clearInterval(loop);const t
   if(b)tone(N(b),.22,0,'sawtooth',.045);if(l)tone(N(l),.18,0,'triangle',.07);if(i%t.hat===0)noise(.04,0,.04,7000);if(i%t.kick===0)tone(140,.16,0,'sine',.25,45);
   if(hot){tone(N(93),.05,0,'square',.05);tone(N(93),.05,.12,'square',.05);}i++;};
  loop=setInterval(step,t.ms);};}
+document.body.insertAdjacentHTML('beforeend','<div class="ver">גרסה 6</div>');
 lobby=(s,first)=>{
-  if(first){app.innerHTML=`${logo(s.title)}<div class="join2"><div id="qr"></div><div class="glass">היכנסו לאתר<b dir="ltr">${esc(location.host)}</b></div><div class="glass" id="dial"></div></div><div class="names grow" id="names"></div><div class="foot"><span class="pill" id="cnt"></span><span id="go"></span><span class="pill" id="info"></span></div>`;
+  if(first){app.innerHTML=`${logo(s.title)}<div class="join"><div id="qr"></div><div class="glass">היכנסו לאתר<b dir="ltr">${esc(location.host)}</b></div><div class="glass tel" id="dial"></div></div><div class="names grow" id="names"></div><div class="foot"><span class="count" id="cnt"></span><span id="go"></span><span class="pill" id="info"></span></div>`;
     if(window.QRCode)new QRCode($('#qr'),{text:location.origin,width:400,height:400});seen=new Set(s.players.map(p=>p.id));}
   $('#dial').hidden=!s.phoneNumber;$('#dial').innerHTML=`או חייגו<b dir="ltr">${esc(s.phoneNumber)}</b>`;
   $('#names').innerHTML=s.players.map(p=>`<span>${esc(p.name)}</span>`).join('');
   if(s.players.some(p=>!seen.has(p.id)))sfx.join();seen=new Set(s.players.map(p=>p.id));
-  $('#cnt').textContent=`${s.count} משתתפים`;$('#go').innerHTML=s.total?nextBtn('▶ מתחילים'):'';$('#info').textContent=s.total?`${s.total} שאלות`:'טענו חידון בממשק הניהול';
+  $('#cnt').textContent=`${s.count} משתתפים`;$('#go').innerHTML=s.total?nextBtn('מתחילים ◀'):'';$('#info').textContent=s.total?`${s.total} שאלות`:'טענו חידון בממשק הניהול';
 };
+question=s=>{
+  const rev=s.phase==='reveal',c=s.q.correct,total=s.dist?s.dist.reduce((a,b)=>a+b,0):0,poll=c<0;
+  const fast=[...s.players].sort((a,b)=>a.took-b.took),good=fast.filter(p=>p.ok);
+  app.innerHTML=`${meta(s)}<div class="stage grow"><div class="col grow"><div class="qcard"><h2>${esc(s.q.text)}</h2></div>
+  <div class="answers grow">${s.q.options.map((o,k)=>`<div class="a c${k} ${!rev||poll?'':c===k?'win':'dim'}" style="animation-delay:${rev?0:k*.12}s"><span class="num">${k+1}</span><span class="txt">${esc(o)}</span>${rev?`<span class="pct">${total?Math.round(s.dist[k]/total*100):0}%</span><i class="meter" style="width:${total?s.dist[k]/total*100:0}%"></i><div class="first">${fast.filter(p=>p.choice===k).slice(0,2).map((p,i)=>`<em>${i+1}. ${esc(p.name)}</em>`).join('')}</div>`:''}</div>`).join('')}</div></div>
+  ${rev&&!poll?`<aside class="list"><h3>ענו נכון (${good.length})</h3>${good.slice(0,11).map((p,i)=>`<div style="animation-delay:${i*.09}s"><span>${esc(p.name)}</span><small>${(p.took/1000).toFixed(1)} שנ'</small></div>`).join('')}${good.length>11?`<p>ועוד ${good.length-11}</p>`:''}</aside>`:''}</div>
+  <div class="foot">${rev?`<button onclick="cmd('top')">מי מוביל?</button>${nextBtn(s.i+1<s.total?'לשאלה הבאה ◀':'לטקס המנצחים ◀')}<span></span>`:`<div class="timer" id="timer"><i></i></div>${nextBtn('חשיפת התשובה')}<div class="online"><span id="ans"></span><small>ענו</small></div>`}</div>`;
+  refit();
+};
+const baseLeaders=leaders;leaders=s=>{baseLeaders(s);app.querySelector('.foot span').innerHTML='<button onclick="cmd(\'top\')">חזרה לשאלה</button>';music('top');};
 answered=s=>{const a=$('#ans');if(a)a.textContent=`${s.answered}/${s.count}`;};
-countdown=s=>{app.innerHTML='';over.classList.add('on');
-  const total=Math.ceil(s.left/1000);
-  for(let k=0;k<total;k++){const n=total-k;later(()=>{over.innerHTML=n>3?'<div class="cd" style="font-size:14vmin">מוכנים?</div>':`<i class="ring"></i><i class="ring" style="animation-delay:.2s"></i><div class="cd">${n}</div>`;tone(n>3?330:440+(3-n)*220,.6,0,'sawtooth',.14);tone(120,.4,0,'sine',.4,40);noise(.4,0,.1,900);},k*1000);}
-};
-function firework(){const x=10+Math.random()*80,y=10+Math.random()*50,h=Math.random()*360;noise(.3,0,.12,700);
-  for(let i=0;i<36;i++){const e=document.createElement('i'),a=i/36*6.283,r=10+Math.random()*16;e.style.cssText=`position:fixed;left:${x}vw;top:${y}vh;width:.9vmin;height:.9vmin;border-radius:50%;z-index:30;pointer-events:none;background:hsl(${h} 100% 68%);box-shadow:0 0 1.5vmin hsl(${h} 100% 60%)`;document.body.append(e);
-    e.animate([{},{transform:`translate(${Math.cos(a)*r}vmin,${Math.sin(a)*r+6}vmin)`,opacity:0}],{duration:1400,easing:'cubic-bezier(.1,.7,.4,1)',fill:'forwards'}).onfinish=()=>e.remove();}}
+const wave=()=>{const e=document.createElement('i');e.className='wave';document.body.append(e);setTimeout(()=>e.remove(),1100);};
+countdown=s=>{app.innerHTML='';over.classList.add('on');const total=Math.ceil(s.left/1000);
+  for(let k=0;k<total;k++){const n=total-k;later(()=>{over.innerHTML=`<div class="cd" ${n>3?'style="font-size:18vmin"':''}>${n>3?'מתחילים!':n}</div>`;wave();setTimeout(wave,180);tone(n>3?220:330+(3-n)*220,.7,0,'sawtooth',.14);tone(150,.5,0,'sine',.45,35);noise(.5,0,.12,800);},k*1000);}};
+/* particles on one canvas: confetti cannons and fireworks */
+const pc=document.createElement('canvas');pc.style.cssText='position:fixed;inset:0;z-index:27;pointer-events:none';document.body.append(pc);
+let parts=[],running=false;
+function burst(x,y,n,speed,angle,spread,hue,g){for(let i=0;i<n;i++){const a=angle+(Math.random()-.5)*spread,v=speed*(.35+Math.random()*.65);parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,h:hue??Math.random()*360,g,life:1,r:Math.random()*6,s:g>.2?10:4});}
+  if(!running){running=true;requestAnimationFrame(tick);}}
+function tick(){const c=pc.getContext('2d');if(pc.width!==innerWidth){pc.width=innerWidth;pc.height=innerHeight;}c.clearRect(0,0,pc.width,pc.height);
+  parts=parts.filter(p=>p.life>0&&p.y<pc.height+40);for(const p of parts){p.vx*=.975;p.vy=p.vy*.975+p.g;p.x+=p.vx;p.y+=p.vy;p.life-=p.g>.2?.006:.015;p.r+=.2;c.globalAlpha=Math.max(0,p.life);c.fillStyle=`hsl(${p.h} 100% 65%)`;
+    if(p.g>.2)c.fillRect(p.x,p.y,p.s,p.s*Math.abs(Math.cos(p.r))*1.6+1);else{c.beginPath();c.arc(p.x,p.y,p.s*p.life+1,0,7);c.fill();}}
+  if(parts.length)requestAnimationFrame(tick);else{running=false;c.clearRect(0,0,pc.width,pc.height);}}
+confetti=(n=140)=>{const w=innerWidth,h=innerHeight;burst(0,h,n/2,h/22,-1.1,.8,null,.35);burst(w,h,n/2,h/22,-2.04,.8,null,.35);};
+function firework(){const x=innerWidth*(.08+Math.random()*.84),y=innerHeight*(.08+Math.random()*.45),h=Math.random()*360;burst(x,y,110,13,0,6.29,h,.08);burst(x,y,30,5,0,6.29,50,.05);noise(.35,0,.14,600);tone(90,.3,0,'sine',.25,40);}
+const flash=()=>{const f=document.createElement('i');f.className='flash';document.body.append(f);setTimeout(()=>f.remove(),900);app.classList.add('quake');setTimeout(()=>app.classList.remove('quake'),500);};
 winners=(s,animate)=>{
-  const t=s.players,M=['#ffc21a','#cbd5e1','#e08a4a','#a78bfa','#67e8f9'],NAMES=['ראשון','שני','שלישי','רביעי','חמישי'];
   document.querySelectorAll('.spot').forEach(e=>e.remove());
-  app.innerHTML=`${logo('המנצחים')}<div class="cer grow">${[3,1,0,2,4].filter(i=>t[i]).map(i=>`<div class="md" data-p="${i}" style="--m:${M[i]};--d:${i?i<3?'12vmin':'10vmin':'17vmin'};--l:${[9,14,17,21,21][i]}vh"><i></i><div class="disc">${i+1}</div><div class="plate">${esc(t[i].name)}<br>${t[i].score}</div></div>`).join('')}</div><div class="foot"><span></span><button onclick="cmd('restart')">משחק חוזר</button><button onclick="cmd('reset')">משחק חדש</button></div>`;
+  const t=s.players,P=[[50,'#f5c542','19vmin','15vh','ראשון'],[70,'#cbd5e1','15vmin','13vh','שני'],[30,'#e08a4a','14vmin','14vh','שלישי'],[90,'#a78bfa','12vmin','21vh','רביעי'],[10,'#38bdf8','12vmin','21vh','חמישי']];
+  app.innerHTML=`<div class="cer">${[8,38,68].map((x,i)=>`<i class="ray" style="--x:${x}%;--d:-${i*1.3}s"></i>`).join('')}${P.map((p,i)=>t[i]?`<div class="md p${i}" data-p="${i}" style="--x:${p[0]}%;--m:${p[1]};--s:${p[2]};--l:${p[3]}"><div class="ghost">${i+1}</div><div class="hang"><i class="rib"></i><div class="disc"><span>${i+1}</span></div><div class="plate"><small>מקום ${p[4]}</small>${esc(t[i].name)}<small>${t[i].score} נקודות</small></div></div></div>`:'').join('')}<h2>המנצחים</h2><div class="foot"><button onclick="cmd('restart')">משחק חוזר</button><button onclick="cmd('reset')">משחק חדש</button></div></div>`;
   const show=i=>app.querySelector(`.md[data-p="${i}"]`)?.classList.add('on');
   if(!animate){[0,1,2,3,4].forEach(show);return;}
-  let at=300;
-  [4,3,2,1,0].filter(i=>t[i]).forEach(i=>{const roll=i?1.2:3,hold=i?2200:5000;let el;
-    later(()=>{music('');el=document.createElement('div');el.className='spot'+(i?'':' first');el.innerHTML=`<small>${i?'':'👑 '}במקום ה${NAMES[i]}</small>`;document.body.append(el);sfx.roll(roll);},at);
-    later(()=>{el.insertAdjacentHTML('beforeend',`<b>${esc(t[i].name)}</b><small>${t[i].score} נקודות</small>`);sfx.reveal();confetti(i?60:350);if(!i){sfx.fanfare();sfx.applause();for(let k=0;k<14;k++)later(firework,k*350);}},at+roll*1000);
-    at+=roll*1000+hold;later(()=>{el.remove();show(i);tone(880,.4);},at);at+=900;});
-  later(()=>{music('win');for(let k=0;k<20;k++)later(firework,k*600);},at);
+  let at=1200;music('');
+  [4,3,2,1,0].filter(i=>t[i]).forEach(i=>{const roll=i?1.6:4.5;
+    later(()=>{sfx.roll(roll);if(!i){const e=document.createElement('div');e.className='spot';e.innerHTML='<small>והמקום הראשון הולך אל…</small>';document.body.append(e);[0,1,2,3].forEach(k=>later(()=>{wave();tone(70,.4,0,'sine',.5,35);},k*1000));}},at);
+    at+=roll*1000;
+    later(()=>{flash();sfx.reveal();if(i){show(i);confetti(120);if(i<3)firework();}else{const e=$('.spot');e.innerHTML=`<small>אלוף החידון</small><b>${esc(t[0].name)}</b><small>${t[0].score} נקודות</small>`;sfx.fanfare();sfx.applause();confetti(500);for(let k=0;k<12;k++)later(firework,k*300);}},at);
+    at+=i?2300:4800;});
+  later(()=>{$('.spot')?.remove();flash();show(0);music('win');confetti(400);for(let k=0;k<40;k++)later(firework,k*450);for(let k=1;k<6;k++)later(()=>confetti(160),k*2500);},at);
 };
-const baseLeaders=leaders;leaders=s=>{baseLeaders(s);music('top');};
-const baseScreen=screen;screen=s=>{if(s.phase!=='end')document.querySelectorAll('.spot').forEach(e=>e.remove());baseScreen(s);};
+const baseScreen=screen;screen=s=>{if(s.phase!=='end'){document.querySelectorAll('.spot').forEach(e=>e.remove());parts=s.phase==='question'?[]:parts;}baseScreen(s);};
+addEventListener('keydown',e=>{if(host&&key&&e.code==='KeyL'&&S?.phase==='reveal')cmd('top');});
 </script>
 </body></html>

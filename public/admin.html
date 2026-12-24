@@ -28,6 +28,7 @@ textarea{width:100%;height:220px}
 .quizzes button{text-align:right}
 #msg{position:fixed;bottom:16px;right:16px;background:#fff;color:#1b0b3a;border-radius:12px;padding:12px 18px;font-weight:700;box-shadow:0 8px 30px #0008}#msg:empty{display:none}
 .hint{color:#c4b5fd;font-size:14px;line-height:1.6}
+@font-face{font-family:Tamlil;src:url(/fonts/FBTAMLIL-REGULAR.OTF)}@font-face{font-family:Tamlil;font-weight:700 900;src:url(/fonts/FBTAMLIL-BLACK.OTF)}body,body button,body input,body select,h1,h2{font-family:Tamlil,Rubik,sans-serif}body{background:#070913}.card{background:#111629;border-color:#00f0ff33}header{background:linear-gradient(120deg,#0e7490,#6d28d9)}
 </style>
 <header><h1>⚡ בזק: ממשק ניהול</h1><a href="/#screen" target="_blank" class="btn" style="border-radius:10px;padding:8px 14px;text-decoration:none">פתיחת המסך הראשי ↗</a></header>
 <nav id="tabs" hidden></nav>
@@ -64,6 +65,7 @@ function live(){
   m.innerHTML=`${restore?'<section class="card"><p>השרת ריק, אבל יש גיבוי של החידונים בדפדפן הזה. </p><button onclick="restoreBackup()">שחזור מהגיבוי</button></section>':''}
   <section class="card"><h2>${esc(L.title)}</h2><p>${label} · שאלה ${Math.max(0,Math.min(L.i+1,L.total))} מתוך ${L.total} · ${L.players.length} שחקנים</p><br>
    <div class="bar"><button class="big" onclick="act('next')" ${!L.total||L.phase==='end'||L.phase==='ready'?'disabled':''}>${next}</button>
+   <button class="alt" onclick="act('top')" ${L.phase==='reveal'?'':'disabled'}>הצגת / הסתרת המובילים</button>
    <button class="alt" onclick="act('addtime')" ${L.phase==='question'?'':'disabled'}>+10 שניות</button>
    <button class="alt" onclick="sure('void')&&act('void')" ${L.phase==='reveal'?'':'disabled'}>ביטול ניקוד השאלה</button>
    <select aria-label="קפיצה לשאלה" onchange="if(this.value!=='')act('jump',{n:+this.value})"><option value="">קפיצה לשאלה…</option>${L.questions.map((q,i)=>`<option value="${i}">${i+1}. ${esc(q)}</option>`).join('')}</select>
