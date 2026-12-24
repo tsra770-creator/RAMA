@@ -1,34 +1,119 @@
-<!doctype html><html lang="he" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>בזק: ניהול</title>
+<!doctype html>
+<html lang="he" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>בזק: ניהול</title>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700&family=Secular+One&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;font:400 16px Rubik,Arial;background:#14030c;color:#fff}
-header{background:linear-gradient(90deg,#9b0012,#e85d04,#ffb300);padding:14px 24px;font:400 2rem 'Secular One'}
-main{display:flex;flex-wrap:wrap;gap:16px;padding:16px}
-nav{width:240px;display:flex;flex-direction:column;gap:8px}section{flex:1;min-width:300px;background:#2b0a1c;border-radius:18px;padding:16px;overflow:auto}
-button,input,select{font:inherit;border:0;border-radius:10px;padding:9px 14px}button{background:#ffb300;color:#2b0418;font-weight:700;cursor:pointer}nav button.q{background:#451530;color:#fff;text-align:right}
-td input,td select{width:100%;min-width:90px;padding:7px}td:first-child input{min-width:240px}table{border-collapse:collapse;width:100%}td,th{padding:3px}.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
+*{box-sizing:border-box;margin:0}
+body{font:400 16px Rubik,Arial,sans-serif;background:#140a2e;color:#fff;min-height:100vh}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:linear-gradient(90deg,#a50f1c,#e8590c,#f59f00);padding:10px 20px}
+h1{font:400 1.6rem 'Secular One'}h2{font:400 1.3rem 'Secular One';color:#ffd23f;margin-bottom:10px}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:12px 20px 0}
+main{padding:12px 20px 40px;display:flex;flex-direction:column;gap:14px}
+.card{background:#251650;border:1px solid #4c3590;border-radius:16px;padding:16px}
+button,input,select,textarea{font:inherit;border:0;border-radius:10px;padding:9px 14px;max-width:100%}
+input,select,textarea{background:#fff;color:#1b0b3a}
+button,.btn{background:#ffd23f;color:#2a0b3f;font-weight:700;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button.alt,nav button{background:#3d2778;color:#fff}nav button.on{background:#ffd23f;color:#2a0b3f}button.bad{background:#dc2626;color:#fff}
+a{color:#ffd23f}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.scroll{overflow:auto;max-width:100%}
+table{border-collapse:collapse;width:100%}td,th{padding:3px 4px;text-align:right;font-size:14px}
+td input,td select{width:100%;min-width:100px;padding:7px}td.q input{min-width:260px}td.sm input{min-width:64px}
+textarea{width:100%;height:220px}
+.big{font-size:1.15rem;padding:14px 26px}
+.quizzes button{text-align:right}
+#msg{position:fixed;bottom:16px;right:16px;background:#fff;color:#1b0b3a;border-radius:12px;padding:12px 18px;font-weight:700;box-shadow:0 8px 30px #0008}#msg:empty{display:none}
+.hint{color:#c4b5fd;font-size:14px;line-height:1.6}
 </style>
-<header>בזק: ממשק ניהול</header><main id="m"><section><p><input id="k" type="password" placeholder="קוד מנהל"> <button onclick="login()">כניסה</button></p><p id="e"></p></section></main>
+<header><h1>⚡ בזק: ממשק ניהול</h1><a href="/#screen" target="_blank" class="btn" style="border-radius:10px;padding:8px 14px;text-decoration:none">פתיחת המסך הראשי ↗</a></header>
+<nav id="tabs" hidden></nav>
+<main id="m"><section class="card"><div class="bar"><input id="k" type="password" placeholder="קוד מנהל" aria-label="קוד מנהל"><button id="enter">כניסה</button></div></section></main>
+<div id="msg" role="status"></div>
 <script>
-const H=['שאלה','סוג','תשובה 1','תשובה 2','תשובה 3','תשובה 4','נכונה (1-4)','שניות'];
-let key,D,id=null,Z={name:'חידון חדש',rows:[]};
+'use strict';
+const H=['שאלה','סוג','תשובה 1','תשובה 2','תשובה 3','תשובה 4','נכונה (1-4)','שניות','קישור לתמונה'];
+const TYPES=[['TRIVIA','טריוויה'],['JOKER','ג\'וקר (ניקוד כפול)'],['SURVEY','סקר']];
+const TABS={live:'🎮 שליטה במשחק',quiz:'❓ חידונים',names:'📞 טלפונים',set:'⚙ הגדרות',hist:'📊 תוצאות'};
+const $=s=>document.querySelector(s),m=$('#m');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
-const api=o=>fetch('/admin',{method:'POST',body:JSON.stringify({key,...o})}).then(r=>r.json());
-async function login(){key=k.value;D=await api({});if(D.error)return e.textContent=D.error;draw();}
-function draw(){
-  m.innerHTML=`<nav><button onclick="pick(null)">+ חידון חדש</button>${Object.entries(D.quizzes).map(([i,q])=>`<button class="q" onclick="pick('${i}')">${esc(q.name)} (${q.rows.length})</button>`).join('')}<button onclick="hist()">תוצאות שמורות</button><a href="/#screen" target="_blank" style="color:#ffb300">מסך ראשי</a>${D.durable?'':'<p>הנתונים עלולים להימחק כשהשרת מתאפס. חברו Upstash.</p>'}</nav><section id="s"></section>`;
-  edit();
+const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch{return null}};
+let key,D,tab='live',id=null,Z={name:'חידון חדש',rows:[]},dirtyQuiz=false,said,shown='';
+function say(t){$('#msg').textContent=t;clearTimeout(said);said=setTimeout(()=>$('#msg').textContent='',3500);}
+async function api(o={}){
+  let r;try{r=await fetch('/admin',{method:'POST',body:JSON.stringify({key,...o})}).then(x=>x.json());}catch{r={error:'אין חיבור לשרת'};}
+  if(r.error)say(r.error);else if(r.live){D=r;
+    if(Object.keys(D.quizzes).length)ls('bazak-backup',{quizzes:D.quizzes,names:D.names,settings:D.settings});}
+  return r;
 }
-function edit(){
-  s.innerHTML=`<div class="bar"><input value="${esc(Z.name)}" onchange="Z.name=this.value"><button onclick="save()">שמירה</button><button onclick="launch()">שמירה והעלאה למסך</button><button onclick="Z.rows.push(['','TRIVIA','','','','',1,20]);edit()">הוספת שאלה</button><button onclick="xl([H,...Z.rows],Z.name)">ייצוא Excel</button><button onclick="del()">מחיקת החידון</button><label>ייבוא Excel <input type="file" accept=".xlsx,.xls,.csv" onchange="imp(this.files[0])"></label></div><p id="msg"></p>
-  <table><tr>${H.map(h=>`<th>${h}</th>`).join('')}</tr>${Z.rows.map((r,y)=>`<tr>${H.map((h,x)=>`<td>${x===1?`<select onchange="Z.rows[${y}][1]=this.value"><option value="TRIVIA">טריוויה</option><option value="SURVEY" ${/survey/i.test(r[1])?'selected':''}>סקר</option></select>`:`<input value="${esc(r[x])}" onchange="Z.rows[${y}][${x}]=this.value">`}</td>`).join('')}<td><button onclick="Z.rows.splice(${y},1);edit()">✖</button></td></tr>`).join('')}</table>`;
+async function login(k){key=k;const r=await api();if(r.error)return;try{sessionStorage.setItem('bazakKey',k)}catch{}$('#tabs').hidden=false;go('live');setInterval(async()=>{if(tab==='live'&&!document.hidden){await api();const now=JSON.stringify([D.live,Object.keys(D.quizzes).length]);if(tab==='live'&&!m.querySelector('input:focus')&&now!==shown)live();}},1500);}
+function go(t){tab=t;$('#tabs').innerHTML=Object.entries(TABS).map(([k,v])=>`<button class="${k===t?'on':''}" data-t="${k}">${v}</button>`).join('');
+  $('#tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.t));({live,quiz,names,set:settings,hist})[t]();}
+async function act(cmd,extra){const r=await api({cmd,...extra});if(tab==='live')live();return r;}
+let armed='';
+function sure(cmd){if(armed!==cmd){armed=cmd;say('לחצו שוב לאישור');setTimeout(()=>armed='',3000);return false;}armed='';return true;}
+
+function live(){
+  shown=JSON.stringify([D.live,Object.keys(D.quizzes).length]);
+  const L=D.live,label={lobby:'ממתינים בלובי',ready:'ספירה לאחור',question:'שאלה פתוחה',reveal:{answers:'מוצגת התשובה',board:'מוצג מי צדק',top:'מוצגים המובילים'}[L.view],end:'המשחק הסתיים'}[L.phase];
+  const next={lobby:'▶ התחלת המשחק',ready:'…',question:'חשיפת התשובה',reveal:'הבא ▶',end:'הסתיים'}[L.phase];
+  const restore=!Object.keys(D.quizzes).length&&ls('bazak-backup');
+  m.innerHTML=`${restore?'<section class="card"><p>השרת ריק, אבל יש גיבוי של החידונים בדפדפן הזה. </p><button onclick="restoreBackup()">שחזור מהגיבוי</button></section>':''}
+  <section class="card"><h2>${esc(L.title)}</h2><p>${label} · שאלה ${Math.max(0,Math.min(L.i+1,L.total))} מתוך ${L.total} · ${L.players.length} שחקנים</p><br>
+   <div class="bar"><button class="big" onclick="act('next')" ${!L.total||L.phase==='end'||L.phase==='ready'?'disabled':''}>${next}</button>
+   <button class="alt" onclick="act('lock')">${L.locked?'🔒 כניסה נעולה (לפתיחה)':'🔓 נעילת כניסה'}</button>
+   <button class="alt" onclick="sure('finish')&&act('finish')">סיום ומעבר למנצחים</button>
+   <button class="alt" onclick="sure('restart')&&act('restart')">התחלה מחדש (אותם שחקנים)</button>
+   <button class="bad" onclick="sure('reset')&&act('reset')">משחק חדש (ניקוי שחקנים)</button></div></section>
+  <section class="card"><h2>שחקנים</h2><div class="scroll"><table><tr><th></th><th>שם (לשינוי: כתבו ולחצו Enter)</th><th>ניקוד</th><th>ענה</th><th></th></tr>${L.players.map(p=>`<tr data-id="${esc(p.id)}"><td title="${p.phone?esc(p.id.slice(4)):''}">${p.phone?(p.off?'📵':'📞'):'📱'}</td><td><input value="${esc(p.name)}" data-rename></td><td style="white-space:nowrap">${p.score} <button class="alt" data-d="100" aria-label="הוספת 100">+100</button> <button class="alt" data-d="-100" aria-label="הורדת 100">−100</button></td><td>${p.done?'✔':''}</td><td><button class="bad" data-kick aria-label="הסרה">✖</button></td></tr>`).join('')}</table></div>${L.players.length?'':'<p class="hint">עוד אין שחקנים.</p>'}</section>`;
+  m.querySelectorAll('tr[data-id]').forEach(tr=>{const pid=tr.dataset.id;
+    tr.querySelector('[data-rename]').onchange=e=>{e.target.blur();act('rename',{pid,name:e.target.value});};
+    tr.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{b.blur();act('score',{pid,delta:+b.dataset.d});});
+    tr.querySelector('[data-kick]').onclick=e=>{e.target.blur();if(sure('kick'+pid))act('kick',{pid});};});
 }
-function pick(i){id=i;Z=i?structuredClone(D.quizzes[i]):{name:'חידון חדש',rows:[]};edit();}
-async function save(){const o=await api({cmd:'save',id,...Z});if(o.error)return msg.textContent=o.error;id=o.id;D=await api({});draw();msg.textContent='נשמר';return true;}
-async function launch(){if(!await save())return;const o=await api({cmd:'launch',id});msg.textContent=o.error||`${o.n} שאלות עלו למסך`;}
-async function del(){if(!id)return;if(msg.dataset.ask!==id){msg.dataset.ask=id;return msg.textContent='לחצו שוב על מחיקה לאישור';}await api({cmd:'delete',id});D=await api({});id=null;Z={name:'חידון חדש',rows:[]};draw();}
-async function imp(f){const w=XLSX.read(await f.arrayBuffer());Z.rows=XLSX.utils.sheet_to_json(w.Sheets[w.SheetNames[0]],{header:1,defval:''}).filter(r=>r[0]&&!/^(טקסט השאלה|שאלה$)/.test(String(r[0]).trim())).map(r=>H.map((h,x)=>r[x]??''));edit();}
-function xl(a,n){const w=XLSX.utils.book_new();XLSX.utils.book_append_sheet(w,XLSX.utils.aoa_to_sheet(a),'נתונים');w.Workbook={Views:[{RTL:true}]};XLSX.writeFile(w,n.replace(/[\\/:*?"<>|]/g,' ')+'.xlsx');}
-async function hist(){D=await api({});s.innerHTML=D.history.map((g,i)=>`<div class="bar"><b>${esc(g.title)}</b> ${new Date(g.date).toLocaleString('he')} (${g.scores.length} שחקנים)<button onclick="xl([['שם','נקודות'],...D.history[${i}].scores],'results')">הורדה</button></div>`).join('')||'עוד אין משחקים שהסתיימו';}
-</script></html>
+async function restoreBackup(){const b=ls('bazak-backup');for(const [i,q] of Object.entries(b.quizzes))await api({cmd:'save',id:i,...q});await api({cmd:'names',names:b.names});await api({cmd:'settings',settings:b.settings});say('שוחזר');go('live');}
+
+function quiz(){
+  m.innerHTML=`<section class="card"><div class="bar quizzes"><button onclick="pick(null)">+ חידון חדש</button>${Object.entries(D.quizzes).map(([i,q])=>`<button class="alt" onclick="pick('${esc(i)}')">${i===id?'● ':''}${esc(q.name)} (${q.rows.length})</button>`).join('')}</div></section>
+  <section class="card"><div class="bar"><input value="${esc(Z.name)}" onchange="Z.name=this.value;dirtyQuiz=true" aria-label="שם החידון"><button onclick="save()">שמירה</button><button onclick="launch()">🚀 שמירה והעלאה למסך</button>
+   <button class="alt" onclick="addRow()">+ שאלה</button><label class="btn" style="padding:9px 14px;border-radius:10px">ייבוא Excel<input type="file" hidden accept=".xlsx,.xls,.csv" onchange="imp(this.files[0])"></label>
+   <button class="alt" onclick="xl([H,...Z.rows],Z.name)">ייצוא Excel</button><button class="alt" onclick="template()">תבנית</button><button class="bad" onclick="del()">מחיקת החידון</button></div>
+   <p class="hint">שאלת נכון/לא נכון: ממלאים רק תשובה 1 ו-2. בסקר אין צורך בתשובה נכונה. קישור לתמונה מתחיל ב-https.</p>
+   <div class="scroll"><table><tr><th>#</th>${H.map(h=>`<th>${h}</th>`).join('')}<th></th></tr>${Z.rows.map((r,y)=>`<tr><td>${y+1}</td>${H.map((h,x)=>`<td class="${x===0||x===8?'q':x===6||x===7?'sm':''}">${x===1?`<select data-y="${y}" data-x="1">${TYPES.map(([v,n])=>`<option value="${v}" ${kind(r[1])===v?'selected':''}>${n}</option>`).join('')}</select>`:`<input value="${esc(r[x])}" data-y="${y}" data-x="${x}" aria-label="${h}">`}</td>`).join('')}
+   <td style="white-space:nowrap"><button class="alt" onclick="move(${y},-1)" aria-label="למעלה">▲</button> <button class="alt" onclick="move(${y},1)" aria-label="למטה">▼</button> <button class="bad" onclick="Z.rows.splice(${y},1);quiz()" aria-label="מחיקה">✖</button></td></tr>`).join('')}</table></div></section>`;
+  m.querySelectorAll('[data-y]').forEach(e=>e.onchange=()=>{Z.rows[e.dataset.y][e.dataset.x]=e.value;dirtyQuiz=true;});
+}
+const kind=v=>/survey|סקר/i.test(v)?'SURVEY':/joker|ג.?וקר/i.test(v)?'JOKER':'TRIVIA';
+function addRow(){Z.rows.push(['','TRIVIA','','','','',1,20,'']);quiz();m.querySelector(`[data-y="${Z.rows.length-1}"][data-x="0"]`).focus();}
+function move(y,d){const t=y+d;if(t<0||t>=Z.rows.length)return;[Z.rows[y],Z.rows[t]]=[Z.rows[t],Z.rows[y]];quiz();}
+function pick(i){if(dirtyQuiz&&!sure('discard'))return say('יש שינויים שלא נשמרו. לחצו שוב כדי לעבור בלי לשמור');dirtyQuiz=false;id=i;Z=i?structuredClone(D.quizzes[i]):{name:'חידון חדש',rows:[]};quiz();}
+async function save(){const o=await api({cmd:'save',id,...Z});if(o.error)return false;id=o.id;dirtyQuiz=false;await api();quiz();say('נשמר');return true;}
+async function launch(){if(!await save())return;const o=await api({cmd:'launch',id});if(!o.error){await api();say(`${o.n} מתוך ${Z.rows.length} שאלות עלו למסך`);}}
+async function del(){if(!id||!sure('del'))return;await api({cmd:'delete',id});await api();id=null;Z={name:'חידון חדש',rows:[]};dirtyQuiz=false;quiz();}
+async function imp(f){const w=XLSX.read(await f.arrayBuffer()),rows=XLSX.utils.sheet_to_json(w.Sheets[w.SheetNames[0]],{header:1,defval:''}).filter(r=>r[0]&&!/^(טקסט השאלה|שאלה$)/.test(String(r[0]).trim())).map(r=>H.map((h,x)=>r[x]??''));
+  if(!rows.length)return say('לא נמצאו שאלות בקובץ');Z.rows=rows;if(!id)Z.name=f.name.replace(/\.[^.]+$/,'');dirtyQuiz=true;quiz();say(`יובאו ${rows.length} שאלות. לחצו שמירה`);}
+function xl(a,n){const w=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(a);ws['!cols']=a[0].map((h,i)=>({wch:i?18:45}));XLSX.utils.book_append_sheet(w,ws,'נתונים');w.Workbook={Views:[{RTL:true}]};XLSX.writeFile(w,n.replace(/[\\/:*?"<>|]/g,' ')+'.xlsx');}
+const template=()=>xl([H,['כמה חומשי תורה יש?','TRIVIA','שישה','חמישה','ארבעה','שבעה',2,20,''],['בחנוכה מדליקים את הנרות משמאל לימין','JOKER','נכון','לא נכון','','',1,15,''],['איזו סופגניה אתם הכי אוהבים?','SURVEY','ריבה','שוקולד','ריבת חלב','בלי כלום','',15,'']],'תבנית שאלות');
+
+function names(){
+  m.innerHTML=`<section class="card"><h2>שמות לפי מספר טלפון</h2><p class="hint">שורה לכל אחד: מספר, שם. מתקשר מוכר יופיע מיד בשמו. מתקשר לא מוכר מופיע כ"טלפון" ו-4 ספרות אחרונות.</p><textarea id="nl" placeholder="0501234567, יוסי">${esc(Object.entries(D.names).map(e=>e.join(', ')).join('\n'))}</textarea><p><button id="sn">שמירת השמות</button></p></section>`;
+  $('#sn').onclick=async()=>{const n={};$('#nl').value.split('\n').forEach(l=>{const [p,...v]=l.split(/[,\t]/);if(v.join('').trim())n[p.replace(/\D/g,'')]=v.join(' ').trim();});const r=await api({cmd:'names',names:n});if(!r.error)say('נשמר');};
+}
+function settings(){
+  const s=D.settings;
+  m.innerHTML=`<section class="card"><h2>הגדרות משחק</h2><p><label>מספר טלפון לחיוג (יוצג בלובי)<br><input id="ph" value="${esc(s.phone)}" dir="ltr" placeholder="077-000-0000"></label></p><br>
+  <p><label><input type="checkbox" id="sp" ${s.speed?'checked':''}> ניקוד לפי מהירות (500 עד 1000 נקודות)</label></p><p><label><input type="checkbox" id="st" ${s.streak?'checked':''}> בונוס רצף: עוד 100 על כל תשובה נכונה ברצף, עד 500</label></p><br><button id="ss">שמירה</button></section>
+  <section class="card"><h2>שמירת הנתונים</h2><p class="hint">${D.durable?'✔ הנתונים נשמרים ב-Upstash.':'⚠ הנתונים נשמרים בקובץ בשרת, וב-Render חינמי הוא נמחק כשהשרת מתאפס. כדי לשמור לתמיד הגדירו ב-Render את UPSTASH_REDIS_REST_URL ו-UPSTASH_REDIS_REST_TOKEN.'}</p></section>
+  <section class="card"><h2>מקשים במסך הראשי</h2><p class="hint">רווח, Enter, חץ שמאלה או לחיצה בשלט מצגות מתקדמים לשלב הבא. הכפתורים בפינה השמאלית העליונה: השתקה, מסך מלא, ניהול.</p></section>`;
+  $('#ss').onclick=async()=>{const r=await api({cmd:'settings',settings:{phone:$('#ph').value,speed:$('#sp').checked,streak:$('#st').checked}});if(!r.error)say('נשמר');};
+}
+async function hist(){await api();if(tab!=='hist')return;m.innerHTML=`<section class="card"><h2>משחקים שהסתיימו</h2>${D.history.map((g,i)=>`<div class="bar" style="margin:8px 0"><b>${esc(g.title)}</b> ${new Date(g.date).toLocaleString('he')} · ${g.scores.length} שחקנים ${g.scores[0]?`· מנצח: ${esc(g.scores[0][0])}`:''} <button class="alt" onclick="xl([['שם','נקודות'],...D.history[${i}].scores],'תוצאות')">הורדה</button></div>`).join('')||'<p class="hint">עוד אין משחקים שהסתיימו.</p>'}</section>`;}
+
+$('#enter').onclick=()=>login($('#k').value);$('#k').onkeydown=e=>{if(e.key==='Enter')login(e.target.value);};
+try{const k=sessionStorage.getItem('bazakKey');if(k)login(k);}catch{}
+addEventListener('beforeunload',e=>{if(dirtyQuiz)e.preventDefault();});
+</script>
+</html>
