@@ -1,0 +1,116 @@
+<!doctype html><html lang="he" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>בזק: חידון חי</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;800&family=Secular+One&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font:500 18px Rubik,Arial;color:#fff;min-height:100vh;text-align:center;padding:2vmin;overflow-x:hidden;
+background:radial-gradient(circle at 50% -10%,#7b2ff7,#2a0a6b 45%,#0d0330) fixed}
+body:before{content:"";position:fixed;inset:-50%;z-index:-1;background:repeating-conic-gradient(#fff0 0 12deg,#ffffff0d 12deg 18deg);animation:spin 40s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+h1,h2{font-family:'Secular One',Rubik;font-weight:400}
+h1{font-size:clamp(3rem,11vw,9rem);color:#ffd60a;text-shadow:0 .06em #e8590c,0 .12em #0006}
+h2{font-size:clamp(1.6rem,4.5vw,4rem);margin:3vh 0;animation:pop .4s}
+input,textarea,button{font:inherit;border:0;border-radius:14px;padding:14px 20px;max-width:100%}
+input,textarea{background:#fff;color:#1a0750;text-align:center}
+textarea{width:700px;height:200px;text-align:right}
+button{background:#ffd60a;color:#1a0750;font-weight:800;cursor:pointer;box-shadow:0 6px #b88700}
+button:active{transform:translateY(5px);box-shadow:0 1px #b88700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:2vmin;max-width:1300px;margin:auto}
+.a{display:flex;align-items:center;gap:18px;min-height:17vh;font:400 clamp(1.2rem,3vw,2.8rem) 'Secular One';border-radius:22px;padding:16px;color:#fff;box-shadow:inset 0 -10px #0004;animation:pop .5s backwards;transition:.4s}
+.a b{background:#fff;color:#1a0750;border-radius:50%;min-width:1.7em;line-height:1.7em}
+.a span{flex:1}
+.c0{background:#f0284a}.c1{background:#1673ff}.c2{background:#e89b00}.c3{background:#12a150}
+.dim{opacity:.2;transform:scale(.95)}.win{outline:6px solid #fff;box-shadow:0 0 60px #fff}
+.ring{width:130px;height:130px;border-radius:50%;margin:auto;display:grid;place-items:center;background:conic-gradient(#ffd60a var(--p),#ffffff22 0)}
+.ring i{width:104px;height:104px;border-radius:50%;background:#1a0750;display:grid;place-items:center;font:800 3rem Rubik;font-style:normal}
+.chips span{display:inline-block;background:#fff;color:#1a0750;border-radius:99px;padding:8px 20px;margin:6px;font-weight:800;animation:pop .5s}
+.row{display:flex;justify-content:space-between;max-width:700px;margin:10px auto;padding:14px 24px;background:#ffffff1c;border-radius:14px;font-size:1.6rem;animation:pop .6s backwards}
+.row:first-child{background:#ffd60a;color:#1a0750;font-weight:800}
+#qr{background:#fff;padding:12px;width:204px;margin:16px auto;border-radius:16px}
+.conf{position:fixed;top:-20px;width:11px;height:18px;animation:fall 3s ease-in forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(900deg)}}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.a{min-height:13vh}}
+@media(prefers-reduced-motion:reduce){*,*:before{animation:none!important}}
+</style>
+<body><main id="app"></main>
+<script>
+const app=document.getElementById('app'),host=location.hash==='#screen';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
+const post=(u,d)=>fetch(u,{method:'POST',body:JSON.stringify(d)}).then(r=>r.json());
+let id,S,last='',key='',joined=false,endAt=0,ac;
+try{id=sessionStorage.id}catch{}
+id=id||Math.random().toString(36).slice(2)+Date.now();
+try{sessionStorage.id=id}catch{}
+
+function beep(f,d=.15,w=0){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+w;
+  o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);}
+const fanfare=()=>[523,659,784,1047].forEach((f,i)=>beep(f,.4,i*.12));
+function confetti(n=150){for(let i=0;i<n;i++){const e=document.createElement('i');e.className='conf';
+  e.style.cssText=`left:${Math.random()*100}vw;background:hsl(${Math.random()*360} 95% 60%);animation-delay:${Math.random()}s`;document.body.append(e);setTimeout(()=>e.remove(),4200);}}
+
+function tiles(s,btn){return `<div class="grid">${s.q.options.map((o,n)=>{
+  const c=s.q.correct,cls=c===null?'':c===n?'win':'dim';
+  return `<${btn?'button':'div'} class="a c${n} ${cls}" style="animation-delay:${n*.12}s" data-n="${n}"><b>${n+1}</b><span>${esc(o)}</span>${s.dist?`<em>${s.dist[n]}</em>`:''}</${btn?'button':'div'}>`}).join('')}</div>`;}
+const rows=a=>a.map((p,i)=>`<div class="row" style="animation-delay:${(a.length-i)*.25}s"><span>${['🥇','🥈','🥉'][i]||i+1} ${esc(p.name)} ${p.phone?'📞':''}</span><span>${p.score}</span></div>`).join('');
+const next=t=>`<p style="margin:3vh"><button onclick="cmd('next')">${t}</button></p>`;
+const cmd=c=>post('/host',{key,cmd:c});
+
+function screen(s){
+  if(s.phase==='lobby') {
+    if(!document.getElementById('chips')){
+      app.innerHTML=`<h1>בזק!</h1><h2>סרקו והצטרפו: <bdi dir="ltr">${location.host}</bdi></h2><div id="qr"></div>
+      <h2 id="cnt"></h2><div class="chips" id="chips"></div><p id="go"></p>
+      <details><summary>העלאת שאלות</summary><p>שורה לכל שאלה: שאלה | תשובה נכונה | שגויה | שגויה | שגויה</p>
+      <textarea id="qs">כמה נרות מדליקים בלילה השמיני של חנוכה (כולל השמש)? | תשעה | שמונה | שבעה | עשרה
+כמה חומשי תורה יש? | חמישה | שישה | ארבעה | שבעה</textarea>
+      <p><input type="file" accept=".txt,.csv,.tsv" onchange="this.files[0].text().then(t=>qs.value=t)"> שניות לשאלה <input id="sec" type="number" value="20" style="width:100px"> <button onclick="upload()">טעינת השאלות</button></p><p id="msg"></p></details>`;
+      if(window.QRCode)new QRCode(document.getElementById('qr'),{text:location.origin,width:180,height:180});
+    }
+    cnt.textContent=s.count+' שחקנים בפנים';
+    chips.innerHTML=s.players.map(p=>`<span>${p.phone?'📞 ':''}${esc(p.name)}</span>`).join('');
+    go.innerHTML=s.total?next(`מתחילים! (${s.total} שאלות)`):'';
+  } else if(s.phase==='end'){
+    app.innerHTML=`<h1>🏆 המנצחים</h1>${rows(s.players.slice(0,10))}<p style="margin:3vh"><button onclick="cmd('reset')">משחק חדש</button></p>`;
+  } else {
+    const rev=s.phase==='reveal';
+    app.innerHTML=`${rev?'':'<div class="ring" id="ring"><i></i></div>'}<h2>${esc(s.q.text)}</h2>${tiles(s)}
+    ${rev?`<h2>מובילים</h2>${rows(s.players.slice(0,5))}${next(s.i+1<s.total?'לשאלה הבאה':'לתוצאות הסופיות')}`:`<h2 id="ans"></h2>${next('חשיפת התשובה')}`}`;
+  }
+}
+async function upload(){const r=await post('/host',{key,cmd:'load',text:qs.value,time:sec.value});msg.textContent=r.error||`נטענו ${r.n} שאלות`;}
+
+function player(s){
+  if(!s.me){app.innerHTML=`<h1>בזק!</h1><p><input id="nm" maxlength="18" placeholder="איך קוראים לך?"></p><p style="margin:2vh"><button onclick="enter()">אני בפנים</button></p><p id="err"></p>`;return;}
+  const m=s.me,head=`<p>${esc(m.name)}, ${m.score} נקודות</p>`;
+  if(s.phase==='lobby')app.innerHTML=head+'<h2>נכנסת! חפשו את השם שלכם על המסך</h2>';
+  else if(s.phase==='end')app.innerHTML=head+`<h1>מקום ${m.rank}</h1>`;
+  else if(s.phase==='reveal')app.innerHTML=head+`<h1>${m.gain?'+'+m.gain:'✖'}</h1><h2>${m.gain?'תשובה נכונה!':'לא הפעם'} מקום ${m.rank}</h2>`;
+  else if(m.choice!==null)app.innerHTML=head+'<h2>התשובה נקלטה. מחכים לכולם…</h2>';
+  else{app.innerHTML=head+`<h2>${esc(s.q.text)}</h2>`+tiles(s,true);
+    app.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>post('/answer',{id,choice:+b.dataset.n}));}
+}
+async function enter(){const r=await post('/join',{id,name:nm.value});if(r.error)err.textContent=r.error;}
+
+function connect(){
+  new EventSource('/events?'+(host?'key='+encodeURIComponent(key):'id='+id)).onmessage=e=>{
+    const s=JSON.parse(e.data),k=s.phase+s.i+(s.me?s.me.choice:'x'),fresh=k!==last;
+    endAt=Date.now()+s.left;S=s;
+    if(host){
+      if(fresh||s.phase==='lobby'){screen(s);}
+      if(fresh&&s.phase==='question')beep(880,.3);
+      if(fresh&&(s.phase==='reveal'||s.phase==='end')){fanfare();confetti(s.phase==='end'?400:120);}
+      const a=document.getElementById('ans');if(a)a.textContent=`ענו ${s.answered} מתוך ${s.count}`;
+    } else if(fresh){player(s);if(s.me&&s.me.gain)confetti(60);}
+    last=k;
+  };
+}
+let tick;
+setInterval(()=>{const r=document.getElementById('ring');if(!r||!S)return;const ms=Math.max(0,endAt-Date.now()),n=Math.ceil(ms/1000);
+  r.style.setProperty('--p',ms/S.time/10+'%');r.firstChild.textContent=n;if(n!==tick&&n<=5&&n>0)beep(440);tick=n;},100);
+if(host){app.innerHTML=`<h1>בזק!</h1><p><input id="k" type="password" placeholder="קוד מנהל"></p><p style="margin:2vh"><button onclick="login()">פתיחת המסך</button></p><p id="err"></p>`;}
+else connect();
+async function login(){ac=new AudioContext();const r=await post('/host',{key:k.value});if(r.error)return err.textContent=r.error;key=k.value;app.innerHTML='';connect();}
+onhashchange=()=>location.reload();
+</script></body></html>
