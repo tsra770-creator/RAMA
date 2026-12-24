@@ -64,10 +64,14 @@ function live(){
   m.innerHTML=`${restore?'<section class="card"><p>השרת ריק, אבל יש גיבוי של החידונים בדפדפן הזה. </p><button onclick="restoreBackup()">שחזור מהגיבוי</button></section>':''}
   <section class="card"><h2>${esc(L.title)}</h2><p>${label} · שאלה ${Math.max(0,Math.min(L.i+1,L.total))} מתוך ${L.total} · ${L.players.length} שחקנים</p><br>
    <div class="bar"><button class="big" onclick="act('next')" ${!L.total||L.phase==='end'||L.phase==='ready'?'disabled':''}>${next}</button>
+   <button class="alt" onclick="act('addtime')" ${L.phase==='question'?'':'disabled'}>+10 שניות</button>
+   <button class="alt" onclick="sure('void')&&act('void')" ${L.phase==='reveal'?'':'disabled'}>ביטול ניקוד השאלה</button>
+   <select aria-label="קפיצה לשאלה" onchange="if(this.value!=='')act('jump',{n:+this.value})"><option value="">קפיצה לשאלה…</option>${L.questions.map((q,i)=>`<option value="${i}">${i+1}. ${esc(q)}</option>`).join('')}</select>
    <button class="alt" onclick="act('lock')">${L.locked?'🔒 כניסה נעולה (לפתיחה)':'🔓 נעילת כניסה'}</button>
    <button class="alt" onclick="sure('finish')&&act('finish')">סיום ומעבר למנצחים</button>
    <button class="alt" onclick="sure('restart')&&act('restart')">התחלה מחדש (אותם שחקנים)</button>
    <button class="bad" onclick="sure('reset')&&act('reset')">משחק חדש (ניקוי שחקנים)</button></div></section>
+  ${L.current?`<section class="card"><h2>${esc(L.current.text)}</h2><p>${L.current.options.map((o,k)=>`${k===L.current.correct?'✅':k+1+'.'} ${esc(o)}`).join(' &nbsp; ')}</p></section>`:''}
   <section class="card"><h2>שחקנים</h2><div class="scroll"><table><tr><th></th><th>שם (לשינוי: כתבו ולחצו Enter)</th><th>ניקוד</th><th>ענה</th><th></th></tr>${L.players.map(p=>`<tr data-id="${esc(p.id)}"><td title="${p.phone?esc(p.id.slice(4)):''}">${p.phone?(p.off?'📵':'📞'):'📱'}</td><td><input value="${esc(p.name)}" data-rename></td><td style="white-space:nowrap">${p.score} <button class="alt" data-d="100" aria-label="הוספת 100">+100</button> <button class="alt" data-d="-100" aria-label="הורדת 100">−100</button></td><td>${p.done?'✔':''}</td><td><button class="bad" data-kick aria-label="הסרה">✖</button></td></tr>`).join('')}</table></div>${L.players.length?'':'<p class="hint">עוד אין שחקנים.</p>'}</section>`;
   m.querySelectorAll('tr[data-id]').forEach(tr=>{const pid=tr.dataset.id;
     tr.querySelector('[data-rename]').onchange=e=>{e.target.blur();act('rename',{pid,name:e.target.value});};
@@ -108,7 +112,7 @@ function settings(){
   <p><label><input type="checkbox" id="sp" ${s.speed?'checked':''}> ניקוד לפי מהירות (500 עד 1000 נקודות)</label></p><p><label><input type="checkbox" id="st" ${s.streak?'checked':''}> בונוס רצף: עוד 100 על כל תשובה נכונה ברצף, עד 500</label></p><br><button id="ss">שמירה</button></section>
   <section class="card"><h2>שמירת הנתונים</h2><p class="hint">${D.durable?'✔ הנתונים נשמרים ב-Upstash.':'⚠ הנתונים נשמרים בקובץ בשרת, וב-Render חינמי הוא נמחק כשהשרת מתאפס. כדי לשמור לתמיד הגדירו ב-Render את UPSTASH_REDIS_REST_URL ו-UPSTASH_REDIS_REST_TOKEN.'}</p></section>
   <section class="card"><h2>מקשים במסך הראשי</h2><p class="hint">רווח, Enter, חץ שמאלה או לחיצה בשלט מצגות מתקדמים לשלב הבא. הכפתורים בפינה השמאלית העליונה: השתקה, מסך מלא, ניהול.</p></section>`;
-  $('#ss').onclick=async()=>{const r=await api({cmd:'settings',settings:{phone:$('#ph').value,speed:$('#sp').checked,streak:$('#st').checked}});if(!r.error)say('נשמר');};
+  $('#ss').onclick=async()=>{const r=await api({cmd:'settings',settings:{...D.settings,phone:$("#ph").value,speed:$('#sp').checked,streak:$('#st').checked}});if(!r.error)say('נשמר');};
 }
 async function hist(){await api();if(tab!=='hist')return;m.innerHTML=`<section class="card"><h2>משחקים שהסתיימו</h2>${D.history.map((g,i)=>`<div class="bar" style="margin:8px 0"><b>${esc(g.title)}</b> ${new Date(g.date).toLocaleString('he')} · ${g.scores.length} שחקנים ${g.scores[0]?`· מנצח: ${esc(g.scores[0][0])}`:''} <button class="alt" onclick="xl([['שם','נקודות'],...D.history[${i}].scores],'תוצאות')">הורדה</button></div>`).join('')||'<p class="hint">עוד אין משחקים שהסתיימו.</p>'}</section>`;}
 
@@ -117,3 +121,8 @@ try{const k=sessionStorage.getItem('bazakKey');if(k)login(k);}catch{}
 addEventListener('beforeunload',e=>{if(dirtyQuiz)e.preventDefault();});
 </script>
 </html>
+<script>
+/* extra phone settings, added under the existing settings form */
+{const base=settings;settings=()=>{base();const s=D.settings;m.insertAdjacentHTML('beforeend',`<section class="card"><h2>טלפון</h2><div class="bar"><label>מספר לחיוג <input id="x_p" value="${esc(s.phone)}"></label><label><input type="checkbox" id="x_r" ${s.read?'checked':''}> הקראת השאלה בטלפון</label><label>פיצוי עיכוב לטלפון (שניות) <input id="x_l" type="number" step="0.5" min="0" max="5" value="${s.lag}"></label><button id="x_s">שמירה</button></div></section>`);
+x_s.onclick=async()=>{await api({cmd:'settings',settings:{...D.settings,phone:x_p.value,read:x_r.checked,lag:x_l.value}});settings();say('נשמר');};};}
+</script>
