@@ -1,0 +1,34 @@
+<!doctype html><html lang="he" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>בזק: ניהול</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700&family=Secular+One&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font:400 16px Rubik,Arial;background:#14030c;color:#fff}
+header{background:linear-gradient(90deg,#9b0012,#e85d04,#ffb300);padding:14px 24px;font:400 2rem 'Secular One'}
+main{display:flex;flex-wrap:wrap;gap:16px;padding:16px}
+nav{width:240px;display:flex;flex-direction:column;gap:8px}section{flex:1;min-width:300px;background:#2b0a1c;border-radius:18px;padding:16px;overflow:auto}
+button,input,select{font:inherit;border:0;border-radius:10px;padding:9px 14px}button{background:#ffb300;color:#2b0418;font-weight:700;cursor:pointer}nav button.q{background:#451530;color:#fff;text-align:right}
+td input,td select{width:100%;min-width:90px;padding:7px}td:first-child input{min-width:240px}table{border-collapse:collapse;width:100%}td,th{padding:3px}.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
+</style>
+<header>בזק: ממשק ניהול</header><main id="m"><section><p><input id="k" type="password" placeholder="קוד מנהל"> <button onclick="login()">כניסה</button></p><p id="e"></p></section></main>
+<script>
+const H=['שאלה','סוג','תשובה 1','תשובה 2','תשובה 3','תשובה 4','נכונה (1-4)','שניות'];
+let key,D,id=null,Z={name:'חידון חדש',rows:[]};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
+const api=o=>fetch('/admin',{method:'POST',body:JSON.stringify({key,...o})}).then(r=>r.json());
+async function login(){key=k.value;D=await api({});if(D.error)return e.textContent=D.error;draw();}
+function draw(){
+  m.innerHTML=`<nav><button onclick="pick(null)">+ חידון חדש</button>${Object.entries(D.quizzes).map(([i,q])=>`<button class="q" onclick="pick('${i}')">${esc(q.name)} (${q.rows.length})</button>`).join('')}<button onclick="hist()">תוצאות שמורות</button><a href="/#screen" target="_blank" style="color:#ffb300">מסך ראשי</a>${D.durable?'':'<p>הנתונים עלולים להימחק כשהשרת מתאפס. חברו Upstash.</p>'}</nav><section id="s"></section>`;
+  edit();
+}
+function edit(){
+  s.innerHTML=`<div class="bar"><input value="${esc(Z.name)}" onchange="Z.name=this.value"><button onclick="save()">שמירה</button><button onclick="launch()">שמירה והעלאה למסך</button><button onclick="Z.rows.push(['','TRIVIA','','','','',1,20]);edit()">הוספת שאלה</button><button onclick="xl([H,...Z.rows],Z.name)">ייצוא Excel</button><button onclick="del()">מחיקת החידון</button><label>ייבוא Excel <input type="file" accept=".xlsx,.xls,.csv" onchange="imp(this.files[0])"></label></div><p id="msg"></p>
+  <table><tr>${H.map(h=>`<th>${h}</th>`).join('')}</tr>${Z.rows.map((r,y)=>`<tr>${H.map((h,x)=>`<td>${x===1?`<select onchange="Z.rows[${y}][1]=this.value"><option value="TRIVIA">טריוויה</option><option value="SURVEY" ${/survey/i.test(r[1])?'selected':''}>סקר</option></select>`:`<input value="${esc(r[x])}" onchange="Z.rows[${y}][${x}]=this.value">`}</td>`).join('')}<td><button onclick="Z.rows.splice(${y},1);edit()">✖</button></td></tr>`).join('')}</table>`;
+}
+function pick(i){id=i;Z=i?structuredClone(D.quizzes[i]):{name:'חידון חדש',rows:[]};edit();}
+async function save(){const o=await api({cmd:'save',id,...Z});if(o.error)return msg.textContent=o.error;id=o.id;D=await api({});draw();msg.textContent='נשמר';return true;}
+async function launch(){if(!await save())return;const o=await api({cmd:'launch',id});msg.textContent=o.error||`${o.n} שאלות עלו למסך`;}
+async function del(){if(!id)return;if(msg.dataset.ask!==id){msg.dataset.ask=id;return msg.textContent='לחצו שוב על מחיקה לאישור';}await api({cmd:'delete',id});D=await api({});id=null;Z={name:'חידון חדש',rows:[]};draw();}
+async function imp(f){const w=XLSX.read(await f.arrayBuffer());Z.rows=XLSX.utils.sheet_to_json(w.Sheets[w.SheetNames[0]],{header:1,defval:''}).filter(r=>r[0]&&!/^(טקסט השאלה|שאלה$)/.test(String(r[0]).trim())).map(r=>H.map((h,x)=>r[x]??''));edit();}
+function xl(a,n){const w=XLSX.utils.book_new();XLSX.utils.book_append_sheet(w,XLSX.utils.aoa_to_sheet(a),'נתונים');w.Workbook={Views:[{RTL:true}]};XLSX.writeFile(w,n.replace(/[\\/:*?"<>|]/g,' ')+'.xlsx');}
+async function hist(){D=await api({});s.innerHTML=D.history.map((g,i)=>`<div class="bar"><b>${esc(g.title)}</b> ${new Date(g.date).toLocaleString('he')} (${g.scores.length} שחקנים)<button onclick="xl([['שם','נקודות'],...D.history[${i}].scores],'results')">הורדה</button></div>`).join('')||'עוד אין משחקים שהסתיימו';}
+</script></html>

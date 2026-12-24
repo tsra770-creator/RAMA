@@ -96,7 +96,7 @@ async function enter(){const r=await post('/join',{id,name:nm.value});if(r.error
 function connect(){
   new EventSource('/events?'+(host?'key='+encodeURIComponent(key):'id='+id)).onmessage=e=>{
     const s=JSON.parse(e.data),k=s.phase+s.i+(s.me?s.me.choice:'x'),fresh=k!==last;
-    endAt=Date.now()+s.left;S=s;
+    endAt=Date.now()+s.left;S=s;if(host)panel(s);
     if(host){
       if(fresh||s.phase==='lobby'){screen(s);}
       if(fresh&&s.phase==='question')beep(880,.3);
@@ -113,4 +113,84 @@ if(host){app.innerHTML=`<h1>בזק!</h1><p><input id="k" type="password" placeho
 else connect();
 async function login(){ac=new AudioContext();const r=await post('/host',{key:k.value});if(r.error)return err.textContent=r.error;key=k.value;app.innerHTML='';connect();}
 onhashchange=()=>location.reload();
-</script></body></html>
+</script><style>
+.av{display:inline-grid;place-items:center;width:1.8em;height:1.8em;border-radius:50%;color:#fff;margin-inline-end:8px;font-style:normal}
+.big{font:400 40vmin 'Secular One';color:#ffd60a;animation:pop 1s infinite}
+.bars{display:flex;justify-content:center;align-items:flex-end;gap:3vw;height:22vh}.bars div{width:11vw;max-width:130px;border-radius:12px 12px 0 0;min-height:36px;font-weight:800;animation:grow .8s}@keyframes grow{from{height:0;min-height:0}}
+.pod{display:flex;justify-content:center;align-items:flex-end;gap:2vw;margin:3vh}.pod div{width:28vw;max-width:260px;background:linear-gradient(#ffd60a,#e8590c);color:#1a0750;border-radius:18px 18px 0 0;font:400 1.8rem 'Secular One';padding:14px;animation:grow 1.2s backwards}
+#bar{position:fixed;top:8px;left:8px;z-index:5;display:flex;gap:6px}
+#pn{position:fixed;inset:0 0 0 auto;width:min(380px,100%);background:#1a0750f5;overflow:auto;padding:60px 12px;z-index:4}#pn div{display:flex;gap:6px;margin:6px 0;align-items:center}#pn input{flex:1;width:0;padding:8px}#pn button{padding:8px}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const COL=['#f0284a','#1673ff','#e89b00','#12a150','#a66cff','#ff6fb5'];
+const av=n=>`<i class="av" style="background:${COL[[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%6]}">${esc(n[0])}</i>`;
+const HEAD=['טקסט השאלה','סוג (TRIVIA/SURVEY)','תשובה 1','תשובה 2','תשובה 3','תשובה 4','מספר התשובה הנכונה','זמן בשניות'];
+const keep=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage[k]||'null');localStorage[k]=JSON.stringify(v)}catch{return null}};
+let restored=true,music;
+tiles=(s,btn)=>{const t=btn?'button':'div',c=s.q.correct;return `<div class="grid">${s.q.options.map((o,n)=>`<${t} class="a c${n} ${c===null||c<0?'':c===n?'win':'dim'}" data-n="${n}" style="animation-delay:${n*.12}s"><b>${n+1}</b><span>${esc(o)}</span></${t}>`).join('')}</div>`};
+const oldPlayer=player;
+player=s=>{if(s.me&&s.phase==='ready')app.innerHTML=`<h2>שאלה ${s.i+1}</h2><div class="big">✋</div><h2>התכוננו!</h2>`;
+  else if(s.me&&s.phase==='reveal'&&s.type==='survey')app.innerHTML='<h2>תודה! התוצאות על המסך</h2>';else oldPlayer(s);};
+screen=s=>{
+  clearInterval(music);
+  if(!restored){restored=true;const n=keep('names'),r=keep('rows');if(n)post('/host',{key,cmd:'names',names:n});if(r&&!s.total)post('/host',{key,cmd:'load',rows:r});}
+  if(s.phase==='lobby'){
+    if(!document.getElementById('chips')){
+      app.innerHTML=`<h1>בזק!</h1><h2>הצטרפו: <bdi dir="ltr">${location.host}</bdi></h2><div id="qr"></div><h2 id="cnt"></h2><div class="chips" id="chips"></div><p id="go"></p><p>מקש רווח מתקדם במשחק</p>
+      <details style="margin-top:3vh"><summary>ניהול שאלות ושמות</summary><p style="margin:12px">קובץ Excel עם שאלות <input type="file" accept=".xlsx,.xls,.csv" onchange="excel(this.files[0])"> <button onclick="template()">הורדת תבנית</button></p><p id="msg"></p>
+      <p>שמות לטלפונים, שורה לכל אחד: מספר, שם</p><textarea id="nl" placeholder="0501234567, יוסי"></textarea><p><button onclick="saveNames()">שמירת השמות</button></p></details>`;
+      if(window.QRCode)new QRCode(qr,{text:location.origin,width:180,height:180});
+      nl.value=Object.entries(keep('names')||{}).map(e=>e.join(', ')).join('\n');
+    }
+    cnt.textContent=s.count+' שחקנים בפנים';
+    chips.innerHTML=s.players.map(p=>`<span>${av(p.name)}${p.phone?'📞 ':''}${esc(p.name)}</span>`).join('');
+    go.innerHTML=s.total?next(`מתחילים! (${s.total} שאלות)`):'';
+  } else if(s.phase==='ready'){
+    app.innerHTML=`<h2>שאלה ${s.i+1} מתוך ${s.total}</h2><div class="big" id="rd">3</div>`;
+    let n=3;beep(440);music=setInterval(()=>{if(--n>0){rd.textContent=n;beep(440);}},1000);
+  } else if(s.phase==='end'){
+    const top=s.players;
+    app.innerHTML=`<h1>🏆 המנצחים</h1><div class="pod">${[1,0,2].filter(i=>top[i]).map(i=>`<div style="height:${[36,28,22][i]}vh;animation-delay:${(2-i)*.9}s">${['🥇','🥈','🥉'][i]}<br>${esc(top[i].name)}<br>${top[i].score}</div>`).join('')}</div>${rows(top.slice(0,10))}<p style="margin:3vh"><button onclick="cmd('reset')">משחק חדש</button></p>`;
+  } else {
+    const rev=s.phase==='reveal',max=rev?Math.max(1,...s.dist):1;
+    app.innerHTML=`${rev?'':'<div class="ring" id="ring"><i></i></div>'}<h2>${esc(s.q.text)}</h2>${rev?`<div class="bars">${s.q.options.map((o,n)=>`<div class="c${n}" style="height:${s.dist[n]/max*100}%">${s.dist[n]}</div>`).join('')}</div>`:''}${tiles(s)}
+    ${rev?`${s.type==='survey'?'':'<h2>מובילים</h2>'+rows(s.players.slice(0,5))}${next(s.i+1<s.total?'לשאלה הבאה':'לתוצאות הסופיות')}`:`<h2 id="ans"></h2>${next('חשיפת התשובה')}`}`;
+    if(!rev){let i=0;music=setInterval(()=>beep([196,247,294,247,220,262,330,262][i++%8],.12),300);}
+  }
+};
+function excel(f){f.arrayBuffer().then(async b=>{const w=XLSX.read(b),r=XLSX.utils.sheet_to_json(w.Sheets[w.SheetNames[0]],{header:1,defval:''}).filter(x=>x[0]&&!String(x[0]).includes('טקסט השאלה')).map(x=>x.slice(0,8));
+  const o=await post('/host',{key,cmd:'load',rows:r});msg.textContent=o.error||`נטענו ${o.n} מתוך ${r.length} שאלות`;if(!o.error)keep('rows',r);});}
+function template(){const w=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet([HEAD,['כמה חומשי תורה יש?','TRIVIA','שישה','חמישה','ארבעה','שבעה',2,20]]);ws['!cols']=HEAD.map((h,i)=>({wch:i?18:45}));XLSX.utils.book_append_sheet(w,ws,'שאלות');w.Workbook={Views:[{RTL:true}]};XLSX.writeFile(w,'questions.xlsx');}
+function saveNames(){const n={};nl.value.split('\n').forEach(l=>{const [p,...v]=l.split(/[,\t]/);if(v.join('').trim())n[p.replace(/\D/g,'')]=v.join(' ').trim();});keep('names',n);post('/host',{key,cmd:'names',names:n});}
+function panel(s){
+  if(!document.getElementById('bar')){document.body.insertAdjacentHTML('beforeend','<div id="bar"><button onclick="pn.hidden=!pn.hidden">👥</button><button onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()">⛶</button></div><aside id="pn" hidden></aside>');}
+  if(pn.contains(document.activeElement))return;
+  pn.innerHTML=`<p>שינוי שם: כותבים ולוחצים Enter</p>`+s.players.map(p=>`<div>${p.phone?'📞':'📱'}<input value="${esc(p.name)}" data-id="${esc(p.id)}" title="${p.phone?esc(p.id.slice(4)):''}"><button data-k="${esc(p.id)}">✖</button></div>`).join('');
+  pn.querySelectorAll('input').forEach(i=>i.onchange=()=>{const d=i.dataset.id;post('/host',{key,cmd:'rename',pid:d,name:i.value});if(d.startsWith('tel:'))keep('names',{...keep('names'),[d.slice(4)]:i.value});i.blur();});
+  pn.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>post('/host',{key,cmd:'kick',pid:b.dataset.k}));
+}
+addEventListener('keydown',e=>{if(host&&key&&e.code==='Space'&&!/INPUT|TEXTAREA|BUTTON|SUMMARY/.test(e.target.tagName)){e.preventDefault();if(S.phase!=='end')cmd('next');}});
+</script>
+<style>
+body{background:radial-gradient(ellipse at 50% 0,#7a1030,#2b0418 55%,#0b0108) fixed;padding-inline:6vw}
+body:before{background:repeating-conic-gradient(#fff0 0 10deg,#ffd60a12 10deg 16deg)}
+.cur{position:fixed;top:0;bottom:0;width:5vw;z-index:3;pointer-events:none;background:repeating-linear-gradient(90deg,#4a0008,#d0101f 1.3vw,#5c000a 2.5vw);box-shadow:0 0 30px #000}
+.cur.l{left:0}.cur.r{right:0}.cur.open{animation:open 1.4s ease-in-out forwards}@keyframes open{from{width:52vw}}
+h1{animation:glow 2s ease-in-out infinite alternate}@keyframes glow{to{filter:drop-shadow(0 0 30px #ffd60a)}}
+h2{background:linear-gradient(#ffb300,#e85d04);border-radius:18px;padding:.4em 1em;width:fit-content;max-width:100%;margin-inline:auto;box-shadow:0 8px 0 #8a2c00,0 0 40px #ffb30066}
+.chips span{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(#ff2b3d,#9b0012);color:#fff;border-radius:40px 40px 10px 10px;border-bottom:10px solid #5c000a;animation:pop .6s,bob 3s ease-in-out infinite}
+@keyframes bob{50%{translate:0 -6px}}
+#fx{position:fixed;inset:0;z-index:-1;pointer-events:none}
+</style>
+<i class="cur l"></i><i class="cur r"></i><canvas id="fx"></canvas>
+<script>
+{const c=fx.getContext('2d'),P=Array.from({length:90},()=>[Math.random(),Math.random(),Math.random()*3+1]);
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)(function draw(t){fx.width=innerWidth;fx.height=innerHeight;
+P.forEach(p=>{c.fillStyle=`rgba(255,214,80,${.3+.3*Math.sin(t/400+p[0]*30)})`;c.beginPath();c.arc(p[0]*fx.width,((p[1]-t*p[2]/90000)%1+1)%1*fx.height,p[2],0,7);c.fill();});requestAnimationFrame(draw);})(0);}
+const base=screen;let ph='';
+screen=s=>{base(s);const t=app.querySelector('h1');if(t&&s.phase==='lobby')t.textContent=s.title;
+  if(s.phase!==ph&&(s.phase==='ready'||s.phase==='end'))document.querySelectorAll('.cur').forEach(e=>{e.classList.remove('open');void e.offsetWidth;e.classList.add('open');});ph=s.phase;
+  if(s.phase==='lobby'&&!document.getElementById('adm'))app.insertAdjacentHTML('beforeend','<p id="adm" style="margin:2vh"><a href="/admin" target="_blank" style="color:#ffd60a">ממשק הניהול</a></p>');};
+</script>
+</body></html>
