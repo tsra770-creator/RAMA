@@ -67,8 +67,9 @@ function live(){
   const next={lobby:'▶ התחלת המשחק',ready:'…',question:'חשיפת התשובה',reveal:'הבא ▶',end:'הסתיים'}[L.phase];
   const restore=!Object.keys(D.quizzes).length&&ls('bazak-backup');
   m.innerHTML=`${restore?'<section class="card"><p>השרת ריק, אבל יש גיבוי של החידונים בדפדפן הזה. </p><button onclick="restoreBackup()">שחזור מהגיבוי</button></section>':''}
-  <section class="card"><h2>${esc(L.title)}</h2><p>${label} · שאלה ${Math.max(0,Math.min(L.i+1,L.total))} מתוך ${L.total} · ${L.players.length} שחקנים</p><br>
+  <section class="card"><h2>${esc(L.title)}</h2><p>${L.paused?'⏸ המשחק מושהה · ':''}${label} · שאלה ${Math.max(0,Math.min(L.i+1,L.total))} מתוך ${L.total} · ${L.players.length} שחקנים</p><br>
    <div class="bar"><button class="big" onclick="act('next')" ${!L.total||L.phase==='end'||L.phase==='ready'?'disabled':''}>${next}</button>
+   <button class="big alt" onclick="act('pause')" ${L.phase==='ready'||L.phase==='end'?'disabled':''}>${L.paused?'▶ המשך המשחק':'⏸ השהיה (מציג פרטי התחברות)'}</button>
    <button class="alt" onclick="act('top')" ${L.phase==='reveal'?'':'disabled'}>הצגת / הסתרת המובילים</button>
    <button class="alt" onclick="act('addtime')" ${L.phase==='question'?'':'disabled'}>+10 שניות</button>
    <button class="alt" onclick="sure('void')&&act('void')" ${L.phase==='reveal'?'':'disabled'}>ביטול ניקוד השאלה</button>
@@ -117,7 +118,7 @@ function settings(){
   m.innerHTML=`<section class="card"><h2>הגדרות משחק</h2><p><label>מספר טלפון לחיוג (יוצג בלובי)<br><input id="ph" value="${esc(s.phone)}" dir="ltr" placeholder="077-000-0000"></label></p><br>
   <p><label><input type="checkbox" id="sp" ${s.speed?'checked':''}> ניקוד לפי מהירות (500 עד 1000 נקודות)</label></p><p><label><input type="checkbox" id="st" ${s.streak?'checked':''}> בונוס רצף: עוד 100 על כל תשובה נכונה ברצף, עד 500</label></p><br><button id="ss">שמירה</button></section>
   <section class="card"><h2>שמירת הנתונים</h2><p class="hint">${D.durable?'✔ הנתונים נשמרים ב-Upstash.':'⚠ הנתונים נשמרים בקובץ בשרת, וב-Render חינמי הוא נמחק כשהשרת מתאפס. כדי לשמור לתמיד הגדירו ב-Render את UPSTASH_REDIS_REST_URL ו-UPSTASH_REDIS_REST_TOKEN.'}</p></section>
-  <section class="card"><h2>מקשים במסך הראשי</h2><p class="hint">רווח, Enter, חץ שמאלה או לחיצה בשלט מצגות מתקדמים לשלב הבא. הכפתורים בפינה השמאלית העליונה: השתקה, מסך מלא, ניהול.</p></section>`;
+  <section class="card"><h2>מקשים במסך הראשי</h2><p class="hint">רווח, Enter, חץ שמאלה או לחיצה בשלט מצגות מתקדמים לשלב הבא. מקש P משהה וממשיך. הכפתורים בתחתית המסך: הבא, השהיה, מובילים, השתקה, מסך מלא, ניהול.</p></section>`;
   $('#ss').onclick=async()=>{const r=await api({cmd:'settings',settings:{...D.settings,phone:$("#ph").value,speed:$('#sp').checked,streak:$('#st').checked}});if(!r.error)say('נשמר');};
 }
 async function hist(){await api();if(tab!=='hist')return;m.innerHTML=`<section class="card"><h2>משחקים שהסתיימו</h2>${D.history.map((g,i)=>`<div class="bar" style="margin:8px 0"><b>${esc(g.title)}</b> ${new Date(g.date).toLocaleString('he')} · ${g.scores.length} שחקנים ${g.scores[0]?`· מנצח: ${esc(g.scores[0][0])}`:''} <button class="alt" onclick="xl([['שם','נקודות'],...D.history[${i}].scores],'תוצאות')">הורדה</button></div>`).join('')||'<p class="hint">עוד אין משחקים שהסתיימו.</p>'}</section>`;}

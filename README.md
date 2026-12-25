@@ -1,4 +1,4 @@
-# בזק: חידון חי (גרסה 4)
+# בזק: חידון חי (גרסה 12)
 
 ## עדכון ב-GitHub / Render
 מחליפים את `server.js`, `package.json`, `README.md` ואת התיקייה `public`, ועושים commit. Render יעלה לבד.

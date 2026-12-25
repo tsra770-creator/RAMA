@@ -29,7 +29,7 @@ const ranked=()=>[...G.players].sort((a,b)=>b[1].score-a[1].score);
 function state(id){
   const q=G.qs[G.i], shown=G.phase==='reveal';
   const all=ranked();
-  const s={phase:G.phase,view:G.view,i:G.i,total:G.qs.length,left:Math.max(0,G.end-Date.now()),time:G.time,title:G.title,game:G.game,
+  const s={phase:G.phase,paused:!!G.paused,view:G.view,i:G.i,total:G.qs.length,left:G.paused&&G.phase==='question'?G.remain:Math.max(0,G.end-Date.now()),time:G.time,title:G.title,game:G.game,
     type:q&&q.type,count:all.length,locked:G.locked,
     q:q&&(G.phase==='question'||shown)?{text:q.text,options:q.options,image:q.image,correct:shown?q.correct:null}:null};
   if(id===null){ // מסך ראשי
@@ -37,6 +37,7 @@ function state(id){
     s.players=all.map(([pid,p])=>({id:pid,name:p.name,score:p.score,phone:p.phone,gain:p.gain,prev:p.prevRank,streak:p.streak,
       done:p.choice!==null,choice:shown?p.choice:null,took:p.took,ok:shown&&q.correct>=0?p.choice===q.correct:null}));
     s.answered=all.filter(([,p])=>p.choice!==null).length;
+    if(G.phase==='question'&&q.correct>=0){const right=all.filter(([,p])=>p.choice===q.correct).length;s.live={right,wrong:s.answered-right};}
     if(shown){
       s.dist=q.options.map((_,n)=>all.filter(([,p])=>p.choice===n).length);
       const f=all.filter(([,p])=>p.choice===q.correct).sort((a,b)=>a[1].took-b[1].took)[0];
@@ -58,13 +59,25 @@ const stop=()=>{clearTimeout(timer);clearTimeout(early);};
 const active=()=>[...G.players.values()].filter(p=>!p.off);
 const allDone=()=>active().length>0&&active().every(p=>p.choice!==null);
 
+function arm(ms){
+  // מרווח חסד לשיחות טלפון: הקשה בשנייה האחרונה עוד בדרך
+  const close=()=>{const late=active().some(p=>p.phone&&p.choice===null);if(late)timer=setTimeout(reveal,1500);else reveal();};
+  timer=setTimeout(close,ms);
+  if(allDone())early=setTimeout(reveal,3000);
+}
+function pause(){
+  if(G.phase==='ready'||G.phase==='end')return;
+  if(!G.paused){stop();G.paused=Date.now();G.remain=Math.max(0,G.end-G.paused);}
+  else{const idle=Date.now()-G.paused;G.paused=0;if(G.phase==='question'){G.start+=idle;G.end=Date.now()+G.remain;arm(G.remain);}}
+  changed();
+}
 function finish(){
-  stop();G.phase='end';
+  stop();G.paused=0;G.phase='end';
   G.history=[{title:G.title,date:new Date().toISOString(),scores:ranked().map(([,p])=>[p.name,p.score])},...G.history].slice(0,50);
   changed();
 }
 function ask(){
-  stop();
+  stop();G.paused=0;
   if(++G.i>=G.qs.length)return finish();
   G.players.forEach(p=>{p.choice=null;p.gain=0;p.took=0;});
   const q=G.qs[G.i];
@@ -72,10 +85,7 @@ function ask(){
   G.time=q.time;G.phase='ready';G.view='answers';G.end=Date.now()+wait;G.start=G.end;
   const open=()=>{
     G.phase='question';G.start=Date.now();G.end=G.start+G.time*1000;
-    // מרווח חסד לשיחות טלפון: הקשה בשנייה האחרונה עוד בדרך
-    const close=()=>{const late=active().some(p=>p.phone&&p.choice===null);if(late)timer=setTimeout(reveal,1500);else reveal();};
-    timer=setTimeout(close,G.time*1000);
-    if(allDone())early=setTimeout(reveal,3000);
+    arm(G.time*1000);
     changed();
   };
   if(!wait)return open();
@@ -99,12 +109,13 @@ function reveal(){
   changed();
 }
 function next(){
+  if(G.paused)return pause();
   if(G.phase==='question')return reveal();
   if(G.qs.length&&(G.phase==='lobby'||G.phase==='reveal'))ask();
 }
 function answer(id,n){
   const p=G.players.get(id),q=G.qs[G.i];
-  if(!p||p.choice!==null||!q||!Number.isInteger(n)||n<0||n>=q.options.length)return;
+  if(G.paused||!p||p.choice!==null||!q||!Number.isInteger(n)||n<0||n>=q.options.length)return;
   if(G.phase!=='question'&&!(G.phase==='ready'&&p.phone))return;
   p.choice=n;
   // שיחת טלפון שומעת את ההקראה לפני שאפשר לענות, ולכן מקבלת זיכוי זמן
@@ -114,7 +125,7 @@ function answer(id,n){
   if(G.phase==='question'&&allDone())reveal();
 }
 const join=(id,name,phone)=>G.players.set(id,{name,phone,score:0,choice:null,gain:0,took:0,streak:0,prevRank:0});
-function newRound(){stop();G.i=-1;G.game++;G.phase='lobby';G.players.forEach(p=>{p.score=0;p.choice=null;p.gain=0;p.streak=0;p.prevRank=0;});changed();}
+function newRound(){stop();G.paused=0;G.i=-1;G.game++;G.phase='lobby';G.players.forEach(p=>{p.score=0;p.choice=null;p.gain=0;p.streak=0;p.prevRank=0;});changed();}
 
 /* שורה: שאלה, סוג, תשובה1..4, מספר נכונה, שניות, קישור לתמונה */
 function load(rows,time){
@@ -147,7 +158,7 @@ function yemot(u,res){
   if(last>(handled.get(id)||0)){handled.set(id,last);if(/^[1-4]$/.test(val))answer(id,val-1);}
   const read=(msg,wait)=>reply(`read=t-${clean(msg)}=k${Date.now()},no,1,1,${wait},No,yes,no,,,1,Ok,None`);
   const tag=()=>G.game+'_'+G.i;
-  const open=()=>G.phase==='question'&&G.players.get(id)?.choice===null;
+  const open=()=>!G.paused&&G.phase==='question'&&G.players.get(id)?.choice===null;
   const news=()=>G.phase==='reveal'&&told.get(id)!==tag();
   const respond=()=>{
     const me=G.players.get(id);
@@ -183,8 +194,9 @@ function admin(d){
     case 'top':if(G.phase==='reveal'){G.view=G.view==='top'?'answers':'top';changed();}break;
     case 'restart':newRound();break;
     case 'finish':if(G.i>=0&&G.phase!=='end')finish();break;
-    case 'reset':stop();G.players.clear();G.banned.clear();G.locked=false;G.game++;G.i=-1;G.phase='lobby';changed();break;
-    case 'addtime':if(G.phase==='question'){stop();G.end+=10000;G.time+=10;timer=setTimeout(reveal,G.end-Date.now());push();}break;
+    case 'reset':stop();G.paused=0;G.players.clear();G.banned.clear();G.locked=false;G.game++;G.i=-1;G.phase='lobby';changed();break;
+    case 'pause':pause();break;
+    case 'addtime':if(G.phase==='question'&&!G.paused){stop();G.end+=10000;G.time+=10;timer=setTimeout(reveal,G.end-Date.now());push();}break;
     case 'jump':if(Number.isInteger(d.n)&&G.qs[d.n]){stop();G.i=d.n-1;ask();}break;
     case 'void':if(G.phase==='reveal'){G.players.forEach(x=>{x.score-=x.gain;x.gain=0;});changed();}break;
     case 'lock':G.locked=!G.locked;push();break;
@@ -197,7 +209,7 @@ function admin(d){
     case 'kick':G.players.delete(d.pid);G.banned.add(d.pid);changed();if(G.phase==='question'&&allDone())reveal();break;
   }
   return{ok:true,quizzes:G.quizzes,history:G.history,names:G.names,settings:G.settings,durable:!!URL_,
-    live:{questions:G.qs.map(q=>q.text),current:G.qs[G.i]||null,phase:G.phase,view:G.view,i:G.i,total:G.qs.length,title:G.title,locked:G.locked,
+    live:{paused:!!G.paused,questions:G.qs.map(q=>q.text),current:G.qs[G.i]||null,phase:G.phase,view:G.view,i:G.i,total:G.qs.length,title:G.title,locked:G.locked,
       players:ranked().map(([id,x])=>({id,name:x.name,score:x.score,phone:x.phone,off:!!x.off,done:x.choice!==null}))}};
 }
 
