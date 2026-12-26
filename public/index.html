@@ -280,6 +280,12 @@ body.mob .btn{width:min(100%,420px);min-height:62px;font-size:24px;touch-action:
 .gcode{text-align:center;font-size:2.4vmin;font-weight:700}.gcode b{display:block;font-size:8vmin;letter-spacing:.6vmin;color:#ffe28a}
 .glows{position:absolute;inset:0}.glows i{position:absolute;width:1.4vmin;height:1.4vmin;border-radius:50%;background:#bff3ff;box-shadow:0 0 3vmin 1.2vmin #38c8ff99;animation:glowf ease-in-out infinite alternate}@keyframes glowf{from{opacity:.1;translate:0 0}to{opacity:.9;translate:3vw -6vh}}
 .tbar{position:relative;height:28px;flex:none;border-radius:99px;background:#0007;border:2px solid #7fd8ff;overflow:hidden}.tbar i{position:absolute;inset:0 0 0 auto;background:linear-gradient(90deg,#35b8ff,#7fffd4)}.tbar b{position:relative;font-size:18px;line-height:24px}.tbar.low i{background:#e0405f}
+
+#connect,.pausebox .connect{display:grid!important;grid-template-columns:minmax(0,60vmin) auto;justify-content:center;align-items:stretch;gap:3vmin}
+.stack{display:flex;flex-direction:column;gap:3vmin}.stack .way{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:1.8vmin 3vmin;width:auto!important;min-width:0}
+.stack .way strong{font-size:4.6vmin;white-space:nowrap}.stack .tel strong{font-size:6vmin}
+.way.scan{display:flex;flex-direction:column;align-items:center;gap:1vmin;padding:2.4vmin 3vmin;width:auto!important}.way.scan .qr{width:19vmin!important;height:19vmin!important}.way.scan .qr img,.way.scan .qr canvas{width:100%!important;height:100%!important}.way.scan .gcode b{font-size:6vmin;line-height:1.1}
+#hall{display:grid!important;justify-content:center;align-content:center;column-gap:8px;row-gap:4px}#hall .chair{margin:0;height:calc(var(--w)*1.25)}
 </style>
 <body>
 <div class="sky" id="sky"></div>
@@ -288,7 +294,7 @@ body.mob .btn{width:min(100%,420px);min-height:62px;font-size:24px;touch-action:
 <main id="app"></main>
 <div id="flash"></div>
 <canvas id="fx"></canvas>
-<div class="ver">גרסה 14</div>
+<div class="ver">גרסה 15</div>
 <script>
 'use strict';
 const $=s=>document.querySelector(s),app=$('#app'),host=location.hash.startsWith('#screen');
@@ -566,7 +572,7 @@ setInterval(()=>{const r=$('#ring');if(!r||!S||S.phase!=='question')return;const
   if(b.textContent!==n){b.textContent=n;if(n<=5&&n>0&&!S.paused)tone(81,.12,0,'square',.07);}},100);
 async function login(k,quiet){const r=await post('/admin',{key:k});if(r.error){if(!quiet)$('#err').textContent=r.error;return false;}key=k;store('key',k);app.innerHTML='';controls();connect();return true;}
 
-function enterCode(msg){app.innerHTML=`<div class="gate"><h1 class="title champ">בזק!</h1><input id="gc" inputmode="numeric" maxlength="4" placeholder="קוד המשחק"><button class="btn" id="gg">כניסה</button><p role="alert">${esc(msg||'')}</p></div>`;
+function enterCode(msg){app.innerHTML=`<div class="gate"><h1 class="title champ">הצטרפות לחידון</h1><input id="gc" inputmode="numeric" maxlength="4" placeholder="קוד המשחק"><button class="btn" id="gg">כניסה</button><p role="alert">${esc(msg||'')}</p></div>`;
   $('#gg').onclick=async()=>{const c=$('#gc').value.trim(),o=await(await fetch('/room?code='+encodeURIComponent(c))).json();if(o.error)return enterCode(o.error);CODE=c;roster=o.roster;connect();};}
 let roster=[];
 const oldPlayer=player;player=s=>{oldPlayer(s);if(!s.me&&roster.length){$('#nm').setAttribute('list','rl');app.insertAdjacentHTML('beforeend',`<datalist id="rl">${roster.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`);}
@@ -575,18 +581,25 @@ setInterval(()=>{const t=$('.tbar');if(!t||!S)return;const ms=S.paused?S.left:Ma
 const oldQR=drawQR;drawQR=el=>{if(!el)return;el.innerHTML='';if(window.QRCode)new QRCode(el,{text:location.origin+'/?c='+CODE,width:400,height:400});};
 const oldCH=connectHTML;connectHTML=s=>oldCH(s)+`<div class="gcode">קוד המשחק<b>${s.code}</b></div>`;
 /* chairs: a star flies to the chair, which then lights up; nobody else moves */
-seats=s=>{const hall=$('#hall'),list=s.players.filter(p=>!p.off),n=Math.max(16,Math.ceil(list.length/8)*8),first=!hall.children.length;
+seats=(s,n)=>{const hall=$('#hall'),list=s.players.filter(p=>!p.off),first=!hall.children.length;
   while(hall.children.length<n)hall.insertAdjacentHTML('beforeend','<div class="chair"><b></b></div>');
   const els=[...hall.children];els.forEach(e=>{if(e.dataset.id&&!list.some(p=>p.id===e.dataset.id)){e.dataset.id='';e.className='chair';e.firstChild.textContent='';}});
   list.forEach(p=>{let e=els.find(x=>x.dataset.id===p.id);if(e){e.firstChild.textContent=p.name;return;}e=els.find(x=>!x.dataset.id);if(!e)return;e.dataset.id=p.id;e.firstChild.textContent=p.name;
     if(first){e.className='chair lit';return;}const r=e.getBoundingClientRect(),st=document.createElement('div');st.className='star';st.textContent='★';st.style.cssText='left:0;top:0';document.body.append(st);
     st.animate([{transform:`translate(${innerWidth/2}px,0) scale(.3)`},{transform:`translate(${innerWidth/2}px,${innerHeight*.4}px) scale(2) rotate(360deg)`},{transform:`translate(${r.x+r.width/2-20}px,${r.y+r.height/3}px) scale(.8) rotate(720deg)`}],{duration:1100,easing:'ease-in-out'}).onfinish=()=>{st.remove();e.classList.add('lit');burst(r.x+r.width/2,r.y+r.height/3,30,'#ffe28a');tone(84,.3,0,'sine',.12);};});
-  let w=Math.min(hall.clientWidth/8.6,190);while(w>40&&Math.ceil(n/Math.floor(hall.clientWidth/(w+6)))*w*1.3>hall.clientHeight)w-=2;hall.style.setProperty('--w',w+'px');};
+};
 /* softer music: chords, bass and a written melody per scene */
 music=name=>{want=name;if(name===now||!ac)return;now=name;clearInterval(loop);if(!name)return;
   const [ms,ch,mel]={lobby:[260,[[48,52,55],[45,48,52],[41,45,48],[43,47,50]],[76,0,79,0,84,83,79,0,81,0,76,0,72,74,76,0]],think:[420,[[45,48,52],[41,45,48]],[69,0,0,72,0,0,71,0]],top:[220,[[48,52,55],[53,57,60],[55,59,62],[48,52,55]],[72,76,79,84,81,0,79,0]],win:[200,[[48,52,55],[53,57,60],[45,48,52],[55,59,62]],[84,84,86,88,0,84,88,91,0,89,88,86,84,0,0,0]]}[name];let i=0;
   loop=setInterval(()=>{const c=ch[(i>>3)%ch.length];if(i%8===0)c.forEach(x=>tone(x+12,ms*.0075,0,'sine',.035));if(i%4===0)tone(c[0]-12,ms*.003,0,'triangle',.09);const x=mel[i%mel.length];if(x){tone(x,.5,0,'sine',.07);tone(x+12,.15,0,'sine',.015);}i++;},ms);};
 document.querySelector('.sky').insertAdjacentHTML('beforeend','<div class="glows">'+Array.from({length:26},()=>`<i style="left:${Math.random()*100}%;top:${Math.random()*85}%;animation-delay:-${Math.random()*12}s;animation-duration:${7+Math.random()*8}s"></i>`).join('')+'</div>');
+connectHTML=s=>`<div class="stack"><div class="way ring-edge"><em>באינטרנט</em><small>נכנסים לאתר</small><strong>${esc(location.host)}</strong></div>${s.phoneNumber?`<div class="way tel ring-edge"><em>בטלפון</em><strong>${esc(s.phoneNumber)}</strong><small>חייגו והפעילו רמקול</small></div>`:''}</div><div class="way scan ring-edge"><em>סרקו והצטרפו</em><div class="qr"></div><div class="gcode">קוד המשחק<b>${s.code}</b></div></div>`;
+/* two (or more) equal rows of chairs */
+const fill=seats;seats=s=>{const hall=$('#hall'),cnt=s.players.filter(p=>!p.off).length;let rows=2,cols=Math.max(8,Math.ceil(cnt/2));while(cols>14){rows++;cols=Math.max(8,Math.ceil(cnt/rows));}const n=rows*cols;
+  while(hall.children.length<n)hall.insertAdjacentHTML('beforeend','<div class="chair"><b></b></div>');
+  [...hall.children].reverse().forEach(e=>{if(hall.children.length>n&&!e.dataset.id)e.remove();});
+  const size=()=>{const w=Math.max(30,Math.min(190,hall.clientWidth/cols-10,hall.clientHeight/rows/1.28));hall.style.setProperty('--w',w+'px');hall.style.gridTemplateColumns=`repeat(${cols},${w}px)`;};
+  size();fill(s,n);size();};
 if(host){key=HT;const open=()=>{audio();app.innerHTML='';controls();connect();};app.innerHTML='<div class="gate"><h1 class="title champ">מסך ההקרנה</h1><button class="btn" id="open">פתיחה עם צליל</button></div>';$('#open').onclick=open;}
 else if(CODE){fetch('/room?code='+CODE).then(r=>r.json()).then(o=>{if(o.error){CODE='';return enterCode(o.error);}roster=o.roster;connect();});}else enterCode();
 onhashchange=()=>location.reload();

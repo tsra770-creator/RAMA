@@ -8,6 +8,7 @@ const T={countdown:+process.env.T_COUNTDOWN||5000,intro:+process.env.T_INTRO||45
 // Upstash אם הוגדר (נשאר גם אחרי פריסה מחדש), אחרת data.json
 const URL_=process.env.UPSTASH_REDIS_REST_URL,TOK=process.env.UPSTASH_REDIS_REST_TOKEN,FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const redis=c=>fetch(URL_,{method:'POST',headers:{Authorization:'Bearer '+TOK},body:JSON.stringify(c)}).then(r=>r.json()).then(r=>{if(r.error)throw Error(r.error);return r.result;});
+const IMG=path.join(path.dirname(FILE),'images');
 const users=new Map(),sessions=new Map(),rooms=new Map();
 const dirty=new Set();let flushTimer,fileStore={};
 function mark(field){dirty.add(field);flushTimer??=setTimeout(flush,1500);}
@@ -65,7 +66,7 @@ function openSession(req,res,user){
 
 /* =================== חדרי משחק =================== */
 function makeRoom(code,uid){
-  return{code,uid,token:crypto.randomBytes(12).toString('hex'),quizId:'',title:'בזק!',qs:[],i:-1,phase:'lobby',view:'answers',time:20,game:1,rev:0,locked:false,log:[],
+  return{code,uid,token:crypto.randomBytes(12).toString('hex'),quizId:'',title:'חידון',qs:[],i:-1,phase:'lobby',view:'answers',time:20,game:1,rev:0,locked:false,log:[],
     players:new Map(),banned:new Set(),start:0,end:0,paused:0,remain:0,created:Date.now(),touched:Date.now(),
     screens:new Set(),phones:new Set(),waiters:new Set(),timer:null,early:null};
 }
@@ -220,7 +221,7 @@ function load(rows,time){
     const n=Number(right)-1,correct=survey?-1:raw[n]?raw.slice(0,n).filter(Boolean).length:-2;
     if(!t||options.length<2||correct===-2)return null;
     return{text:t.slice(0,400),type:survey?'survey':joker?'joker':'trivia',options,correct,intro:pre.slice(0,60),
-      image:/^https?:\/\//i.test(img)?img.slice(0,500):'',time:Math.min(120,Math.max(5,Number(sec)||Number(time)||20))};
+      image:/^(https?:\/\/|\/img\/[a-f0-9]{24}$)/i.test(img)?img.slice(0,500):'',time:Math.min(120,Math.max(5,Number(sec)||Number(time)||20))};
   }).filter(Boolean);
 }
 
@@ -400,13 +401,20 @@ async function api(req,res,d){
       const id=u.quizzes[d.id]?d.id:crypto.randomUUID();
       if(!u.quizzes[id]&&Object.keys(u.quizzes).length>=100)return{error:'הגעתם למקסימום של 100 משחקים'};
       const rows=(Array.isArray(d.rows)?d.rows:[]).slice(0,300).map(x=>Array.from({length:10},(_,k)=>String(x?.[k]??'').slice(0,500)));
-      const q={name:String(d.name||'משחק').slice(0,60),rows,updated:Date.now()};
+      const q={name:String(d.name||'משחק').slice(0,60),rows,time:Math.min(120,Math.max(5,Number(d.time)||20)),updated:Date.now()};
       if(JSON.stringify({...u.quizzes,[id]:q}).length>700000)return{error:'אין מקום: מחקו משחקים ישנים'};
       u.quizzes[id]=q;save();out.id=id;break;}
+    case 'image':{
+      const data=String(d.data||'').replace(/^data:image\/jpeg;base64,/,'');
+      if(data.length>400000||!data.startsWith('/9j/')||!/^[A-Za-z0-9+/=]+$/.test(data))return{error:'התמונה לא תקינה או גדולה מדי'};
+      if((u.images||0)>=300)return{error:'הגעתם למקסימום של 300 תמונות'};
+      const id=crypto.randomBytes(12).toString('hex');
+      try{if(URL_)await redis(['HSET','bazakimg',id,data]);else{fs.mkdirSync(IMG,{recursive:true});fs.writeFileSync(path.join(IMG,id),data);}}catch{return{error:'שמירת התמונה נכשלה'};}
+      u.images=(u.images||0)+1;save();out.url='/img/'+id;break;}
     case 'delete':delete u.quizzes[d.id];save();break;
     case 'launch':{
       const z=u.quizzes[d.id];if(!z)return{error:'המשחק לא נמצא'};
-      const qs=load(z.rows);if(!qs.length)return{error:'אין במשחק שאלות תקינות. בדקו שלכל שאלה יש 2 תשובות ותשובה נכונה'};
+      const qs=load(z.rows,z.time);if(!qs.length)return{error:'אין במשחק שאלות תקינות. בדקו שלכל שאלה יש 2 תשובות ותשובה נכונה'};
       let r=d.code&&mine(u,d.code);
       if(!r){
         if([...rooms.values()].filter(x=>x.uid===u.id).length>=10)return{error:'יש כבר 10 משחקים פתוחים, סגרו אחד'};
@@ -446,6 +454,9 @@ const server=http.createServer({maxHeaderSize:128*1024},(req,res)=>{
   const font=u.pathname.match(/^\/fonts\/(ploni-(300|400|600|700|900)\.woff2)$/);
   if(font){res.writeHead(200,{'Content-Type':'font/woff2','Cache-Control':'max-age=604800'});return res.end(fs.readFileSync(path.join(__dirname,'public','fonts',font[1])));}
   const code=String(u.searchParams.get('code')||'');
+  const pic=u.pathname.match(/^\/img\/([a-f0-9]{24})$/);
+  if(pic){const out=d=>{if(!d){res.writeHead(404);return res.end();}res.writeHead(200,{...SEC,'Content-Type':'image/jpeg','Cache-Control':'public,max-age=31536000'});res.end(Buffer.from(d,'base64'));};
+    if(URL_)redis(['HGET','bazakimg',pic[1]]).then(out,()=>out(null));else{const f=path.join(IMG,pic[1]);out(fs.existsSync(f)&&fs.readFileSync(f,'utf8'));}return;}
   if(u.pathname==='/events'){
     const r=rooms.get(code),pid=String(u.searchParams.get('id')||'').slice(0,60),host=u.searchParams.has('host');
     res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-cache','X-Accel-Buffering':'no'});
@@ -491,6 +502,6 @@ const server=http.createServer({maxHeaderSize:128*1024},(req,res)=>{
   if(u.pathname==='/admin')return page(res,'admin.html');
   page(res,'index.html');
 });
-restore().then(()=>server.listen(PORT,()=>console.log(`בזק פועל: http://localhost:${PORT}  |  אזור אישי: /admin`)))
+restore().then(()=>server.listen(PORT,()=>console.log(`פועל: http://localhost:${PORT}  |  אזור אישי: /admin`)))
 .catch(e=>{console.error('טעינת הנתונים נכשלה',e.message);process.exit(1);});
 for(const s of ['SIGTERM','SIGINT'])process.on(s,async()=>{clearTimeout(flushTimer);await flush();process.exit(0);});
