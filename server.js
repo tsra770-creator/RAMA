@@ -30,7 +30,7 @@ function state(id){
   const q=G.qs[G.i], shown=G.phase==='reveal';
   const all=ranked();
   const s={phase:G.phase,paused:!!G.paused,view:G.view,i:G.i,total:G.qs.length,left:G.paused&&G.phase==='question'?G.remain:Math.max(0,G.end-Date.now()),time:G.time,title:G.title,game:G.game,
-    type:q&&q.type,count:all.length,locked:G.locked,
+    stage:G.phase==='ready'?G.stage:'',intro:G.phase==='ready'&&q?q.intro:'',type:q&&q.type,count:all.length,locked:G.locked,
     q:q&&(G.phase==='question'||shown)?{text:q.text,options:q.options,image:q.image,correct:shown?q.correct:null}:null};
   if(id===null){ // מסך ראשי
     s.phoneNumber=G.settings.phone;
@@ -81,15 +81,12 @@ function ask(){
   if(++G.i>=G.qs.length)return finish();
   G.players.forEach(p=>{p.choice=null;p.gain=0;p.took=0;});
   const q=G.qs[G.i];
-  const wait=G.i===0?5000:0;
-  G.time=q.time;G.phase='ready';G.view='answers';G.end=Date.now()+wait;G.start=G.end;
-  const open=()=>{
-    G.phase='question';G.start=Date.now();G.end=G.start+G.time*1000;
-    arm(G.time*1000);
-    changed();
-  };
-  if(!wait)return open();
-  changed();timer=setTimeout(open,wait);
+  G.time=q.time;G.view='answers';
+  const open=()=>{G.phase='question';G.start=Date.now();G.end=G.start+G.time*1000;arm(G.time*1000);changed();};
+  // Countdown before the first question, then an intro card for surveys, jokers or a custom text
+  const show=(stage,ms,then)=>{G.phase='ready';G.stage=stage;G.end=Date.now()+ms;G.start=G.end;changed();timer=setTimeout(then,ms);};
+  const intro=()=>q.intro||q.type!=='trivia'?show('intro',3500,open):open();
+  if(G.i===0)show('count',5000,intro);else intro();
 }
 function reveal(){
   if(G.phase!=='question')return;
@@ -116,7 +113,7 @@ function next(){
 function answer(id,n){
   const p=G.players.get(id),q=G.qs[G.i];
   if(G.paused||!p||p.choice!==null||!q||!Number.isInteger(n)||n<0||n>=q.options.length)return;
-  if(G.phase!=='question'&&!(G.phase==='ready'&&p.phone))return;
+  if(G.phase!=='question')return;
   p.choice=n;
   // שיחת טלפון שומעת את ההקראה לפני שאפשר לענות, ולכן מקבלת זיכוי זמן
   const raw=Math.max(0,Date.now()-G.start);
@@ -130,18 +127,18 @@ function newRound(){stop();G.paused=0;G.i=-1;G.game++;G.phase='lobby';G.players.
 /* שורה: שאלה, סוג, תשובה1..4, מספר נכונה, שניות, קישור לתמונה */
 function load(rows,time){
   return (Array.isArray(rows)?rows:[]).map(r=>{
-    const [t,kind,a,b,c,d,right,sec,img]=Array.from({length:9},(_,k)=>String(r?.[k]??'').trim());
+    const [t,kind,a,b,c,d,right,sec,img,intro]=Array.from({length:10},(_,k)=>String(r?.[k]??'').trim());
     const raw=[a,b,c,d],options=raw.filter(Boolean);
     const survey=/survey|סקר/i.test(kind),joker=/joker|ג.?וקר/i.test(kind);
     const n=Number(right)-1,correct=survey?-1:raw[n]?raw.slice(0,n).filter(Boolean).length:-2;
     if(!t||options.length<2||correct===-2)return null;
-    return{text:t,type:survey?'survey':joker?'joker':'trivia',options,correct,
+    return{text:t,intro:intro.slice(0,60),type:survey?'survey':joker?'joker':'trivia',options,correct,
       image:/^https?:\/\//i.test(img)?img:'',time:Math.min(120,Math.max(5,Number(sec)||Number(time)||20))};
   }).filter(Boolean);
 }
 
 /* ---------- קו טלפון (ימות המשיח) ---------- */
-const clean=s=>String(s).replace(/[.\-=&,"'|]/g,' ');
+const clean=s=>String(s).replace(/[.\-=&,"'|\r\n]/g,' ');
 // Idle callers are held silently and answered the instant a question opens (or the answer is revealed)
 const handled=new Map(),told=new Map(),line=new Map();
 function yemot(u,res){
@@ -154,9 +151,9 @@ function yemot(u,res){
   G.players.get(id).off=false;
   const mine=Symbol();line.set(id,mine);
   let last=0,val;
-  for(const [k,v] of p){const m=k.match(/^k(\d+)$/);if(m&&+m[1]>last){last=+m[1];val=v;}}
-  if(last>(handled.get(id)||0)){handled.set(id,last);if(/^[1-4]$/.test(val))answer(id,val-1);}
-  const read=(msg,wait)=>reply(`read=t-${clean(msg)}=k${Date.now()},no,1,1,${wait},No,yes,no,,,1,Ok,None`);
+  for(const [k,v] of p){const m=k.match(/^k(\d+)q(\d+)x(\d+)$/);if(m&&+m[2]===G.game&&+m[3]===G.i&&+m[1]>last){last=+m[1];val=v;}}
+  if(last>(handled.get(id)||0)&&G.phase==='question'){handled.set(id,last);if(/^[1-4]$/.test(val))answer(id,val-1);}
+  const read=(msg,wait,q)=>reply(`read=t-${clean(msg)}=${q?`k${Date.now()}q${G.game}x${G.i}`:`w${Date.now()}`},no,1,1,${wait},No,yes,no,,,1,Ok,None`);
   const tag=()=>G.game+'_'+G.i;
   const open=()=>!G.paused&&G.phase==='question'&&G.players.get(id)?.choice===null;
   const news=()=>G.phase==='reveal'&&told.get(id)!==tag();
@@ -165,7 +162,7 @@ function yemot(u,res){
     if(!me)return reply('go_to_folder=hangup');
     if(G.phase==='end')return reply(`id_list_message=t-המשחק הסתיים צברתם ${me.score} נקודות&go_to_folder=hangup`);
     if(open()){const q=G.qs[G.i],msg=G.settings.read?q.text+' '+q.options.map((o,n)=>`${o} ${n+1}`).join(' '):'הקישו';
-      return read(msg,Math.max(1,Math.ceil((G.end-Date.now())/1000)-Math.round(msg.length/13)));}
+      return read(msg,Math.max(1,Math.ceil((G.end-Date.now())/1000)-Math.round(msg.length/13)),true);}
     if(news()){told.set(id,tag());return read(G.qs[G.i].correct<0?'תודה':me.gain?'נכון':'לא נכון',1);}
     read('ממתינים',1);
   };
