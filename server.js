@@ -8,7 +8,6 @@ const T={countdown:+process.env.T_COUNTDOWN||5000,intro:+process.env.T_INTRO||45
 // Upstash אם הוגדר (נשאר גם אחרי פריסה מחדש), אחרת data.json
 const URL_=process.env.UPSTASH_REDIS_REST_URL,TOK=process.env.UPSTASH_REDIS_REST_TOKEN,FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const redis=c=>fetch(URL_,{method:'POST',headers:{Authorization:'Bearer '+TOK},body:JSON.stringify(c)}).then(r=>r.json()).then(r=>{if(r.error)throw Error(r.error);return r.result;});
-const IMG=path.join(path.dirname(FILE),'images');
 const users=new Map(),sessions=new Map(),rooms=new Map();
 const dirty=new Set();let flushTimer,fileStore={};
 function mark(field){dirty.add(field);flushTimer??=setTimeout(flush,1500);}
@@ -25,7 +24,7 @@ async function flush(){
     else{for(const f of list){const v=pack(f);if(v===null)delete fileStore[f];else fileStore[f]=v;}fs.writeFileSync(FILE+'.tmp',JSON.stringify(fileStore));fs.renameSync(FILE+'.tmp',FILE);}
   }catch(e){console.error('שגיאת שמירה',e.message);list.forEach(mark);}
 }
-const KEEP=['code','uid','token','quizId','title','qs','i','phase','view','time','game','rev','locked','log','touched','created'];
+const KEEP=['code','uid','token','quizId','title','qs','i','phase','view','time','game','rev','locked','log','touched','created','opts','unveil'];
 let legacy=null;
 async function restore(){
   let all={};
@@ -38,9 +37,25 @@ async function restore(){
     else if(f.startsWith('r:')){
       const o=JSON.parse(v),r=makeRoom(o.code,o.uid);Object.assign(r,o,{players:new Map(o.players),banned:new Set(o.banned)});
       if(['ready','intro','question'].includes(r.phase)){r.i--;r.phase='lobby';}else if(r.phase==='reveal')r.phase='lobby';
-      r.players.forEach(p=>p.off=true);rooms.set(r.code,r);
+      r.players.forEach(p=>p.off=true);if(r.phase==='end')r.unveil=0;rooms.set(r.code,r);
+      // אחרי הפעלה מחדש נותנים זמן להתחבר, ומי שלא חזר ללובי נמחק
+      setTimeout(()=>{if(r.phase==='lobby'&&!r.locked){for(const [id,p] of r.players)if(p.off)r.players.delete(id);push(r);}},30000).unref();
     }
   }
+}
+
+/* =================== תמונות שהועלו =================== */
+// נשמרות בנפרד ונטענות רק כשמבקשים, כדי שהעלייה של השרת תישאר מהירה
+const MEDIA=path.join(path.dirname(FILE),'media'),mediaCache=new Map();
+const TYPES={'image/jpeg':1,'image/png':1,'image/webp':1,'image/gif':1};
+async function putMedia(id,v){
+  if(URL_)await redis(['HSET','bazak2m',id,v]);else{fs.mkdirSync(MEDIA,{recursive:true});fs.writeFileSync(path.join(MEDIA,id),v);}
+}
+async function getMedia(id){
+  let v=mediaCache.get(id);
+  if(!v){v=URL_?await redis(['HGET','bazak2m',id]):fs.existsSync(path.join(MEDIA,id))?fs.readFileSync(path.join(MEDIA,id),'utf8'):null;
+    if(v){mediaCache.set(id,v);if(mediaCache.size>60)mediaCache.delete(mediaCache.keys().next().value);}}
+  return v;
 }
 
 /* =================== משתמשים =================== */
@@ -66,7 +81,7 @@ function openSession(req,res,user){
 
 /* =================== חדרי משחק =================== */
 function makeRoom(code,uid){
-  return{code,uid,token:crypto.randomBytes(12).toString('hex'),quizId:'',title:'חידון',qs:[],i:-1,phase:'lobby',view:'answers',time:20,game:1,rev:0,locked:false,log:[],
+  return{code,uid,token:crypto.randomBytes(12).toString('hex'),quizId:'',title:'חידAI',qs:[],opts:{},i:-1,phase:'lobby',view:'answers',time:20,game:1,rev:0,locked:false,log:[],
     players:new Map(),banned:new Set(),start:0,end:0,paused:0,remain:0,created:Date.now(),touched:Date.now(),
     screens:new Set(),phones:new Set(),waiters:new Set(),timer:null,early:null};
 }
@@ -80,7 +95,8 @@ function state(r,pid){
   const q=r.qs[r.i],shown=r.phase==='reveal',open=r.phase==='question';
   const all=ranked(r),S=settingsOf(r);
   const s={code:r.code,phase:r.phase,paused:!!r.paused,view:r.view,i:r.i,total:r.qs.length,left:r.paused&&open?r.remain:Math.max(0,r.end-Date.now()),time:r.time,title:r.title,game:r.game,rev:r.rev,
-    type:q&&q.type,intro:r.phase==='intro'&&q?introOf(q):'',count:online(r).length,locked:r.locked,
+    winners:r.opts.winners||5,sound:r.opts.sound!==false,
+    type:q&&q.type,intro:r.phase==='intro'&&q?introOf(q,r):'',count:online(r).length,locked:r.locked,
     q:q&&(open||shown)?{text:q.text,options:q.options,image:q.image,correct:shown?q.correct:null}:null};
   if(pid===null){ // מסך ראשי
     s.phoneNumber=S.showPhone?PHONE:'';
@@ -91,7 +107,7 @@ function state(r,pid){
     if(shown)s.dist=q.options.map((_,n)=>all.filter(([,p])=>p.choice===n).length);
   }else{
     const k=all.findIndex(([id])=>id===pid);
-    if(k>=0){const p=all[k][1];s.me={name:p.name,score:p.score,choice:p.choice,gain:shown?p.gain:0,streak:p.streak,rank:k+1};}
+    if(k>=0){const p=all[k][1];s.me={name:p.name,score:p.score,choice:p.choice,gain:shown?p.gain:0,streak:p.streak,rank:rankShown(r,k+1)?k+1:0};}
     s.gone=r.banned.has(pid);
   }
   return s;
@@ -102,7 +118,20 @@ function changed(r){push(r);[...r.waiters].forEach(f=>f());}
 
 /* =================== מהלך המשחק =================== */
 const INTRO={survey:'זמן סקר!',joker:'שאלת ג׳וקר!'};
-const introOf=q=>q.intro==='none'?'':q.intro||INTRO[q.type]||'';
+const introOf=(q,r)=>{
+  if(q.intro==='none')return'';
+  if(q.intro)return q.intro;
+  if(r.opts.intros===false||!INTRO[q.type])return'';
+  return(q.type==='survey'?r.opts.introSurvey:r.opts.introJoker)||INTRO[q.type];
+};
+// משתתף לא רואה את המקום שלו לפני שהוא הופיע על המסך הראשי
+const rankShown=(r,rank)=>(r.phase==='reveal'&&r.view==='top')||(r.phase==='end'&&(!r.unveil||(rank>=r.unveil&&rank<=(r.opts.winners||5))));
+const rankOf=(r,id)=>ranked(r).findIndex(([i])=>i===id)+1;
+function autoNext(r){
+  if(!r.opts.auto||r.phase!=='reveal'||r.paused)return;
+  const q=r.qs[r.i],wait=r.opts.auto*1000+(q.type==='survey'&&r.view==='answers'?q.options.length*1900+1500:0);
+  clearTimeout(r.timer);r.timer=setTimeout(()=>next(r),wait);
+}
 const stop=r=>{clearTimeout(r.timer);clearTimeout(r.early);};
 function arm(r,ms){
   // מרווח חסד לשיחות טלפון: הקשה בשנייה האחרונה עוד בדרך
@@ -113,7 +142,7 @@ function arm(r,ms){
 function pause(r){
   if(r.phase!=='question'&&r.phase!=='lobby'&&r.phase!=='reveal')return;
   if(!r.paused){stop(r);r.paused=Date.now();r.remain=Math.max(0,r.end-r.paused);}
-  else{const idle=Date.now()-r.paused;r.paused=0;if(r.phase==='question'){r.start+=idle;r.end=Date.now()+r.remain;arm(r,r.remain);}}
+  else{const idle=Date.now()-r.paused;r.paused=0;if(r.phase==='question'){r.start+=idle;r.end=Date.now()+r.remain;arm(r,r.remain);}else autoNext(r);}
   changed(r);
 }
 function history(r){
@@ -125,14 +154,17 @@ function history(r){
   if(k>=0){item.date=u.history[k].date;u.history[k]=item;}else u.history.unshift(item);
   u.history=u.history.slice(0,30);mark('u:'+u.id);
 }
-function finish(r){stop(r);r.paused=0;r.phase='end';history(r);changed(r);}
+function finish(r){
+  stop(r);r.paused=0;r.phase='end';r.unveil=(r.opts.winners||5)+1;history(r);changed(r);
+  r.timer=setTimeout(()=>{r.unveil=0;changed(r);},90000); // אם אין מסך ראשי פתוח
+}
 function open(r){
   const q=r.qs[r.i];
   r.phase='question';r.time=q.time;r.start=Date.now();r.end=r.start+r.time*1000;
   arm(r,r.time*1000);changed(r);
 }
 function intro(r){
-  if(!introOf(r.qs[r.i]))return open(r);
+  if(!introOf(r.qs[r.i],r))return open(r);
   r.phase='intro';r.end=Date.now()+T.intro;changed(r);
   r.timer=setTimeout(()=>open(r),T.intro);
 }
@@ -153,9 +185,9 @@ function recompute(r){
       if(l.void||l.correct<0)continue;
       const a=l.ans[id];let g=0;
       if(a&&a[0]===l.correct){
-        streak++;g=l.speed?1000-500*Math.min(1,a[1]/(l.time*1000)):1000;
+        const base=l.base||1000;streak++;g=l.speed?base-base/2*Math.min(1,a[1]/(l.time*1000)):base;
         if(l.type==='joker')g*=2;
-        if(l.bonus)g+=Math.min(streak-1,5)*100;
+        if(l.bonus)g+=Math.min(streak-1,5)*base/10;
         g=Math.round(g);
       }else streak=0;
       score+=g;if(l.i===r.i)gain=g;
@@ -168,9 +200,9 @@ function reveal(r){
   stop(r);r.phase='reveal';r.view='answers';
   const q=r.qs[r.i],S=settingsOf(r);
   r.log=r.log.filter(l=>l.i!==r.i);
-  r.log.push({i:r.i,correct:q.correct,type:q.type,time:r.time,speed:S.speed,bonus:S.streak,
+  r.log.push({i:r.i,correct:q.correct,type:q.type,time:r.time,speed:S.speed,bonus:S.streak,base:r.opts.points||1000,
     ans:Object.fromEntries([...r.players].filter(([,p])=>p.choice!==null).map(([id,p])=>[id,[p.choice,p.took]]))});
-  recompute(r);changed(r);
+  recompute(r);changed(r);autoNext(r);
 }
 function fixCorrect(r,i,correct){
   const q=r.qs[i],l=r.log.find(x=>x.i===i);
@@ -187,6 +219,8 @@ function next(r){
   if(r.paused)return pause(r);
   if(r.phase==='question')return reveal(r);
   if(r.phase==='intro'){stop(r);return open(r);}
+  const every=r.opts.topEvery;
+  if(r.phase==='reveal'&&r.view==='answers'&&every&&(r.i+1)%every===0&&r.i+1<r.qs.length){stop(r);r.view='top';changed(r);return autoNext(r);}
   if(r.qs.length&&(r.phase==='lobby'||r.phase==='reveal'))ask(r);
 }
 function answer(r,id,n){
@@ -205,7 +239,8 @@ function join(r,id,name,phone){
   if(r.log.length)recompute(r);
 }
 function freeName(r,name,id){let n=name,k=2;while([...r.players].some(([i,p])=>i!==id&&p.name===n))n=name.slice(0,15)+' '+k++;return n;}
-function newRound(r){stop(r);r.paused=0;r.i=-1;r.game++;r.phase='lobby';r.view='answers';r.log=[];r.players.forEach(p=>{p.bonus=0;p.score=0;p.choice=null;p.gain=0;p.streak=0;});changed(r);}
+function newRound(r){stop(r);r.paused=0;r.unveil=0;
+  for(const [id,p] of r.players)if(p.off)r.players.delete(id);r.i=-1;r.game++;r.phase='lobby';r.view='answers';r.log=[];r.players.forEach(p=>{p.bonus=0;p.score=0;p.choice=null;p.gain=0;p.streak=0;});changed(r);}
 function closeRoom(r){
   stop(r);rooms.delete(r.code);mark('r:'+r.code);
   r.screens.forEach(c=>c.end('data:{"closed":true}\n\n'));r.phones.forEach(c=>c.end('data:{"closed":true}\n\n'));
@@ -221,15 +256,30 @@ function load(rows,time){
     const n=Number(right)-1,correct=survey?-1:raw[n]?raw.slice(0,n).filter(Boolean).length:-2;
     if(!t||options.length<2||correct===-2)return null;
     return{text:t.slice(0,400),type:survey?'survey':joker?'joker':'trivia',options,correct,intro:pre.slice(0,60),
-      image:/^(https?:\/\/|\/img\/[a-f0-9]{24}$)/i.test(img)?img.slice(0,500):'',time:Math.min(120,Math.max(5,Number(sec)||Number(time)||20))};
+      image:/^(https?:\/\/|\/m\/[a-f0-9]{32}$)/i.test(img)?img.slice(0,500):'',time:Math.min(120,Math.max(5,Number(sec)||Number(time)||20))};
   }).filter(Boolean);
+}
+
+const oneOf=(v,list,d)=>list.includes(Number(v))?Number(v):d;
+const cleanOpts=(o={})=>({time:Math.min(120,Math.max(5,Number(o.time)||20)),shuffleQ:!!o.shuffleQ,shuffleA:!!o.shuffleA,
+  points:oneOf(o.points,[500,1000,2000],1000),auto:oneOf(o.auto,[0,5,8,12,20],0),topEvery:oneOf(o.topEvery,[0,1,3,5,10],0),winners:oneOf(o.winners,[3,5],5),
+  listOnly:!!o.listOnly,sound:o.sound!==false,intros:o.intros!==false,introSurvey:String(o.introSurvey||'').trim().slice(0,60),introJoker:String(o.introJoker||'').trim().slice(0,60)});
+const mix=a=>{for(let i=a.length-1;i>0;i--){const j=crypto.randomInt(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
+function shuffled(qs,o={}){
+  if(o.shuffleA)for(const q of qs){
+    if(q.options.length<3)continue; // נכון / לא נכון נשאר בסדרו
+    const right=q.options[q.correct];mix(q.options);if(q.correct>=0)q.correct=q.options.indexOf(right);
+  }
+  return o.shuffleQ?mix(qs):qs;
 }
 
 /* =================== נוכחות =================== */
 const calls=new Map(); // שיחות טלפון פעילות
 function setOff(r,id,off){
   const p=r?.players.get(id);if(!p||!!p.off===off)return;
-  p.off=off;push(r);
+  p.off=off;
+  if(off&&r.phase==='lobby'&&!r.locked)r.players.delete(id); // לפני ההתחלה אין מה לשמור
+  push(r);
 }
 setInterval(()=>{
   const now=Date.now();
@@ -305,23 +355,25 @@ function yemot(u,res){
   const openNow=()=>!r.paused&&r.phase==='question'&&me()?.choice===null;
   const news=()=>r.phase==='reveal'&&call.told!==tag();
   const ended=()=>r.phase==='end'&&call.endTold!==String(r.game);
+  const placed=()=>r.phase==='end'&&!!me()&&call.rankTold!==String(r.game)&&rankShown(r,rankOf(r,pid));
   const respond=()=>{
     if(rooms.get(r.code)!==r){call.code='';return askCode('המשחק נסגר, להצטרפות למשחק אחר הקישו את הקוד');}
     if(!me()){calls.delete(cid);return reply('id_list_message=t-הוסרתם מהמשחק&go_to_folder=hangup');}
     // בסוף המשחק לא מנתקים: מודיעים את הניקוד וממשיכים להמתין למשחק הבא
-    if(ended()){call.endTold=String(r.game);const rank=ranked(r).findIndex(([i])=>i===pid)+1;return read([`המשחק הסתיים, צברתם ${me().score} נקודות`,`אתם במקום ${rank}`],'k',1);}
+    if(ended()){call.endTold=String(r.game);return read(`המשחק הסתיים, צברתם ${me().score} נקודות`,'k',1);}
+    if(placed()){call.rankTold=String(r.game);return read(`אתם במקום ${rankOf(r,pid)}`,'k',1);}
     if(openNow()){
       const q=r.qs[r.i],left=Math.max(1,Math.ceil((r.end-Date.now())/1000));
       if(call.heard===tag())return read('הקישו את התשובה','k',Math.min(8,left),1,tag());
       call.heard=tag();
       if(!settingsOf(r).read)return read('הקישו את התשובה','k',Math.min(8,left),1,tag());
-      const msg=[(introOf(q)?introOf(q)+' ':'')+q.text,...q.options.map((o,n)=>`${n+1}, ${o}`)];
+      const msg=[(introOf(q,r)?introOf(q,r)+' ':'')+q.text,...q.options.map((o,n)=>`${n+1}, ${o}`)];
       return read(msg,'k',Math.max(1,Math.min(8,left-Math.round(msg.join(' ').length/13))),1,tag());
     }
     if(news()){call.told=tag();return read(r.qs[r.i].correct<0?'תודה':me().gain?'נכון':'לא נכון','k',1);}
     read('ממתינים','k',1);
   };
-  const ready=()=>rooms.get(r.code)!==r||!me()||openNow()||news()||ended();
+  const ready=()=>rooms.get(r.code)!==r||!me()||openNow()||news()||ended()||placed();
   if(ready())return respond();
   const done=()=>{clearTimeout(t);r.waiters.delete(wake);if(call.pending===mine)respond();};
   const wake=()=>{if(ready())done();};
@@ -356,6 +408,7 @@ function control(r,d){
     case 'void':{const l=r.log.find(x=>x.i===(Number.isInteger(d.n)?d.n:r.i));if(l){l.void=!l.void;r.rev++;recompute(r);if(r.phase==='end')history(r);changed(r);}break;}
     case 'correct':return fixCorrect(r,d.n,d.correct);
     case 'lock':r.locked=!r.locked;push(r);break;
+    case 'unveil':if(r.phase==='end'&&Number.isInteger(d.n)&&d.n>=0&&d.n<r.unveil){r.unveil=d.n;if(!d.n)stop(r);changed(r);}break;
     case 'rename':{const v=String(d.name||'').trim().slice(0,18);if(p&&v){p.name=freeName(r,v,d.pid);const u=users.get(r.uid);if(p.phone&&u){u.names[d.pid.slice(4)]=v;mark('u:'+u.id);}push(r);}break;}
     case 'score':if(p&&Number.isFinite(d.delta)){p.bonus=(p.bonus||0)+Math.max(-p.score,Math.round(d.delta));recompute(r);if(r.phase==='end')history(r);push(r);}break;
     case 'kick':if(p){r.players.delete(d.pid);r.banned.add(d.pid);changed(r);if(r.phase==='question'&&allDone(r))reveal(r);}break;
@@ -401,31 +454,33 @@ async function api(req,res,d){
       const id=u.quizzes[d.id]?d.id:crypto.randomUUID();
       if(!u.quizzes[id]&&Object.keys(u.quizzes).length>=100)return{error:'הגעתם למקסימום של 100 משחקים'};
       const rows=(Array.isArray(d.rows)?d.rows:[]).slice(0,300).map(x=>Array.from({length:10},(_,k)=>String(x?.[k]??'').slice(0,500)));
-      const q={name:String(d.name||'משחק').slice(0,60),rows,time:Math.min(120,Math.max(5,Number(d.time)||20)),updated:Date.now()};
+      const o=d.opts||{},q={name:String(d.name||'משחק').slice(0,60),rows,updated:Date.now(),
+        opts:cleanOpts(o)};
       if(JSON.stringify({...u.quizzes,[id]:q}).length>700000)return{error:'אין מקום: מחקו משחקים ישנים'};
       u.quizzes[id]=q;save();out.id=id;break;}
-    case 'image':{
-      const data=String(d.data||'').replace(/^data:image\/jpeg;base64,/,'');
-      if(data.length>400000||!data.startsWith('/9j/')||!/^[A-Za-z0-9+/=]+$/.test(data))return{error:'התמונה לא תקינה או גדולה מדי'};
-      if((u.images||0)>=300)return{error:'הגעתם למקסימום של 300 תמונות'};
-      const id=crypto.randomBytes(12).toString('hex');
-      try{if(URL_)await redis(['HSET','bazakimg',id,data]);else{fs.mkdirSync(IMG,{recursive:true});fs.writeFileSync(path.join(IMG,id),data);}}catch{return{error:'שמירת התמונה נכשלה'};}
-      u.images=(u.images||0)+1;save();out.url='/img/'+id;break;}
     case 'delete':delete u.quizzes[d.id];save();break;
+    case 'upload':{
+      const m=String(d.data||'').match(/^data:(image\/[a-z]+);base64,([A-Za-z0-9+\/=]+)$/);
+      if(!m||!TYPES[m[1]])return{error:'אפשר להעלות רק תמונה'};
+      if(m[2].length>600000)return{error:'התמונה גדולה מדי'};
+      if((u.media||0)>=300)return{error:'הגעתם למקסימום של 300 תמונות'};
+      if(limited('up:'+u.id,60,6e5))return{error:'יותר מדי העלאות, נסו בעוד כמה דקות'};
+      hit('up:'+u.id);const id=crypto.randomBytes(16).toString('hex');await putMedia(id,d.data);u.media=(u.media||0)+1;save();return{ok:true,url:'/m/'+id};}
     case 'launch':{
       const z=u.quizzes[d.id];if(!z)return{error:'המשחק לא נמצא'};
-      const qs=load(z.rows,z.time);if(!qs.length)return{error:'אין במשחק שאלות תקינות. בדקו שלכל שאלה יש 2 תשובות ותשובה נכונה'};
-      let r=d.code&&mine(u,d.code);
+      const qs=shuffled(load(z.rows,z.opts?.time),z.opts);if(!qs.length)return{error:'אין במשחק שאלות תקינות. בדקו שלכל שאלה יש 2 תשובות ותשובה נכונה'};
+      // לחיצה חוזרת על 'הפעלה' לא פותחת עוד ועוד חדרים ריקים
+      let r=(d.code&&mine(u,d.code))||[...rooms.values()].find(x=>x.uid===u.id&&x.quizId===d.id&&!x.players.size);
       if(!r){
         if([...rooms.values()].filter(x=>x.uid===u.id).length>=10)return{error:'יש כבר 10 משחקים פתוחים, סגרו אחד'};
         if(rooms.size>=1000)return{error:'השרת מלא כרגע'};
         r=makeRoom(newCode(),u.id);rooms.set(r.code,r);
       }
-      r.qs=qs;r.title=z.name;r.quizId=d.id;newRound(r);out={ok:true,code:r.code,token:r.token,n:qs.length};break;}
+      r.qs=qs;r.title=z.name;r.quizId=d.id;r.opts=cleanOpts(z.opts);newRound(r);out={ok:true,code:r.code,token:r.token,n:qs.length};break;}
     case 'names':{
       const n={};for(const [k,v] of Object.entries(d.names||{}).slice(0,2000)){const num=String(k).replace(/\D/g,'').slice(0,15);if(num&&v)n[num]=String(v).slice(0,18);}
       u.names=n;save();break;}
-    case 'roster':u.roster=[...new Set((Array.isArray(d.roster)?d.roster:[]).map(x=>String(x).trim().slice(0,18)).filter(Boolean))].slice(0,500);save();break;
+    case 'roster':u.roster=[...new Set((Array.isArray(d.roster)?d.roster:[]).map(x=>String(x).trim().slice(0,18)).filter(Boolean))].slice(0,2000);save();break;
     case 'settings':{const s=d.settings||{};u.settings={streak:!!s.streak,speed:!!s.speed,read:!!s.read,showPhone:!!s.showPhone,lag:Math.min(5,Math.max(0,Number(s.lag)||0))};save();
       for(const r of rooms.values())if(r.uid===u.id)push(r);break;}
     case 'room':{const r=mine(u,d.code);return r?{ok:true,room:roomView(r)}:{error:'המשחק נסגר',closed:true};}
@@ -439,7 +494,8 @@ async function api(req,res,d){
 
 /* =================== HTTP =================== */
 const SEC={'X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin'};
-const page=(res,f)=>{res.writeHead(200,{...SEC,'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'});res.end(fs.readFileSync(path.join(__dirname,'public',f)));};
+const where=f=>[path.join(__dirname,f),path.join(__dirname,'public',f)].find(p=>fs.existsSync(p));
+const page=(res,f,type='text/html',cache='no-cache')=>{const p=where(f);if(!p){res.writeHead(404);return res.end('missing '+f);}res.writeHead(200,{...SEC,'Content-Type':type+'; charset=utf-8','Cache-Control':cache});res.end(fs.readFileSync(p));};
 const json=(res,o)=>{res.writeHead(200,{...SEC,'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(o));};
 const body=(req,fn)=>{let b='';req.setEncoding('utf8');req.on('data',d=>{b+=d;if(b.length>1e6)req.destroy();});req.on('end',()=>Promise.resolve(fn(b)).catch(e=>{console.error(e);req.socket.destroy();}));};
 // מי רשאי לשלוט במסך: בעל המשחק (מחובר) או מי שקיבל את קישור המסך
@@ -451,12 +507,13 @@ const server=http.createServer({maxHeaderSize:128*1024},(req,res)=>{
     if(req.method==='POST')return body(req,b=>{new URLSearchParams(b).forEach((v,k)=>u.searchParams.append(k,v));yemot(u,res);});
     return yemot(u,res);
   }
-  const font=u.pathname.match(/^\/fonts\/(ploni-(300|400|600|700|900)\.woff2)$/);
-  if(font){res.writeHead(200,{'Content-Type':'font/woff2','Cache-Control':'max-age=604800'});return res.end(fs.readFileSync(path.join(__dirname,'public','fonts',font[1])));}
+  if(u.pathname==='/fonts.css')return page(res,'fonts.css','text/css','max-age=604800');
+  const media=u.pathname.match(/^\/m\/([a-f0-9]{32})$/);
+  if(media)return void getMedia(media[1]).then(v=>{
+    const k=v&&v.match(/^data:([^;]+);base64,(.*)$/s);if(!k){res.writeHead(404);return res.end();}
+    res.writeHead(200,{...SEC,'Content-Type':k[1],'Cache-Control':'public, max-age=31536000, immutable'});res.end(Buffer.from(k[2],'base64'));
+  }).catch(()=>{res.writeHead(500);res.end();});
   const code=String(u.searchParams.get('code')||'');
-  const pic=u.pathname.match(/^\/img\/([a-f0-9]{24})$/);
-  if(pic){const out=d=>{if(!d){res.writeHead(404);return res.end();}res.writeHead(200,{...SEC,'Content-Type':'image/jpeg','Cache-Control':'public,max-age=31536000'});res.end(Buffer.from(d,'base64'));};
-    if(URL_)redis(['HGET','bazakimg',pic[1]]).then(out,()=>out(null));else{const f=path.join(IMG,pic[1]);out(fs.existsSync(f)&&fs.readFileSync(f,'utf8'));}return;}
   if(u.pathname==='/events'){
     const r=rooms.get(code),pid=String(u.searchParams.get('id')||'').slice(0,60),host=u.searchParams.has('host');
     res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-cache','X-Accel-Buffering':'no'});
@@ -474,8 +531,8 @@ const server=http.createServer({maxHeaderSize:128*1024},(req,res)=>{
     const ip=ipOf(req),r=rooms.get(code);
     if(limited('room:'+ip,30,6e5))return json(res,{error:'יותר מדי ניסיונות, נסו בעוד כמה דקות'});
     if(!r){hit('room:'+ip);return json(res,{error:'לא נמצא משחק עם הקוד הזה'});}
-    const taken=new Set([...r.players.values()].map(p=>p.name));
-    return json(res,{ok:true,title:r.title,roster:(users.get(r.uid)?.roster||[]).filter(n=>!taken.has(n)).slice(0,60)});
+    const taken=new Set([...r.players.values()].map(p=>p.name)),all=users.get(r.uid)?.roster||[],listOnly=!!r.opts.listOnly&&all.length>0;
+    return json(res,{ok:true,title:r.title,listOnly,roster:all.filter(n=>!taken.has(n)).slice(0,listOnly?2000:60)});
   }
   if(req.method==='POST'){
     // רק JSON: מונע שליחת טפסים מאתרים אחרים בשם המשתמש
@@ -491,6 +548,8 @@ const server=http.createServer({maxHeaderSize:128*1024},(req,res)=>{
         const name=String(d.name||'').trim().slice(0,18);
         if(!name||id.length<8||id.startsWith('tel:'))return json(res,{error:'כתבו שם כדי להצטרף'});
         if(r.banned.has(id))return json(res,{error:'הוסרתם מהמשחק'});
+        const listed=users.get(r.uid)?.roster||[];
+        if(r.opts.listOnly&&listed.length&&!r.players.has(id)&&!listed.includes(name))return json(res,{error:'במשחק הזה נכנסים רק עם שם מהרשימה'});
         if([...r.players].some(([i,p])=>i!==id&&p.name===name))return json(res,{error:'השם תפוס, בחרו שם אחר'});
         if(!r.players.has(id)){if(r.locked)return json(res,{error:'הכניסה למשחק נעולה'});if(r.players.size>=600)return json(res,{error:'המשחק מלא'});join(r,id,name,false);}
         r.players.get(id).off=false;push(r);return json(res,{ok:true});
@@ -502,6 +561,6 @@ const server=http.createServer({maxHeaderSize:128*1024},(req,res)=>{
   if(u.pathname==='/admin')return page(res,'admin.html');
   page(res,'index.html');
 });
-restore().then(()=>server.listen(PORT,()=>console.log(`פועל: http://localhost:${PORT}  |  אזור אישי: /admin`)))
+restore().then(()=>server.listen(PORT,()=>console.log(`חידAI פועל: http://localhost:${PORT}  |  אזור אישי: /admin`)))
 .catch(e=>{console.error('טעינת הנתונים נכשלה',e.message);process.exit(1);});
 for(const s of ['SIGTERM','SIGINT'])process.on(s,async()=>{clearTimeout(flushTimer);await flush();process.exit(0);});
