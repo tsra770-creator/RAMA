@@ -106,11 +106,12 @@ function state(r,pid){
   const s={kosher:!!r.opts.kosher,hold:open?Math.max(0,r.start-Date.now()):0,code:r.code,phase:r.phase,paused:!!r.paused,view:r.view,i:r.i,total:r.qs.length,left:r.paused&&open?r.remain:Math.max(0,r.end-Date.now()),time:r.time,title:r.title,game:r.game,rev:r.rev,
     winners:r.opts.winners||5,sound:r.opts.sound!==false,
     type:q&&q.type,intro:r.phase==='intro'&&q?introOf(q,r):'',count:online(r).length,locked:r.locked,
-    q:q&&(open||shown)?{text:q.text,options:q.options,image:q.image,correct:shown?q.correct:null}:r.phase==='media'&&q?{text:q.text,options:[],image:q.image,video:q.video}:null};
+    q:q&&(open||shown)?{text:q.text,options:q.options,image:q.image,video:q.video,audio:q.audio,clip:q.clip,correct:shown?q.correct:null}:r.phase==='media'&&q?{text:q.text,options:[],image:q.image,video:q.video,audio:q.audio,clip:q.clip}:null};
   if(pid===null){ // מסך ראשי
     s.phoneNumber=S.showPhone||r.opts.kosher?S.phone||PHONE:'';s.clean=!!S.noButtons;
     // טוענים מראש את התמונה/סרטון של השאלה הזו ושל הבאה
-    s.preload=[r.qs[r.i],r.qs[r.i+1]].flatMap(x=>x?[x.video||x.image]:[]).filter(Boolean);
+    s.preload=[r.qs[r.i],r.qs[r.i+1]].flatMap(x=>x?[x.video||x.audio||x.image]:[]).filter(Boolean);
+    s.mc=r.mc&&{n:r.mc.n,act:r.mc.act,paused:r.mc.paused};
     s.players=all.map(([id,p])=>({id,name:p.name,score:p.score,phone:p.phone,off:!!p.off,gain:p.gain,streak:p.streak,
       done:p.choice!==null,choice:shown?p.choice:null,took:p.took,ok:shown&&q.correct>=0?p.choice===q.correct:null}));
     s.answered=all.filter(([,p])=>p.choice!==null).length;
@@ -176,13 +177,14 @@ function open(r){
   r.phase='question';r.time=q.time;r.start=Date.now()+lead;r.end=r.start+r.time*1000;
   arm(r,lead+r.time*1000);changed(r);
 }
-const hasShow=(q,r)=>!!q.video||(!!q.image&&r.opts.mediaSec>0);
+const showSec=(q,r)=>q.show??r.opts.mediaSec;
+const hasShow=(q,r)=>!!q.video||!!q.audio||(!!q.image&&showSec(q,r)>0);
 function present(r){ // תמונה או סרטון בגדול, לפני שמופיעות התשובות
   const q=r.qs[r.i];
   if(!hasShow(q,r))return open(r);
-  // סרטון: המסך מודיע כשהוא נגמר. הזמן הארוך כאן הוא רק לגיבוי
-  const ms=q.video?120000:r.opts.mediaSec*1000;
-  r.phase='media';r.end=Date.now()+ms;changed(r);
+  // סרטון ושמע: המסך מודיע כשהם נגמרים. הזמן הארוך כאן הוא רק לגיבוי
+  const ms=q.video||q.audio?(q.clip.to?(q.clip.to-q.clip.from+30)*1000:600000):showSec(q,r)*1000;
+  r.phase='media';r.mc={n:r.mc?.n||0,paused:false};r.end=Date.now()+ms;changed(r);
   r.timer=setTimeout(()=>open(r),ms);
 }
 function intro(r){
@@ -271,23 +273,28 @@ function closeRoom(r){
   [...r.waiters].forEach(f=>f());
 }
 
-// תמונה או סרטון: קישור, קובץ שהועלה לשרת, או קובץ שנשמר רק במחשב המקרין (local:)
+// תמונה, סרטון או שמע: קישור, קובץ שהועלה לשרת, או קובץ שנשמר רק במחשב המקרין (local:)
 function mediaOf(v){
-  v=String(v||'').trim().slice(0,500);
-  if(/^local:[a-f0-9]{32}\.[iv]$/.test(v))return v.endsWith('v')?{image:'',video:v}:{image:v,video:''};
-  if(!/^(https?:\/\/|\/m\/[a-f0-9]{32}$)/i.test(v))return{image:'',video:''};
-  return/\.(mp4|webm|ogv|mov|m4v)([?#].*)?$/i.test(v)?{image:'',video:v}:{image:v,video:''};
+  v=String(v||'').trim().slice(0,500);const m={image:'',video:'',audio:''},local=/^local:[a-f0-9]{32}\.([iva])$/.exec(v);
+  if(local)m[{i:'image',v:'video',a:'audio'}[local[1]]]=v;
+  else if(/^(https?:\/\/|\/m\/[a-f0-9]{32}$)/i.test(v))m[/\.(mp4|webm|ogv|mov|m4v)([?#].*)?$/i.test(v)?'video':/\.(mp3|wav|ogg|oga|m4a|aac|opus|flac)([?#].*)?$/i.test(v)?'audio':'image']=v;
+  return m;
 }
-/* שורה: שאלה, סוג, תשובה1..4, מספר נכונה, שניות, קישור לתמונה, פתיח */
+// הגדרות המדיה של השאלה: מאיפה עד איפה, עמעום, וכמה שניות תמונה בגדול
+function mediaSettings(v){
+  const p=new URLSearchParams(String(v||'')),from=num(p.get('from')??undefined,0,36000,0),to=num(p.get('to')??undefined,0,36000,0);
+  return{clip:{from,to:to>from?to:0,fade:p.get('fade')==='1'},show:p.has('show')?num(p.get('show'),0,60,0):null};
+}
+/* שורה: שאלה, סוג, תשובה1..4, מספר נכונה, שניות, קישור לתמונה, פתיח, הגדרות מדיה */
 function load(rows,time){
   return (Array.isArray(rows)?rows:[]).slice(0,300).map(row=>{
-    const [t,kind,a,b,c,d,right,sec,img,pre]=Array.from({length:10},(_,k)=>String(row?.[k]??'').trim());
+    const [t,kind,a,b,c,d,right,sec,img,pre,set]=Array.from({length:11},(_,k)=>String(row?.[k]??'').trim());
     const raw=[a,b,c,d],options=raw.filter(Boolean).map(o=>o.slice(0,200));
     const survey=/survey|סקר/i.test(kind),joker=/joker|ג.?וקר/i.test(kind);
     const n=Number(right)-1,correct=survey?-1:raw[n]?raw.slice(0,n).filter(Boolean).length:-2;
     if(!t||options.length<2||correct===-2)return null;
     return{text:t.slice(0,400),type:survey?'survey':joker?'joker':'trivia',options,correct,intro:pre.slice(0,60),
-      ...mediaOf(img),time:num(Number(sec)||Number(time)||20,5,300,20),own:!!Number(sec)};
+      ...mediaOf(img),...mediaSettings(set),time:num(Number(sec)||Number(time)||20,5,300,20),own:!!Number(sec)};
   }).filter(Boolean);
 }
 
@@ -416,8 +423,10 @@ function yemot(u,res){
       // המתנה קצרה להקשה: כך אם עברו שאלה, הטלפון מתעדכן כמעט מייד
       const wait=Math.max(1,Math.min(4,left));
       if(call.heard===tag()||mode==='none'){call.heard=tag();return read('הקישו את התשובה','k',wait,1,tag());}
+      // עברו שאלה בזמן שעוד הקשיב לקודמת: אומרים לו, כדי שידע
+      const skipped=call.heard&&call.told!==call.heard&&call.heard.split('_')[0]===String(r.game);
       call.heard=tag();
-      const msg=[(introOf(q,r)?introOf(q,r)+' ':'')+q.text,...(mode==='all'?q.options.flatMap((o,n)=>[NUMS[n],o]):[])];
+      const msg=[...(skipped?['שאלה חדשה']:[]),(introOf(q,r)?introOf(q,r)+' ':'')+q.text,...(mode==='all'?q.options.flatMap((o,n)=>[NUMS[n],o]):[])];
       return read(msg,'k',wait,1,tag());
     }
     if(news()){
@@ -437,7 +446,7 @@ function yemot(u,res){
 /* =================== ממשק אישי =================== */
 const mine=(u,code)=>{const r=rooms.get(String(code));return r&&r.uid===u.id?r:null;};
 function roomView(r){
-  return{code:r.code,token:r.token,title:r.title,phase:r.phase,opts:{kosher:!!r.opts.kosher,sound:r.opts.sound!==false},paused:!!r.paused,view:r.view,i:r.i,total:r.qs.length,locked:r.locked,
+  return{code:r.code,token:r.token,title:r.title,phase:r.phase,opts:{kosher:!!r.opts.kosher,sound:r.opts.sound!==false},paused:!!r.paused,mediaPaused:!!r.mc?.paused,view:r.view,i:r.i,total:r.qs.length,locked:r.locked,
     questions:r.qs.map(q=>q.text),current:['ready','intro','media','question','reveal'].includes(r.phase)?r.qs[r.i]||null:null,
     played:r.log.slice().sort((a,b)=>a.i-b.i).map(l=>({i:l.i,text:r.qs[l.i]?.text,options:r.qs[l.i]?.options,correct:l.correct,survey:l.type==='survey',void:!!l.void,
       dist:(r.qs[l.i]?.options||[]).map((_,n)=>Object.values(l.ans).filter(a=>a[0]===n).length)})),
@@ -451,6 +460,12 @@ function control(r,d){
   switch(d.cmd){
     case 'next':next(r);break;
     case 'mediaend':if(r.phase==='media'&&d.n===r.i){stop(r);open(r);}break;
+    // פקדי הנגינה: מהתחלה, עצירה והמשך. המסך מבצע
+    case 'media':{const q=r.qs[r.i];if(!q||!(q.video||q.audio)||!['media','question','reveal'].includes(r.phase))break;
+      r.mc={n:(r.mc?.n||0)+1,act:d.act==='restart'?'restart':'toggle',paused:d.act==='restart'?false:!r.mc?.paused,q:r.i};
+      // בזמן עצירה שעון הגיבוי לא רץ, כדי שלא יקפוץ לתשובות
+      if(r.phase==='media'){stop(r);if(!r.mc.paused)r.timer=setTimeout(()=>open(r),q.clip.to?(q.clip.to-q.clip.from+30)*1000:600000);}
+      push(r);break;}
     case 'opt':{const k=d.key_;if(!['kosher','sound','auto','phoneLead','phonePoints','phoneRead','listOnly','topEvery'].includes(k))return{error:'הגדרה לא מוכרת'};
       r.opts=cleanOpts({...r.opts,[k]:d.value});
       const u=users.get(r.uid),z=u?.quizzes[r.quizId];if(z){z.opts=cleanOpts({...z.opts,[k]:d.value});mark('u:'+u.id);}changed(r);break;}
@@ -510,7 +525,7 @@ async function api(req,res,d){
     case 'save':{
       const id=u.quizzes[d.id]?d.id:crypto.randomUUID();
       if(!u.quizzes[id]&&Object.keys(u.quizzes).length>=100)return{error:'הגעתם למקסימום של 100 משחקים'};
-      const rows=(Array.isArray(d.rows)?d.rows:[]).slice(0,300).map(x=>Array.from({length:10},(_,k)=>String(x?.[k]??'').slice(0,500)));
+      const rows=(Array.isArray(d.rows)?d.rows:[]).slice(0,300).map(x=>Array.from({length:11},(_,k)=>String(x?.[k]??'').slice(0,500)));
       const o=d.opts||{},q={name:String(d.name||'משחק').slice(0,60),rows,updated:Date.now(),
         opts:cleanOpts(o)};
       if(JSON.stringify({...u.quizzes,[id]:q}).length>700000)return{error:'אין מקום: מחקו משחקים ישנים'};

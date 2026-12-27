@@ -185,6 +185,14 @@ dialog form>*{flex:none}
 .drop video{height:74px;max-width:130px;border-radius:10px;background:#000}
 dialog form:has(.dfoot){padding-bottom:0}.dfoot{bottom:0;margin-bottom:0;z-index:3}
 @media(max-width:860px){.q video.thumb{display:none}}
+
+.aud{display:grid;place-items:center;width:78px;height:60px;border-radius:10px;background:var(--brand2);color:var(--brand);font-size:1.8rem;flex:none}
+.clipbox{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-top:10px;padding:12px;border-radius:14px;background:var(--panel)}
+.clipbox video,.clipbox audio{width:100%;max-height:220px}
+#cropper{width:100%;display:flex;flex-direction:column;gap:8px;align-items:flex-start}#cropper:empty{display:none}
+.crop{position:relative;display:inline-block;max-width:100%;touch-action:none;cursor:crosshair;overflow:hidden;user-select:none}
+.crop img{display:block;max-width:100%;max-height:300px}
+.crop i{position:absolute;border:2px solid #fff;box-shadow:0 0 0 999px #0008;pointer-events:none}
 </style>
 <body class="out">
 <nav class="side" id="side"></nav>
@@ -205,7 +213,7 @@ const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${P
 const HE={TRIVIA:'שאלה',JOKER:'ג׳וקר',SURVEY:'סקר'};
 const TYPE={TRIVIA:'שאלה רגילה',JOKER:'ג׳וקר ×2',SURVEY:'סקר'};
 const kind=v=>/survey|סקר/i.test(v)?'SURVEY':/joker|ג.?וקר/i.test(v)?'JOKER':'TRIVIA';
-const H=['שאלה','סוג','תשובה 1','תשובה 2','תשובה 3','תשובה 4','נכונה (1-4)','שניות','קישור לתמונה','פתיח'];
+const H=['שאלה','סוג','תשובה 1','תשובה 2','תשובה 3','תשובה 4','נכונה (1-4)','שניות','תמונה / סרטון / שמע','פתיח','הגדרות מדיה'];
 let me,Q=null,room=null,roomCode='',shown='',toastT,armed='',find='',picked=new Set(),saveT=null,saving=null,pending=false;
 
 function say(t,undo){const el=$('#toast');el.textContent=t;clearTimeout(toastT);if(undo){const b=document.createElement('button');b.textContent='ביטול';b.onclick=()=>{el.textContent='';undo();};el.append(b);}toastT=setTimeout(()=>el.textContent='',undo?7000:3500);}
@@ -225,7 +233,7 @@ const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open('bz_media',1);r.onupg
 async function saveLocal(file){
   const id=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join(''),d=await idb();
   await new Promise((ok,no)=>{const t=d.transaction('f','readwrite');t.objectStore('f').put(file,id);t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error);});
-  navigator.storage?.persist?.();return'local:'+id+(file.type.startsWith('video/')?'.v':'.i');
+  navigator.storage?.persist?.();return'local:'+id+(file.type.startsWith('video/')?'.v':file.type.startsWith('audio/')?'.a':'.i');
 }
 const urls=new Map();
 async function mediaURL(ref){
@@ -234,7 +242,8 @@ async function mediaURL(ref){
   return urls.get(ref)||null;
 }
 const isVideo=v=>/^local:.*\.v$/.test(v)||/\.(mp4|webm|ogv|mov|m4v)([?#].*)?$/i.test(v);
-const thumb=(ref,cls)=>ref?`<${isVideo(ref)?'video muted preload="metadata"':'img alt=""'} class="${cls}" data-m="${esc(ref)}"></${isVideo(ref)?'video':'img'}>`:'';
+const isAudio=v=>/^local:.*\.a$/.test(v)||/\.(mp3|wav|ogg|oga|m4a|aac|opus|flac)([?#].*)?$/i.test(v);
+const thumb=(ref,cls)=>isAudio(ref)?`<span class="${cls} aud" title="חידת שמע">♫</span>`:ref?`<${isVideo(ref)?'video muted preload="metadata"':'img alt=""'} class="${cls}" data-m="${esc(ref)}"></${isVideo(ref)?'video':'img'}>`:'';
 function fillMedia(root=document){$$('[data-m]',root).forEach(el=>mediaURL(el.dataset.m).then(u=>{if(u)el.src=u;else el.replaceWith(Object.assign(document.createElement('span'),{className:'tag bad',textContent:'הקובץ לא נמצא במחשב הזה'}));}));}
 
 /* ========== שלד וניווט ========== */
@@ -403,20 +412,22 @@ async function shrink(file){
   return out;
 }
 function question(i){
-  const r=i===null?['','TRIVIA','','','','','','','','']:[...Q.rows[i]],t=kind(r[1]),pre=r[9]==='none'?'none':r[9]?'custom':'auto';
+  const r=i===null?['','TRIVIA','','','','','','','','','']:[...Q.rows[i]],t=kind(r[1]),pre=r[9]==='none'?'none':r[9]?'custom':'auto';
   let image=String(r[8]||''),time=+r[7]||0,custom=false;
+  const ms=new URLSearchParams(String(r[10]||''));
+  let show=ms.has('show')?+ms.get('show'):Q.opts.mediaSec||0,from=+ms.get('from')||0,to=+ms.get('to')||0,fade=ms.get('fade')==='1';
   modal(`<form id="qf"><div class="row between"><h2>${i===null?'שאלה חדשה':'עריכת שאלה '+(i+1)}</h2><button type="button" class="icon ghost" data-close aria-label="סגירה">${ic('x')}</button></div>
     <div class="seg">${Object.entries(TYPE).map(([v,n])=>`<label><input type="radio" name="t" value="${v}" ${v===t?'checked':''}><span>${n}</span></label>`).join('')}</div>
     <label class="field">השאלה<textarea id="qt" rows="2" maxlength="400" placeholder="מה נשאל?">${esc(r[0])}</textarea></label>
     <div class="row between"><div><h3>תשובות</h3><p class="muted" id="hint"></p></div><button type="button" id="tf">נכון / לא נכון</button></div>
     ${[0,1,2,3].map(k=>`<div class="opt"><input type="radio" name="ok" value="${k+1}" aria-label="תשובה ${k+1} נכונה" ${+r[6]===k+1?'checked':''}><input id="a${k}" maxlength="200" placeholder="תשובה ${k+1}${k>1?' (לא חובה)':''}" value="${esc(r[k+2])}"></div>`).join('')}
     <div><h3>זמן לתשובה</h3><div class="chips" id="times">${[0,10,15,20,30,45,60,90,120].map(v=>`<button type="button" data-v="${v}">${v||'ברירת מחדל ('+Q.opts.time+')'}</button>`).join('')}<button type="button" id="other">אחר</button><input id="custom" type="number" min="5" max="300" placeholder="שניות" aria-label="מספר שניות" style="width:110px;min-height:36px" hidden></div></div>
-    <div><label class="drop" id="drop"><input type="file" id="file" accept="image/*,video/*" hidden><span id="pv">${ic('image')}</span><span class="grow"><b>תמונה או סרטון לשאלה</b><br><span class="muted">לוחצים לבחירה, גוררים לכאן או מדביקים (Ctrl+V)</span></span><button type="button" class="danger" id="noimg">הסרה</button></label>
-      <label class="row" style="gap:8px;margin-top:8px;cursor:pointer;flex-wrap:nowrap"><input type="checkbox" id="localonly" ${store('bz_local')?'checked':''}><span class="muted">לשמור תמונה במחשב הזה בלבד (לא תופסת מקום באתר; המסך הראשי צריך להיפתח במחשב הזה). סרטון נשמר תמיד כך</span></label></div>
+    <div><label class="drop" id="drop"><input type="file" id="file" accept="image/*,video/*,audio/*" hidden><span id="pv">${ic('image')}</span><span class="grow"><b>תמונה, סרטון או חידת שמע</b><br><span class="muted">לוחצים לבחירה, גוררים לכאן או מדביקים (Ctrl+V)</span></span><button type="button" class="danger" id="noimg">הסרה</button></label>
+      <label class="row" style="gap:8px;margin-top:8px;cursor:pointer;flex-wrap:nowrap"><input type="checkbox" id="localonly" ${store('bz_local')?'checked':''}><span class="muted">לשמור תמונה במחשב הזה בלבד (לא תופסת מקום באתר; המסך הראשי צריך להיפתח במחשב הזה). סרטון ושמע נשמרים תמיד כך</span></label><div id="mset"></div></div>
     <details ${pre!=='auto'?'open':''}><summary class="muted">פתיח לפני השאלה וקישור לתמונה</summary><div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
       <select id="pre" aria-label="פתיח"><option value="auto">פתיח אוטומטי (לסקר ולג׳וקר)</option><option value="custom">פתיח משלי</option><option value="none">בלי פתיח</option></select>
       <input id="pretext" maxlength="60" placeholder="טקסט הפתיח, למשל: שאלת הבונוס!" value="${esc(pre==='custom'?r[9]:'')}">
-      <input id="img" dir="ltr" placeholder="או קישור לתמונה / לקובץ mp4" value="${esc(image.startsWith('http')?image:'')}"></div></details>
+      <input id="img" dir="ltr" placeholder="או קישור לתמונה / mp4 / mp3" value="${esc(image.startsWith('http')?image:'')}"></div></details>
     <div><h3>כך זה ייראה</h3><div class="preview" id="preview"></div></div>
     <p id="qerr" style="color:var(--red);font-weight:700" role="alert"></p>
     <div class="row between dfoot"><button type="button" data-close>ביטול</button><div class="row">${i===null?'<button type="button" id="more">שמירה ועוד שאלה</button>':''}<button class="primary">${i===null?'הוספה':'שמור שאלה'}</button></div></div></form>`);
@@ -425,19 +436,58 @@ function question(i){
   const sync=()=>{const v=vals(),sv=v.type==='SURVEY';$$('[name=ok]',f).forEach(e=>e.hidden=sv);$('#hint').textContent=sv?'בסקר אין תשובה נכונה':'סמנו בעיגול את התשובה הנכונה';$('#pretext').hidden=$('#pre').value!=='custom';
     const preset=$$('#times [data-v]').some(b=>+b.dataset.v===time);
     $$('#times [data-v]').forEach(b=>b.classList.toggle('on',!custom&&+b.dataset.v===time));$('#other').classList.toggle('on',custom||!preset);$('#custom').hidden=!(custom||!preset);if(!$('#custom').hidden&&document.activeElement!==$('#custom'))$('#custom').value=time||'';
+    mset();
     if($('#pv').dataset.ref!==image){$('#pv').dataset.ref=image;$('#pv').innerHTML=image?thumb(image,''):ic('image');fillMedia($('#pv'));}$('#noimg').hidden=!image;
     $('#preview').innerHTML=`<h3>${esc(v.text)||'השאלה שלכם'}</h3>${v.opts.map((o,k)=>o?`<p class="${!sv&&v.ok===k+1?'ok':''}">${k+1}. ${esc(o)}</p>`:'').join('')}`;};
-  f.oninput=e=>{if(e.target.id==='img')image=e.target.value.trim();if(e.target.id==='custom')time=Math.min(300,+e.target.value||0);if(e.target.id!=='file')sync();};
+  f.oninput=e=>{if(e.target.id==='show')show=+e.target.value;if(e.target.id==='from')from=+e.target.value||0;if(e.target.id==='to')to=+e.target.value||0;if(e.target.id==='fade')fade=e.target.checked;if(e.target.id==='img')image=e.target.value.trim();if(e.target.id==='custom')time=Math.min(300,+e.target.value||0);if(e.target.id!=='file')sync();};
   $('#localonly').onchange=e=>store('bz_local',e.target.checked?'1':'');
   $('#tf').onclick=()=>{['נכון','לא נכון','',''].forEach((v,k)=>$('#a'+k).value=v);sync();};
   $$('#times [data-v]').forEach(b=>b.onclick=()=>{time=+b.dataset.v;custom=false;sync();});$('#other').onclick=()=>{custom=true;sync();$('#custom').focus();};
+  // ההגדרות שמתאימות למה שצורף: תמונה, או קטע מסרטון ומשמע
+  function mset(){
+    const box=$('#mset');if(box.dataset.ref===image)return;box.dataset.ref=image;box.onclick=null;
+    if(!image){box.innerHTML='';return;}
+    if(isVideo(image)||isAudio(image)){
+      const tag=isVideo(image)?'video':'audio';
+      box.innerHTML=`<div class="clipbox"><${tag} controls preload="metadata" ${tag==='video'?'playsinline':''}></${tag}>
+        <div class="row">${[['from','מתחילים בשנייה',from],['to','מסיימים בשנייה (0 = עד הסוף)',to]].map(([id,t,v])=>`<label class="field">${t}<span class="row" style="flex-wrap:nowrap;gap:6px"><input type="number" id="${id}" min="0" step="0.1" value="${v}" style="width:96px"><button type="button" data-here="${id}">מהנגן</button></span></label>`).join('')}</div>
+        <label class="row" style="gap:8px;cursor:pointer"><input type="checkbox" id="fade" ${fade?'checked':''}> עמעום בכניסה וביציאה</label>
+        <button type="button" data-try>▶ להשמיע רק את הקטע</button><p class="muted">מנגנים בנגן, עוצרים בנקודה הרצויה ולוחצים "מהנגן".</p></div>`;
+      const el=box.querySelector(tag);mediaURL(image).then(u=>{if(u)el.src=u;});
+      box.onclick=e=>{const h=e.target.closest('[data-here]');
+        if(h){const v=Math.round(el.currentTime*10)/10;$('#'+h.dataset.here).value=v;if(h.dataset.here==='from')from=v;else to=v;}
+        if(e.target.closest('[data-try]')){el.currentTime=from;el.play();clearInterval(el._t);el._t=setInterval(()=>{if(!el.isConnected||el.paused)return clearInterval(el._t);const end=to>from?to:el.duration,f=Math.min(1.8,(end-from)/3);el.volume=fade?Math.max(0,Math.min(1,(el.currentTime-from)/f,(end-el.currentTime)/f)):1;if(el.currentTime>=end){el.pause();el.volume=1;clearInterval(el._t);}},50);}};
+    }else{
+      box.innerHTML=`<div class="clipbox"><label class="field">להציג את התמונה בגדול לפני התשובות<select id="show">${[...new Set([0,3,5,8,10,15,20,show])].sort((a,b)=>a-b).map(v=>`<option value="${v}" ${v===show?'selected':''}>${v?v+' שניות':'לא, רק ליד השאלה'}</option>`).join('')}</select></label>
+        <button type="button" data-crop>✂ חיתוך התמונה</button><div id="cropper"></div></div>`;
+      box.onclick=e=>{if(e.target.closest('[data-crop]'))cropper();};
+    }
+  }
+  // חיתוך: מסמנים מלבן בגרירה, והתמונה החתוכה מחליפה את המקורית
+  async function cropper(){
+    const src=await mediaURL(image),box=$('#cropper');if(!src)return say('הקובץ לא נמצא במחשב הזה');
+    box.innerHTML=`<p class="muted">גוררים על התמונה כדי לסמן את מה שנשאר</p><div class="crop"><img alt="" draggable="false"><i hidden></i></div><div class="row"><button type="button" class="primary" data-cut disabled>חתוך</button><button type="button" data-no>ביטול</button></div>`;
+    const wrap=box.querySelector('.crop'),img=wrap.querySelector('img'),sel=wrap.querySelector('i');let a=null,rc=null;
+    if(src.startsWith('http'))img.crossOrigin='anonymous';img.onerror=()=>{box.innerHTML='';say('אפשר לחתוך רק תמונה שהועלתה מהמחשב');};img.src=src;
+    const at=e=>{const b=img.getBoundingClientRect();return[Math.max(0,Math.min(1,(e.clientX-b.left)/b.width)),Math.max(0,Math.min(1,(e.clientY-b.top)/b.height))];};
+    wrap.onpointerdown=e=>{e.preventDefault();wrap.setPointerCapture(e.pointerId);a=at(e);};
+    wrap.onpointermove=e=>{if(!a)return;const p=at(e);rc=[Math.min(a[0],p[0]),Math.min(a[1],p[1]),Math.abs(p[0]-a[0]),Math.abs(p[1]-a[1])];sel.hidden=false;
+      Object.assign(sel.style,{left:rc[0]*100+'%',top:rc[1]*100+'%',width:rc[2]*100+'%',height:rc[3]*100+'%'});box.querySelector('[data-cut]').disabled=rc[2]<.05||rc[3]<.05;};
+    wrap.onpointerup=wrap.onpointercancel=()=>a=null;
+    box.querySelector('[data-no]').onclick=()=>box.innerHTML='';
+    box.querySelector('[data-cut]').onclick=()=>{const c=document.createElement('canvas'),w=img.naturalWidth,h=img.naturalHeight;c.width=Math.max(1,Math.round(rc[2]*w));c.height=Math.max(1,Math.round(rc[3]*h));
+      c.getContext('2d').drawImage(img,rc[0]*w,rc[1]*h,c.width,c.height,0,0,c.width,c.height);
+      const local=image.startsWith('local:');if(local)$('#localonly').checked=true;
+      c.toBlob(b=>upload(new File([b],'crop.png',{type:'image/png'})),'image/png');};
+  }
   const upload=async file=>{
-    const video=file?.type.startsWith('video/');if(!video&&!file?.type.startsWith('image/'))return;
+    const video=file?.type.startsWith('video/'),audio=file?.type.startsWith('audio/');if(!video&&!audio&&!file?.type.startsWith('image/'))return;
+    if(video||audio){from=to=0;fade=false;}
     $('#pv').textContent='טוען…';delete $('#pv').dataset.ref;
     try{
-      if(video||$('#localonly').checked){image=await saveLocal(file);$('#img').value='';say('נשמר במחשב הזה');}
+      if(video||audio||$('#localonly').checked){image=await saveLocal(file);$('#img').value='';say('נשמר במחשב הזה');}
       else{const u=await api({cmd:'upload',data:await shrink(file)});if(u.ok){image=u.url;$('#img').value='';}}
-    }catch{say(video?'אין מספיק מקום בדפדפן לסרטון הזה':'לא הצלחנו לקרוא את התמונה');}
+    }catch{say(video||audio?'אין מספיק מקום בדפדפן לקובץ הזה':'לא הצלחנו לקרוא את התמונה');}
     sync();
   };
   $('#file').onchange=e=>upload(e.target.files[0]);
@@ -446,7 +496,8 @@ function question(i){
   f.onpaste=e=>{const file=[...e.clipboardData.files][0];if(file){e.preventDefault();upload(file);}};
   const apply=()=>{
     const v=vals(),p=$('#pre').value;
-    const row=[v.text,v.type,...v.opts,v.type==='SURVEY'?'':v.ok||'',time||'',image,p==='none'?'none':p==='custom'?$('#pretext').value.trim():''];
+    const row=[v.text,v.type,...v.opts,v.type==='SURVEY'?'':v.ok||'',time||'',image,p==='none'?'none':p==='custom'?$('#pretext').value.trim():'',
+      !image?'':isVideo(image)||isAudio(image)?String(new URLSearchParams({...(from?{from}:{}),...(to>from?{to}:{}),...(fade?{fade:1}:{})})):'show='+show];
     const err=problem(row);if(err){$('#qerr').textContent=err;return false;}
     if(i===null)Q.rows.push(row);else Q.rows[i]=row;
     changed();dlg.close();list();return true;
@@ -462,7 +513,7 @@ function parseText(s){
   return s.split(/\n\s*\n/).map(block=>{
     const [q,...a]=block.split('\n').map(x=>x.trim()).filter(Boolean);if(!q||a.length<2)return null;
     let ok=0;const opts=a.slice(0,4).map((x,k)=>{if(/^\*|\*$/.test(x)){ok=k+1;x=x.replace(/^\*|\*$/g,'');}return x.replace(/^(\d|[א-ד])\s*[.)]\s*/,'').trim();});
-    return[q.replace(/^\d+\s*[.)]\s*/,''),ok?'TRIVIA':'SURVEY',...[0,1,2,3].map(k=>opts[k]||''),ok||'','','',''];
+    return[q.replace(/^\d+\s*[.)]\s*/,''),ok?'TRIVIA':'SURVEY',...[0,1,2,3].map(k=>opts[k]||''),ok||'','','','',''];
   }).filter(Boolean);
 }
 function pasteText(){
@@ -498,8 +549,7 @@ function tabSettings(){
   <section class="card"><h2>קצב</h2>${grid(nf('time','זמן לשאלה (שניות)',5,300)
       +sel('auto','מעבר אחרי חשיפת התשובה',[[0,'ידני: אני לוחץ'],[5,'אחרי 5 שניות'],[8,'אחרי 8 שניות'],[12,'אחרי 12 שניות'],[20,'אחרי 20 שניות']])
       +sel('topEvery','הצגת המובילים',[[0,'רק כשאני לוחץ'],[1,'אחרי כל שאלה'],[3,'כל 3 שאלות'],[5,'כל 5 שאלות'],[10,'כל 10 שאלות']])
-      +sel('winners','בטקס הסיום',[[5,'5 המקומות הראשונים'],[3,'3 המקומות הראשונים']])
-      +nf('mediaSec','תמונה בגדול לפני התשובות (שניות, 0 = לא)',0,30))}
+      +sel('winners','בטקס הסיום',[[5,'5 המקומות הראשונים'],[3,'3 המקומות הראשונים']]))}
     ${sw('shuffleQ',o.shuffleQ,'ערבוב סדר השאלות','בכל הפעלה השאלות יגיעו בסדר אחר')}${sw('shuffleA',o.shuffleA,'ערבוב סדר התשובות','נכון / לא נכון נשאר בסדרו')}</section>
   <section class="card"><h2>ניקוד</h2>${grid(nf('points','נקודות לתשובה נכונה',100,100000,100)+nf('jokerMult','שאלת ג׳וקר: כפול',1,10,.5))}
     ${sw('speed',o.speed,'ניקוד לפי מהירות','מי שעונה מהר מקבל יותר')}${grid(nf('speedDrop','כמה אחוזים יורדים למי שעונה ברגע האחרון',0,90,5))}
@@ -686,12 +736,14 @@ function drawLive(){
   put('#ctl',`<button class="primary main" data-c="next" ${!L.total||L.phase==='end'||L.phase==='ready'?'disabled':''}>${ic(L.phase==='lobby'?'play':'next')}<span>${next}<small>${hint}</small></span></button>
     <h3 style="margin:16px 0 8px">תוך כדי משחק</h3><div class="tiles">${tile('pause',L.paused?'play':'pause',L.paused?'המשך':'השהיה',{on:L.paused,off:!['lobby','question','reveal'].includes(L.phase)})}
     ${tile('top','chart','מי מוביל',{on:L.view==='top'&&L.phase==='reveal',off:L.phase!=='reveal'})}${tile('addtime','clock','+10 שניות',{off:L.phase!=='question'})}${tile('lock','lock',L.locked?'הכניסה נעולה':'נעילת כניסה',{on:L.locked})}</div>
+    ${L.current&&(L.current.video||L.current.audio)&&['media','question','reveal'].includes(L.phase)?`<h3 style="margin:16px 0 8px">${L.current.audio?'שמע':'סרטון'}</h3><div class="tiles">${tile('m:restart','redo','מההתחלה')}${tile('m:toggle',L.mediaPaused?'play':'pause','עצירה / המשך',{on:L.mediaPaused})}${tile('next','next','לתשובות',{off:L.phase!=='media'})}</div>`:''}
     <h3 style="margin:16px 0 8px">תצוגה</h3><div class="tiles">${tile('o:kosher','phone','טלפון בלבד',{on:O.kosher})}${tile('s:noButtons','eye','מסך בלי כפתורים',{on:S.noButtons})}${tile('o:sound','sound','צלילים',{on:O.sound!==false})}</div>
     <h3 style="margin:16px 0 8px">מעבר וסיום</h3><select id="jump" aria-label="קפיצה לשאלה"><option value="">קפיצה לשאלה…</option>${L.questions.map((q,i)=>`<option value="${i}">${i+1}. ${esc(q.slice(0,60))}</option>`).join('')}</select>
     <div class="tiles" style="margin-top:10px">${tile('finish','cup','סיום וטקס',{sure:1,off:!(L.i>=0&&L.phase!=='end')})}${tile('restart','redo','משחק חוזר',{sure:1})}${tile('reset','people','ניקוי שחקנים',{sure:1,bad:1})}${tile('close','x','סגירת המשחק',{sure:1,bad:1})}</div>`,el=>{
     $$('[data-c]',el).forEach(b=>b.onclick=async()=>{b.blur();const c=b.dataset.c;
       if(b.hasAttribute('data-sure')&&!sure(c))return;
       if(c==='s:noButtons'){const r=await api({cmd:'settings',settings:{...me.settings,noButtons:!me.settings.noButtons}});if(r.ok)drawLive();return;}
+      if(c.startsWith('m:'))return act('media',{act:c.slice(2)});
       if(c.startsWith('o:')){const k=c.slice(2);return act('opt',{key_:k,value:k==='sound'?room.opts.sound===false:!room.opts[k]});}
       act(c);});
     $('#jump').onchange=e=>{if(e.target.value!==''){e.target.blur();act('jump',{n:+e.target.value});}};
