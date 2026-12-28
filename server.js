@@ -510,7 +510,7 @@ function yemot(u,res){
     }
     // צליל אישור פעם אחת, מייד אחרי שהתשובה נקלטה
     const acked=r.phase==='question'&&me().choice!==null&&call.acked!==tag();if(acked)call.acked=tag();
-    read([acked?snd(r,5):null,'ממתינים'],'k',1);
+    read([acked?snd(r,5):null,'ממשיכים'],'k',1);
   };
   const ready=()=>rooms.get(r.code)!==r||!me()||openNow()||news()||ended()||placed()||halted();
   if(ready())return respond();
