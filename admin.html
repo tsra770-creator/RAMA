@@ -235,6 +235,91 @@ dialog form:has(.dfoot){padding-bottom:0}.dfoot{bottom:0;margin-bottom:0;z-index
 .msg.me{align-self:flex-end;background:var(--brand2)}
 .ops{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .ops label{display:flex;gap:8px;border-top:1px solid var(--line);padding-top:8px;cursor:pointer}
+/* ===== סוכן צף ===== */
+#fab{position:fixed;left:22px;bottom:22px;z-index:45;width:66px;height:66px;min-height:0;padding:0;border-radius:50%;border:0;color:#fff;background:var(--grad);box-shadow:0 12px 30px #2a3fc080;flex-direction:column;gap:0;font-weight:900;font-size:.8rem}
+#fab .ic{width:26px;height:26px}
+#fab i{position:absolute;inset:-5px;border-radius:50%;background:conic-gradient(#8fe6ff,#b9a4ff,#ffd27a,#8fe6ff);z-index:-1;animation:turn 5s linear infinite;-webkit-mask:radial-gradient(farthest-side,#0000 calc(100% - 3px),#000 0);mask:radial-gradient(farthest-side,#0000 calc(100% - 3px),#000 0)}
+@keyframes turn{to{rotate:360deg}}
+body.out #agent-root,body.agopen #fab{display:none}
+#agp{position:fixed;left:0;top:0;bottom:0;z-index:46;width:min(430px,100vw);display:flex;flex-direction:column;background:var(--card);border-inline-end:1px solid var(--line);box-shadow:20px 0 60px #0a12362e;animation:slidein .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes slidein{from{translate:-100% 0}}
+#agp header{display:flex;gap:8px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+#agp header b{display:block;font-weight:900}
+#agp header select{min-height:30px;height:30px;padding:0 8px;font-size:.9rem;border-radius:9px;width:100%}
+#agp header .icon{min-width:36px;width:36px;min-height:36px}
+#agbody{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:12px;scrollbar-width:thin;background:var(--panel)}
+#agbody>*{flex:none}
+#agfoot{border-top:1px solid var(--line);padding:8px 12px 10px}#agfoot:empty{display:none}
+#agform{display:flex;gap:8px;align-items:flex-end}#agform textarea{flex:1;resize:none;min-height:46px;border-radius:22px;padding:11px 16px}
+#agform .icon{width:46px;min-width:46px;min-height:46px}
+.stopsq{width:14px;height:14px;border-radius:3px;background:currentColor}
+.sugg{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:8px}.sugg:empty{display:none}
+.sugg button{flex:none;min-height:36px;padding:2px 13px;font-size:.9rem;background:var(--brand2);border-color:transparent;color:var(--brand)}
+.sugg .ic{width:16px;height:16px}
+.agnote{font-size:.78rem;color:var(--soft);text-align:center;margin-top:6px}
+.hello{margin:auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px}
+.orb{position:relative;width:38px;height:38px;flex:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#8fd6ff 28%,#5a5cf0 62%,#2a1a78);box-shadow:0 0 16px #6f7bff90;animation:breathe 3s ease-in-out infinite}
+.orb i{position:absolute;inset:-4px;border-radius:50%;border:2px solid transparent;border-top-color:#8fe6ff;animation:turn 2.4s linear infinite}
+.orb i+i{inset:-9px;border-top-color:transparent;border-bottom-color:#b9a4ff;animation-duration:3.8s;animation-direction:reverse;opacity:.7}
+.orb.big{width:78px;height:78px;margin:12px}
+@keyframes breathe{50%{scale:1.07;box-shadow:0 0 28px #8fb0ffcc}}
+.turn{display:flex;flex-direction:column;gap:8px}
+.bub{padding:10px 14px;border-radius:18px;max-width:92%;overflow-wrap:anywhere;white-space:pre-line}
+.bub br{content:""}
+.bub.me{align-self:flex-end;background:var(--grad);color:#fff;border-end-end-radius:5px}
+.bub.ai{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-end-start-radius:5px}
+.live .bub.ai .rep:after{content:"";display:inline-block;width:7px;height:1em;margin-inline-start:3px;vertical-align:-2px;background:var(--brand);animation:blink .8s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.think{border-radius:18px;padding:13px 14px;border:1.5px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(var(--a,0deg),#5ad7ff,#8c6bff,#ffb86b,#5ad7ff) border-box;animation:sweep 3s linear infinite}
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes sweep{to{--a:360deg}}
+.thead{display:flex;gap:14px;align-items:center;padding:4px 6px}.thead .orb{width:30px;height:30px}.thead time{margin-inline-start:auto;font-size:.85rem;color:var(--soft);font-variant-numeric:tabular-nums}
+.shim{background:linear-gradient(100deg,var(--soft) 30%,var(--ink) 50%,var(--soft) 70%) 0 0/200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shim 1.6s linear infinite;overflow-wrap:anywhere}
+@keyframes shim{to{background-position:-200% 0}}
+.think ol{list-style:none;display:flex;flex-direction:column;gap:5px;margin-top:8px}
+.think li{display:flex;gap:9px;align-items:center;font-size:.92rem;animation:rise .3s both}
+.think li i,.spin{width:14px;height:14px;flex:none;border-radius:50%;border:2px solid var(--line);border-top-color:var(--brand);animation:turn .8s linear infinite;display:inline-block}
+.think li.done i{border:0;animation:none;background:var(--green);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 12l5 5L20 6' fill='none' stroke='%23000' stroke-width='4'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 12l5 5L20 6' fill='none' stroke='%23000' stroke-width='4'/%3E%3C/svg%3E") center/contain no-repeat}
+.think li.done{color:var(--soft)}.think li.fail{color:var(--amber)}.think li.fail i{animation:none;border-color:var(--amber)}
+@keyframes rise{from{opacity:0;translate:0 8px}}
+.srcs{display:flex;flex-wrap:wrap;gap:6px}.srcs:not(:empty){margin-top:8px}
+.srcs a{display:inline-flex;gap:6px;align-items:center;padding:3px 12px;border-radius:99px;background:var(--brand2);color:var(--brand);text-decoration:none;font-size:.88rem;font-weight:700;animation:rise .35s both}
+.srcs .ic,.src .ic{width:15px;height:15px}
+.thought{margin-top:8px;font-size:.82rem;color:var(--soft);max-height:3em;overflow:hidden}
+.cards{display:flex;flex-direction:column;gap:8px}
+.opc{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-inline-start:4px solid var(--brand);border-radius:16px;padding:10px 12px;overflow-wrap:anywhere}
+.live .opc{animation:cardin .5s cubic-bezier(.2,.9,.3,1.2) both}.live .opc.still{animation:none}
+@keyframes cardin{from{opacity:0;translate:0 18px;scale:.95;box-shadow:0 0 0 3px #6f8cff,0 0 30px #6f8cff}}
+.opc.warn{border-inline-start-color:var(--amber)}.opc.done{border-inline-start-color:var(--green);background:var(--green2)}
+.opc b,.opc s{display:block}.opc s{font-size:.9rem}
+.kind{font-size:.75rem;font-weight:700;color:var(--brand);letter-spacing:.02em}.kind.del{color:var(--red)}
+.why{font-size:.88rem;color:var(--soft);margin-top:4px}
+.badge{font-size:.8rem;margin-top:4px;color:var(--green);display:flex;gap:6px;align-items:center}.badge:empty{display:none}.opc.warn .badge{color:var(--amber)}
+.src{font-size:.88rem;margin-top:5px}.src summary{cursor:pointer;color:var(--brand);display:flex;gap:6px;align-items:center}.src q{display:block;color:var(--soft);margin:3px 0}.src a{color:var(--brand)}
+.opb{flex:none;flex-direction:column;gap:2px;width:58px;min-height:54px;padding:4px;border-radius:14px;font-size:.75rem}
+.opb.add{background:var(--brand2);border-color:transparent;color:var(--brand)}
+.turnbar{gap:8px}.turnbar button{min-height:38px;padding:4px 16px;font-size:.92rem}
+.linkbtn{min-height:32px;padding:0 12px}
+.hrow{flex-direction:column;align-items:flex-start;gap:3px;border-radius:16px;text-align:right;white-space:normal;padding:10px 14px}
+.agsw{gap:10px;cursor:pointer;margin:6px 0}
+#agbody details summary{cursor:pointer;font-weight:700;color:var(--brand);padding:6px 0}
+.kw{display:flex;flex-direction:column;gap:10px}
+.kwstep{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.kwstep .grow{display:flex;flex-direction:column;gap:8px}
+.kwbig{width:100%}
+.kwbig.wait{animation:glow 1.2s ease-in-out infinite;border-color:var(--brand)}@keyframes glow{50%{box-shadow:0 0 0 6px #3457e833}}
+.gbtn{display:inline-block;padding:1px 10px;border-radius:8px;border:1.5px solid #1a73e8;color:#1a73e8;background:#fff;font-weight:700;white-space:nowrap}
+.kwmsg:empty{display:none}.kwmsg{font-weight:700}.kwmsg.bad{color:var(--red)}.kwmsg.good{color:var(--green)}
+/* ===== ניהול האתר ===== */
+#adm-page{display:flex;flex-direction:column;gap:18px}
+.bars{display:flex;gap:6px;align-items:flex-end;height:140px;margin-top:12px;direction:ltr}
+.bars div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:.75rem;color:var(--soft);min-width:0}
+.bars i{width:100%;max-width:34px;background:var(--grad);border-radius:6px 6px 0 0;min-height:2px}
+.bars span{order:-1;font-weight:700}.bars small{margin-top:4px;font-size:.68rem}
+tr.blocked{opacity:.6}
+@media(min-width:1280px){body.agopen .page{margin-left:430px}}
+@media(max-width:860px){#fab{left:12px;bottom:78px;width:56px;height:56px}#agp{width:100vw}}
+@media(prefers-reduced-motion:reduce){#fab i,.orb,.orb i,.think,.shim,.live .opc{animation:none}}
 </style>
 <body class="out">
 <nav class="side" id="side"></nav>
@@ -308,7 +393,7 @@ function side(){
   if(!me)return;document.body.classList.remove('out');
   const [p='quizzes']=route(),on=k=>p===k||(k==='quizzes'&&p==='quiz')?'class="on"':'';
   const a=(k,i,t)=>`<a href="#${k==='quizzes'&&p!=='quiz'&&lastQuiz?lastQuiz:k}" ${on(k)}>${ic(i)}<span>${t}</span></a>`;
-  const html=`<div class="logo"><i>⚡</i><b>חידAI</b></div>${a('quizzes','quiz','המשחקים שלי')}${a('library','book',me.pending?`חידונים מוכנים (${me.pending})`:'חידונים מוכנים')}${a('people','people','משתתפים')}${a('data','data','נתונים')}${a('settings','gear','הגדרות')}
+  const html=`<div class="logo"><i>⚡</i><b>חידAI</b></div>${a('quizzes','quiz','המשחקים שלי')}${a('library','book',me.pending?`חידונים מוכנים (${me.pending})`:'חידונים מוכנים')}${a('people','people','משתתפים')}${a('data','data','נתונים')}${a('settings','gear','הגדרות')}${me.admin?a('admin','lock','ניהול האתר'):''}
     ${me.rooms.length?`<a href="#live" class="live ${p==='live'?'on':''}"><i class="pulse"></i><span>משחק פעיל (${me.rooms.length})</span></a>`:''}
     <div class="bottom"><button class="item" data-s="theme">${document.documentElement.dataset.theme==='dark'?ic('sun')+'<span>מצב בהיר</span>':ic('moon')+'<span>מצב כהה</span>'}</button><button class="item slimbtn" data-s="slim">${ic('slim')}<span>הסתר סרגל</span></button><button class="item" data-s="out">${ic('out')}<span>יציאה</span></button></div>`;
   const s=$('#side');if(s.dataset.sig===html)return;s.dataset.sig=html;s.innerHTML=html;
@@ -324,14 +409,15 @@ async function show(){
   side();shown='';
   const inQuiz=p==='quiz'&&$('#tab')?.dataset.id===id;
   if(p==='quiz')quizPage(id,tab||'questions');
-  else ({quizzes,library,people,data,settings,live}[p]||quizzes)();
+  else ({quizzes,library,people,data,settings,live,admin}[p]||quizzes)();
+  agShell();if(AG.open&&!AG.live&&p==='quiz'&&id&&AG.quiz!==id){AG.quiz=id;agDraw();}
   if(!inQuiz)scrollTo(0,0);
 }
 addEventListener('hashchange',show);
 
 /* ========== כניסה והרשמה ========== */
 function auth(mode='login'){
-  me=null;Q=null;document.body.classList.add('out');$('#side').dataset.sig='';if(dlg.open)dlg.close();
+  me=null;Q=null;AG.abort?.abort();AG.hist=null;AG.live=null;AG.quiz=null;AG.draft='';if(AG.el)agOpen(false);document.body.classList.add('out');$('#side').dataset.sig='';if(dlg.open)dlg.close();
   const up=mode==='signup';
   m.innerHTML=`<div class="auth"><form id="f"><div class="logo"><i>⚡</i><b>חידAI</b></div><h1>${up?'פתיחת חשבון':'ברוכים השבים'}</h1>
     <p class="muted">${up?'בדקה אחת, ואז מכינים את המשחק הראשון.':'כניסה לאזור האישי שלכם.'}</p>
@@ -341,7 +427,7 @@ function auth(mode='login'){
     <button type="button" class="ghost" id="swap">${up?'כבר יש לי חשבון':'אין לי חשבון, להרשמה'}</button></form>
     <aside><h1>חידון חי,<br>בטלפון ובאינטרנט.</h1><ul><li>${ic('edit')} מכינים שאלות בקלות</li><li>${ic('play')} מפעילים ומקבלים קוד משחק</li><li>${ic('people')} כולם משתתפים יחד, גם מטלפון פשוט</li><li>${ic('data')} רואים תוצאות ומתקנים טעויות</li></ul></aside></div>`;
   $('#swap').onclick=()=>auth(up?'login':'signup');
-  $('#f').onsubmit=async e=>{e.preventDefault();const r=await api({cmd:mode,user:$('#u').value,pass:$('#p').value});if(r.ok)show();};
+  $('#f').onsubmit=async e=>{e.preventDefault();const r=await api({cmd:mode,user:$('#u').value,pass:$('#p').value});if(r.ok){if(r.admin&&!location.hash)return nav('admin');show();}};
 }
 
 /* ========== המשחקים שלי ========== */
@@ -417,109 +503,313 @@ async function libView(x){
     ${r.item.rows.map(row=>isTopic(row)?`<h3>${esc(row[0])}</h3>`:`<div style="border-top:1px solid var(--line);padding-top:10px"><b>${++n}. ${esc(row[0])}</b>${row[8]?' <span class="tag">עם מדיה</span>':''}<div class="answers">${answersOf(row).map(([o,k])=>`<span class="${kind(row[1])!=='SURVEY'&&+row[6]===k?'ok':''}">${esc(o)}</span>`).join('')}</div>${String(row[8]||'').startsWith('http')||String(row[8]||'').startsWith('/m/')?`<p class="muted" dir="ltr" style="overflow-wrap:anywhere">${esc(row[8])}</p>`:''}</div>`).join('')}</form>`);
 }
 
-/* ========== כתיבה בעזרת AI ========== */
+/* ========== מפתח AI: הכי קצר שאפשר ========== */
 const KEY_URL='https://aistudio.google.com/apikey';
-const aiPrompt=(topic,n,level,src,opts)=>`אתה כותב חידון בעברית לקהל חב"די, וזה התפקיד היחיד שלך. כתוב ${n} שאלות אמריקאיות על: ${topic||'הנושא שבטקסט המקור'}.
-רמת קושי: ${level}.
-כללים מחייבים:
-1. ${src?'הסתמך אך ורק על טקסט המקור שלמטה. אם משהו לא כתוב בו, אל תשאל עליו.':'שאל רק על עובדות שאתה בטוח בהן לגמרי. אם אינך בטוח, דלג.'}
-2. לכל שאלה בדיוק ${opts} תשובות, ורק אחת נכונה. התשובות השגויות מאותו סוג כמו הנכונה, הגיוניות, ובטוח שגויות.
-3. כל התשובות באורך דומה. הנכונה לא תהיה ארוכה יותר מהאחרות.
-4. שאלה עד 90 תווים, תשובה עד 40 תווים. ערבב את מיקום התשובה הנכונה.
-5. כל שאלה עומדת בפני עצמה, בלי "לפי הטקסט".
-מבנה הפלט, בלי שום טקסט נוסף: שורה לשאלה, אחריה ${opts} שורות תשובה, כוכבית * בתחילת הנכונה, אחריהן שורה שמתחילה ב"מקור:" עם המשפט שמוכיח את התשובה, ואז שורה ריקה.
-${src?`\nטקסט המקור:\n-----\n${src}\n-----`:''}`;
-function aiForm(){
-  const A=me.ai||{},auto=A.own||A.shared;
-  modal(`<form id="aif"><h2>כתיבת שאלות בעזרת AI</h2>
-    <p class="muted">${A.own?'כותב עם המפתח האישי שלכם.':A.shared?`נשארו לכם היום ${A.left} מתוך ${A.daily} כתיבות במפתח המשותף. <a href="#settings">מפתח אישי</a> מסיר את ההגבלה.`:`לכתיבה אוטומטית <a href="#settings">מוסיפים מפתח אישי בחינם</a>. בלי מפתח אפשר להעתיק הנחיה ל-Gemini ולהדביק את התשובה.`}</p>
-    <label class="field">על מה?<input id="ait" maxlength="150" placeholder="למשל: י&quot;ט כסלו"></label>
-    <div class="row" style="flex-wrap:nowrap"><label class="field grow">כמה שאלות<input id="ain" type="number" min="3" max="${A.own?30:12}" value="8"></label><label class="field grow">תשובות<select id="aio"><option value="3">3 (נוח בטלפון)</option><option value="4">4</option></select></label><label class="field grow">רמה<select id="ail"><option value="קלה">קלה</option><option value="בינונית" selected>בינונית</option><option value="קשה">קשה</option></select></label></div>
-    <label class="field">טקסט מקור (מומלץ מאוד): העתיקו את הערך מחב"דפדיה<textarea id="ais" rows="7" maxlength="20000" placeholder="כשיש מקור, כל שאלה נבדקת מולו ומוצג המשפט שמוכיח אותה"></textarea></label>
-    <a href="https://chabadpedia.co.il" target="_blank" rel="noopener">לפתיחת חב"דפדיה</a>
-    <div id="aiout"></div>
-    <div class="row between dfoot"><button type="button" data-close>ביטול</button><div class="row"><button type="button" id="aicp">${ic('copy')} העתקת הנחיה</button>${auto?`<button class="primary" id="aigo">${ic('spark')} כתבו לי</button>`:`<a class="btn primary" href="${KEY_URL}" target="_blank" rel="noopener">יצירת מפתח</a>`}</div></div>
-    <p class="muted">${DISCLAIMER}</p><button type="button" class="ghost" id="aip">יש לי תשובה מ-Gemini, להדבקה</button></form>`);
-  const vals=()=>({topic:$('#ait').value.trim(),count:+$('#ain').value||8,level:$('#ail').value,source:$('#ais').value.trim(),options:+$('#aio').value});
-  $('#aicp').onclick=()=>{const v=vals();navigator.clipboard.writeText(aiPrompt(v.topic,v.count,v.level,v.source,v.options)).then(()=>say('ההנחיה הועתקה. הדביקו אותה ב-gemini.google.com'),()=>say('לא הצלחנו להעתיק'));};
-  $('#aip').onclick=pasteText;
-  $('#aif').onsubmit=async e=>{e.preventDefault();const go=$('#aigo'),out=$('#aiout'),q=Q,v=vals();if(!go)return;
-    go.disabled=true;out.innerHTML='<p class="muted">כותב ובודק כל שאלה… זה יכול לקחת עד דקה.</p>';
-    const r=await api({cmd:'aimake',...v});if(!out.isConnected)return;go.disabled=false;
-    if(!r.ok){out.innerHTML=`<p style="color:var(--red);font-weight:700">${esc(r.error)}</p>`;return;}
-    aiReview(r.ai,q,!!v.source);};
-}
-// שום שאלה לא נכנסת לחידון לפני שעברתם עליה
-function aiReview(ai,q,sourced){
-  if(!ai.questions.length){$('#aiout').innerHTML='<p style="color:var(--red);font-weight:700">לא יצאו שאלות שעברו את הבדיקה. נסו נושא מדויק יותר או טקסט מקור.</p>';return;}
-  modal(`<form id="air"><div class="row between"><h2>${ai.questions.length} שאלות, לבדיקה שלכם</h2><button type="button" class="icon ghost" data-close aria-label="סגירה">${ic('x')}</button></div>
-    <p class="muted">${ai.dropped?`${ai.dropped} שאלות נפסלו בבדיקה האוטומטית. `:''}${sourced?'מתחת לכל שאלה המשפט מהמקור.':'לא היה טקסט מקור, ולכן חשוב לבדוק כל עובדה.'} גם AI טועה.</p>
-    ${ai.questions.map((x,i)=>`<label style="display:flex;gap:10px;border-top:1px solid var(--line);padding-top:10px;cursor:pointer"><input type="checkbox" data-ai="${i}" checked><span class="grow"><b>${esc(x.q)}</b><span class="answers">${x.options.map((o,k)=>`<span class="${x.right===k+1?'ok':''}">${esc(o)}</span>`).join('')}</span>${x.quote?`<span class="muted" style="display:block;margin-top:4px">${sourced?'מקור':'לפי ה-AI'}: ${esc(x.quote)}</span>`:''}</span></label>`).join('')}
-    <p class="muted">${DISCLAIMER}</p><div class="row between dfoot"><button type="button" data-close>ביטול</button><button class="primary">${ic('plus')} הוספת המסומנות</button></div></form>`);
-  $('#air').onsubmit=e=>{e.preventDefault();const add=$$('[data-ai]:checked').map(c=>ai.questions[+c.dataset.ai]);if(!add.length)return;
-    q.rows.push(...add.map(x=>[x.q,'TRIVIA',...[0,1,2,3].map(k=>x.options[k]||''),x.right,'','','','',newId()]));if(Q===q){changed();dlg.close();list();say(`נוספו ${add.length} שאלות`);}};
+const findKey=t=>(String(t||'').match(/AIza[\w-]{30,}|AQ\.[\w-]{30,}/)||[])[0]||(/^\s*[\w.-]{30,120}\s*$/.test(t||'')?String(t).trim():'');
+function keyWizard(box,done){
+  box.innerHTML=`<div class="kw">
+    <div class="kwstep"><b class="num">1</b><div class="grow"><button type="button" class="primary kwbig" data-kw="open">${ic('spark')} פתחו את Google</button><p class="muted">ייפתח חלון קטן. מתחברים עם חשבון Gmail.</p></div></div>
+    <div class="kwstep"><b class="num">2</b><div class="grow"><p>בחלון לוחצים <span class="gbtn" dir="ltr">Create API key</span> ואז <span class="gbtn" dir="ltr">⧉ Copy</span></p></div></div>
+    <div class="kwstep"><b class="num">3</b><div class="grow"><button type="button" class="kwbig" data-kw="paste">${ic('copy')} חזרתי, הדביקו וחברו</button>
+      <input type="password" dir="ltr" autocomplete="off" aria-label="מפתח API" placeholder="או הדביקו כאן (Ctrl+V)"></div></div>
+    <p class="kwmsg" role="status"></p>
+    <p class="muted">חינם: לא מפעילים Billing, ואז אין חיוב. כשהמכסה של Google נגמרת פשוט מקבלים הודעה. לפי Google, מה ששולחים במסלול החינמי יכול לשמש לשיפור מוצריה.</p></div>`;
+  const msg=box.querySelector('.kwmsg'),input=box.querySelector('input');let busy=false;
+  const save=async k=>{if(busy)return;busy=true;msg.className='kwmsg';msg.textContent='בודק את המפתח…';const r=await api({cmd:'aikey',key:k});busy=false;
+    if(!r.ok){msg.className='kwmsg bad';msg.textContent=r.error;return;}input.value='';msg.className='kwmsg good';msg.textContent='מחובר! אפשר להתחיל.';setTimeout(done,700);};
+  box.querySelector('[data-kw=open]').onclick=()=>{const w=window.open(KEY_URL,'hidaikey',`popup,width=560,height=720,left=${Math.max(0,screen.width-600)},top=60`);if(!w)location.href=KEY_URL;box.querySelector('[data-kw=paste]').classList.add('wait');};
+  box.querySelector('[data-kw=paste]').onclick=async()=>{let t='';try{t=await navigator.clipboard.readText();}catch{msg.className='kwmsg bad';msg.textContent='הדפדפן לא נתן לקרוא את מה שהעתקתם. הדביקו בשדה.';input.focus();return;}
+    const k=findKey(t);if(!k){msg.className='kwmsg bad';msg.textContent='לא מצאתי מפתח במה שהעתקתם. לחצו Copy ליד המפתח ונסו שוב.';return;}save(k);};
+  input.onpaste=e=>{const k=findKey(e.clipboardData.getData('text'));if(k){e.preventDefault();save(k);}};
+  input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const k=findKey(input.value);if(k)save(k);else{msg.className='kwmsg bad';msg.textContent='זה לא נראה כמו מפתח';}}};
 }
 
-/* ========== סוכן AI ========== */
+/* ========== סוכן AI: עיגול צף ================= */
 const DISCLAIMER='ה-AI עלול לטעות. בדקו כל שאלה ותשובה לפני שמשתמשים. השימוש והתוכן באחריות המשתמש בלבד.';
-const chats=new Map();
 const SETNAMES={time:'זמן לשאלה',shuffleQ:'ערבוב שאלות',shuffleA:'ערבוב תשובות',speed:'ניקוד על מהירות',streak:'ניקוד על רצף',topEvery:'טבלת מובילים',showEvery:'מופע זרקורים',phoneRead:'הקראה בטלפון',phoneResult:'הכרזה אחרי שאלה',auto:'מעבר אוטומטי'};
-function opText(o){
-  const ans=()=>o.answers?`<span class="answers">${o.answers.map((a,k)=>`<span class="${o.correct===k+1?'ok':''}">${esc(a)}</span>`).join('')}</span>`:'';
+const AG={open:false,tab:'chat',quiz:null,hist:null,live:null,abort:null,draft:''};
+const agOpts=()=>{let o={};try{o=JSON.parse(store('bz_agent')||'{}');}catch{}return{wiki:o.wiki!==false,options:o.options===4?4:3,level:o.level||'בינונית'};};
+const agSet=(k,v)=>store('bz_agent',JSON.stringify({...agOpts(),[k]:v}));
+const srcKey=()=>'bz_src_'+me.user+'_'+(AG.quiz||'new');
+const quizName=id=>id?(Q&&Q.id===id?Q.name:me.quizzes[id]?.name)||'חידון שנמחק':'חידון חדש';
+const answersHtml=(a,right)=>`<span class="answers">${a.map((t,k)=>`<span class="${right===k+1?'ok':''}">${esc(t)}</span>`).join('')}</span>`;
+function opText(o,before){
   switch(o.op){
-    case 'add':return`<b>שאלה חדשה:</b> ${esc(o.text)}${ans()}`;
-    case 'edit':return`<b>שינוי בשאלה ${o.n}:</b> ${esc(o.text||'')}${ans()}${!o.answers&&o.correct?` תשובה נכונה: ${o.correct}`:''}${o.seconds?` ${o.seconds} שניות`:''}`;
-    case 'delete':return`<b style="color:var(--red)">מחיקת שאלה ${o.n}</b>`;
-    case 'move':return`<b>שאלה ${o.n}</b> עוברת למקום ${o.to}`;
-    case 'topic':return`<b>נושא חדש:</b> ${esc(o.name)}${o.n?` (לפני שאלה ${o.n})`:''}`;
-    case 'rename':return`<b>שם החידון:</b> ${esc(o.name)}`;
-    default:return`<b>${SETNAMES[o.setting]}:</b> ${esc(o.value===true?'פעיל':o.value===false?'כבוי':o.value)}`;
+    case 'add':return`<span class="kind">שאלה חדשה</span><b>${esc(o.text)}</b>${answersHtml(o.answers,o.correct)}`;
+    case 'edit':return`<span class="kind">תיקון בשאלה ${o.n}</span>${before?`<s class="muted">${esc(before[0])}</s>`:''}<b>${esc(o.text||before?.[0]||'')}</b>${o.answers?answersHtml(o.answers,o.correct):o.correct?` תשובה נכונה: ${o.correct}`:''}${o.seconds?` <span class="muted">${o.seconds} שניות</span>`:''}`;
+    case 'delete':return`<span class="kind del">מחיקה</span><b>שאלה ${o.n}${before?': '+esc(before[0]):''}</b>`;
+    case 'move':return`<span class="kind">סדר</span><b>שאלה ${o.n}${before?' ('+esc(before[0])+')':''} עוברת למקום ${o.to}</b>`;
+    case 'topic':return`<span class="kind">נושא חדש</span><b>${esc(o.name)}</b>${o.n?` <span class="muted">לפני שאלה ${o.n}</span>`:''}${o.sub?`<span class="muted">${esc(o.sub)}</span>`:''}`;
+    case 'rename':return`<span class="kind">שם החידון</span><b>${esc(o.name)}</b>`;
+    default:return`<span class="kind">הגדרה</span><b>${SETNAMES[o.setting]}: ${esc(o.value===true?'פעיל':o.value===false?'כבוי':o.value)}</b>`;
   }
 }
-// מיישמים את מה שאושר. המספרים מתייחסים לחידון כפי שהיה כשהסוכן ראה אותו
-function applyOps(q,ops,base){
-  const snap=JSON.stringify({rows:q.rows,name:q.name,opts:q.opts}),row=n=>q.rows.find(r=>r[11]===base[n-1]);
-  const targets=ops.map(o=>({o,r:o.n?row(o.n):null,to:o.to?row(o.to):null}));
-  let missed=0;
-  for(const{o,r,to}of targets){
-    if(o.op==='rename')q.name=o.name;
-    else if(o.op==='setting')q.opts[o.setting]=o.value;
-    else if(o.op==='add'){const n=[o.text,'TRIVIA',...[0,1,2,3].map(k=>o.answers[k]||''),o.correct,o.seconds||'','','','',newId()],at=r?q.rows.indexOf(r):-1;at<0?q.rows.push(n):q.rows.splice(at+1,0,n);if(r)targets.filter(t=>t.o.op==='add'&&t.r===r).forEach(t=>t.r=n);}
-    else if(o.op==='topic'){const t=[o.name,'נושא','','','','','','','',o.sub||'','',newId()],at=r?q.rows.indexOf(r):-1;at<0?q.rows.push(t):q.rows.splice(at,0,t);}
-    else if(!r||!q.rows.includes(r))missed++;
-    else if(o.op==='delete')q.rows.splice(q.rows.indexOf(r),1);
-    else if(o.op==='move'){if(!to){missed++;continue;}const after=q.rows.indexOf(r)<q.rows.indexOf(to);q.rows.splice(q.rows.indexOf(r),1);q.rows.splice(q.rows.indexOf(to)+(after?1:0),0,r);}
-    else{if(o.text)r[0]=o.text;if(o.answers){for(let k=0;k<4;k++)r[2+k]=o.answers[k]||'';}if(o.correct)r[6]=o.correct;if(o.seconds)r[7]=o.seconds;}
-  }
-  return{snap,missed};
+/* --- החידון שעובדים עליו: הפתוח על המסך, או עותק שנשמר ישר בשרת --- */
+async function agQuiz(id){
+  if(Q&&Q.id===id){if(Q.rows.some(r=>!r[11])){ensureIds(Q.rows,false);pending=true;}await flush();return Q;}
+  const z=me.quizzes[id];if(!z)return null;
+  const q={id,name:z.name,rows:structuredClone(z.rows),opts:{...OPTS,...z.opts}};
+  if(q.rows.some(r=>!r[11])){ensureIds(q.rows,false);await api({cmd:'save',...q});}
+  return q;
 }
-function agentForm(){
-  const q=Q,A=me.ai||{};if(!chats.has(q.id))chats.set(q.id,[]);const log=chats.get(q.id);
-  modal(`<form id="agf"><div class="row between"><h2>${ic('spark')} הסוכן של החידון</h2><button type="button" class="icon ghost" data-close aria-label="סגירה">${ic('x')}</button></div>
-    <p class="muted">${DISCLAIMER}</p>
-    <div id="aglog" class="chat"></div>
-    <div class="row" style="flex-wrap:nowrap"><textarea id="agin" rows="2" class="grow" maxlength="8000" aria-label="הודעה לסוכן" placeholder="למשל: הוסף 5 שאלות על ט&quot;ו בשבט / קצר את שאלה 3 / חלק לנושאים"></textarea><button class="primary" id="ago">שליחה</button></div>
-    <p class="muted">${A.own?'עובד עם המפתח האישי שלכם.':A.shared?`נשארו היום ${A.chat} הודעות במפתח המשותף.`:'כדי להשתמש בסוכן מוסיפים מפתח אישי בחינם ב<a href="#settings">הגדרות</a>.'}</p></form>`);
-  const box=$('#aglog'),draw=()=>{
-    box.innerHTML=log.length?log.map((m,i)=>`<div class="msg ${m.me?'me':''}"><div>${esc(m.text).replace(/\n/g,'<br>')}</div>${m.ops?.length?`<div class="ops">${m.ops.map((o,k)=>`<label><input type="checkbox" data-op="${k}" ${m.done?'disabled':o.unsure||o.op==='delete'?'':'checked'}><span>${opText(o)}${o.unsure?'<span class="tag bad">לא עבר בדיקה, בדקו היטב</span>':''}</span></label>`).join('')}
-      ${m.done?`<p class="muted">${m.done}</p>${m.snap?`<button type="button" data-undo="${i}">ביטול השינוי</button>`:''}`:`<div class="row"><button type="button" class="primary" data-ok="${i}">${ic('check')} אישור המסומנים</button><button type="button" data-no="${i}">לא</button></div>`}</div>`:''}</div>`).join('')
-      :'<p class="muted">אפשר לבקש להוסיף ולתקן שאלות, לסדר, לחלק לנושאים, לשנות הגדרות, או לשאול איך עושים משהו באתר. שום דבר לא משתנה בלי אישור שלכם.</p>';
-    $$('[data-ok]',box).forEach(b=>b.onclick=()=>{if(Q!==q)return;const m=log[+b.dataset.ok],picked_=$$('[data-op]',b.closest('.msg')).filter(c=>c.checked).map(c=>m.ops[+c.dataset.op]);if(!picked_.length)return;
-      const r=applyOps(q,picked_,m.base);m.snap=r.snap;m.after=JSON.stringify({rows:q.rows,name:q.name,opts:q.opts});m.done=`בוצעו ${picked_.length-r.missed} שינויים`;changed();draw();if(route()[0]==='quiz')quizPage(q.id,route()[2]);});
-    $$('[data-no]',box).forEach(b=>b.onclick=()=>{log[+b.dataset.no].done='לא בוצע';draw();});
-    $$('[data-undo]',box).forEach(b=>b.onclick=()=>{if(Q!==q)return;const m=log[+b.dataset.undo];
-      if(JSON.stringify({rows:q.rows,name:q.name,opts:q.opts})!==m.after&&!sure('undo','מאז נעשו עוד שינויים, והם יבוטלו גם. לחצו שוב לאישור'))return;
-      Object.assign(q,JSON.parse(m.snap));m.snap='';m.done='השינוי בוטל';changed();draw();if(route()[0]==='quiz')quizPage(q.id,route()[2]);});
-    box.scrollTop=box.scrollHeight;
+async function agStore(q){
+  if(q===Q){changed();await flush();if(route()[0]==='quiz')quizPage(q.id,route()[2]);return true;}
+  const r=await api({cmd:'save',id:q.id,name:q.name,rows:q.rows,opts:q.opts});if(r.ok&&['quizzes','quiz'].includes(route()[0]||'quizzes'))show();return r.ok;
+}
+/* --- ביצוע וביטול, פעולה אחת בכל פעם --- */
+function applyOne(q,e,i){
+  const o=e.ops[i],byN=n=>q.rows.find(r=>r[11]===e.base[n-1]),prev=r=>q.rows[q.rows.indexOf(r)-1]?.[11]||'';
+  const r=o.n?byN(o.n):null;
+  if(o.op==='rename'){const u={k:'name',v:q.name};q.name=o.name;return u;}
+  if(o.op==='setting'){const u={k:'set',s:o.setting,v:q.opts[o.setting]};q.opts[o.setting]=o.value;return u;}
+  if(o.op==='add'){
+    const n=[o.text,'TRIVIA',...[0,1,2,3].map(k=>o.answers[k]||''),o.correct,o.seconds||'','','','',newId()];let at=r?q.rows.indexOf(r):-1;
+    if(at<0)q.rows.push(n);else{const mates=new Set(Object.entries(e.st).filter(([k,s])=>s&&+k<i&&s.k==='add'&&e.ops[k].op==='add'&&e.ops[k].n===o.n).map(([,s])=>s.id));while(q.rows[at+1]&&mates.has(q.rows[at+1][11]))at++;q.rows.splice(at+1,0,n);}
+    return{k:'add',id:n[11]};}
+  if(o.op==='topic'){const t=[o.name,'נושא','','','','','','','',o.sub||'','',newId()],at=r?q.rows.indexOf(r):-1;at<0?q.rows.push(t):q.rows.splice(at,0,t);return{k:'add',id:t[11]};}
+  if(!r)return null;
+  if(o.op==='delete'){const u={k:'delete',row:r.slice(),after:prev(r)};q.rows.splice(q.rows.indexOf(r),1);return u;}
+  if(o.op==='move'){const to=byN(o.to);if(!to||to===r)return null;const u={k:'move',id:r[11],after:prev(r)},down=q.rows.indexOf(r)<q.rows.indexOf(to);q.rows.splice(q.rows.indexOf(r),1);q.rows.splice(q.rows.indexOf(to)+(down?1:0),0,r);return u;}
+  const u={k:'edit',row:r.slice()};if(o.text)r[0]=o.text;if(o.answers)for(let k=0;k<4;k++)r[2+k]=o.answers[k]||'';if(o.correct)r[6]=o.correct;if(o.seconds)r[7]=o.seconds;return u;
+}
+function undoOne(q,u){
+  const at=id=>q.rows.findIndex(r=>r[11]===id),back=(row,after)=>q.rows.splice(after?(at(after)<0?q.rows.length:at(after)+1):0,0,row);
+  if(u.k==='name')q.name=u.v;
+  else if(u.k==='set'){if(u.v===undefined)delete q.opts[u.s];else q.opts[u.s]=u.v;}
+  else if(u.k==='add'){const i=at(u.id);if(i<0)return false;q.rows.splice(i,1);}
+  else if(u.k==='delete'){if(at(u.row[11])>=0)return false;back(u.row.slice(),u.after);}
+  else if(u.k==='move'){const i=at(u.id);if(i<0)return false;const[row]=q.rows.splice(i,1);back(row,u.after);}
+  else{const i=at(u.row[11]);if(i<0)return false;q.rows[i]=u.row.slice();}
+  return true;
+}
+let agSaving=Promise.resolve();
+function agAct(id,list,undo){agSaving=agSaving.then(()=>agAct_(id,list,undo)).catch(e=>console.error(e));return agSaving;}
+async function agAct_(id,list,undo){
+  const e=AG.hist?.find(x=>x.id===id);if(!e)return;
+  let q=e.quiz?await agQuiz(e.quiz):null;
+  if(!q){
+    if(undo||e.quiz)return say('החידון הזה כבר לא קיים');
+    const r=await api({cmd:'save',name:e.ops.find(o=>o.op==='rename')?.name||'חידון מהסוכן',rows:[],opts:{time:20}});if(!r.ok)return;
+    e.quiz=r.id;AG.quiz=r.id;q=await agQuiz(r.id);
+  }
+  let missed=0,done=0;
+  for(const i of undo?[...list].reverse():list){
+    if(undo){const u=e.st[i];if(!u)continue;if(undoOne(q,u))done++;else missed++;delete e.st[i];}
+    else{if(e.st[i])continue;const u=applyOne(q,e,i);if(u){e.st[i]=u;done++;}else missed++;}
+  }
+  if(done&&!await agStore(q))return;
+  await api({cmd:'aghist',op:'set',id:e.id,st:e.st,quiz:e.quiz});
+  say(missed?`${missed} לא בוצעו: השאלה כבר השתנתה או נמחקה`:undo?'בוטל':done===1?'נוסף לחידון':`בוצעו ${done} שינויים`);
+  agDraw();
+}
+/* --- ציור --- */
+function card(e,o,i,live){
+  const q=e.quiz&&(Q&&Q.id===e.quiz?Q:me.quizzes[e.quiz]),done=e.st?.[i],
+    before=done?.row||(o.n&&q?q.rows.find(r=>r[11]===e.base?.[o.n-1]):null);
+  return`<article class="opc ${done?'done':''} ${o.unsure?'warn':''}" data-i="${i}"><div class="grow">${opText(o,o.op==='add'?null:before)}
+    ${o.reason?`<p class="why">${esc(o.reason)}</p>`:''}
+    ${o.quote?`<details class="src"><summary>${ic('book')} יש מקור</summary><q>${esc(o.quote)}</q>${o.source?.url?`<a href="${esc(o.source.url)}" target="_blank" rel="noopener">${esc(o.source.title)}</a>`:`<span class="muted">${esc(o.source?.title||'')}</span>`}</details>`:''}
+    <p class="badge">${live&&o.checking?'<i class="spin"></i> בודק…':o.unsure?'⚠ '+esc(o.why||'לבדיקה'):o.quote?'✓ נבדק מול המקור':''}</p></div>
+    ${live?'':done?`<button type="button" class="opb undo" data-undo="${i}" title="ביטול">${ic('redo')}<span>ביטול</span></button>`:`<button type="button" class="opb add" data-do="${i}">${ic(o.op==='delete'?'trash':o.op==='add'||o.op==='topic'?'plus':'check')}<span>${o.op==='delete'?'מחיקה':o.op==='add'||o.op==='topic'?'הוספה':'קבלה'}</span></button>`}</article>`;
+}
+function turnHtml(e){
+  const todo=e.ops.map((o,i)=>i).filter(i=>!e.st[i]&&!e.ops[i].unsure&&e.ops[i].op!=='delete'),done=Object.keys(e.st).map(Number);
+  return`<div class="turn" data-e="${e.id}"><div class="bub me">${esc(e.message)}</div><div class="bub ai"><div class="rep">${esc(e.reply).replace(/\n/g,'<br>')}</div></div>
+    ${e.ops.map((o,i)=>card(e,o,i)).join('')}
+    ${e.ops.length>1?`<div class="row turnbar">${todo.length?`<button type="button" class="primary" data-all>${ic('check')} קבלת כל הבדוקות (${todo.length})</button>`:''}${done.length>1?`<button type="button" data-undoall>ביטול הכל</button>`:''}</div>`:''}</div>`;
+}
+const CHIPS=[['search','בדוק את החידון','עבור על כל החידון, שאלה אחר שאלה: ניסוחים לא ברורים, שאלות שמגלות תשובות של שאלות אחרות, כפילויות ותשובות שבולטות. הצע תיקונים.'],
+  ['folder','חלק לנושאים','חלק את החידון לנושאים: קבץ שאלות קרובות ותן לכל נושא שם ומשפט פתיחה.'],
+  ['plus','הוסף שאלות על…','כתוב 5 שאלות על '],
+  ['edit','תקן כתיב וניסוח','תקן שגיאות כתיב וניסוחים מסורבלים, בלי לשנות את המשמעות.'],
+  ['chart','אזן תשובות','בדוק איפה התשובה הנכונה בולטת באורכה או בסגנון, ותקן כך שכל התשובות ייראו דומות.'],
+  ['up','מהקל לקשה','סדר את השאלות מהקלה אל הקשה, בתוך כל נושא.'],
+  ['spark','הצע שם לחידון','הצע שם קצר וקולע לחידון.']];
+const hasQuestions=()=>!!(AG.quiz&&(Q&&Q.id===AG.quiz?Q:me.quizzes[AG.quiz])?.rows.length);
+function agShell(){
+  if(AG.el)return;
+  AG.el=document.createElement('div');AG.el.id='agent-root';
+  AG.el.innerHTML=`<button type="button" id="fab" aria-label="הסוכן של החידון" title="הסוכן של החידון"><i></i>${ic('spark')}<span>AI</span></button><aside id="agp" hidden aria-label="הסוכן של החידון"></aside>`;
+  document.body.append(AG.el);
+  $('#fab').onclick=()=>agOpen(!AG.open);
+}
+async function agOpen(v,quiz){
+  agShell();AG.open=v;const p=$('#agp');p.hidden=!v;document.body.classList.toggle('agopen',v);if(!v)return;
+  if(quiz!==undefined&&!AG.live)AG.quiz=quiz;else if(!AG.live&&route()[0]==='quiz')AG.quiz=route()[1];
+  if(AG.quiz===null||(AG.quiz&&!me.quizzes[AG.quiz]))AG.quiz=lastQuiz.split('/')[1]||'';
+  AG.tab='chat';agDraw();
+  if(!AG.hist||!AG.live){const r=await api({cmd:'aghist'});if(r.ok){AG.hist=r.history;agDraw();}}
+}
+function agDraw(){
+  const p=$('#agp');if(!p||!AG.open||!me)return;
+  if(p._tab!==AG.tab||!p.firstChild){p._tab=AG.tab;
+    p.innerHTML=`<header><div class="orb"><i></i><i></i></div><div class="grow"><b>הסוכן של החידון</b><select id="agq" aria-label="על איזה חידון עובדים"></select></div>
+      <button type="button" class="icon ghost" data-tab="${AG.tab==='history'?'chat':'history'}" title="היסטוריה (שבוע אחרון)" aria-label="היסטוריה">${ic(AG.tab==='history'?'back':'clock')}</button>
+      <button type="button" class="icon ghost" data-tab="${AG.tab==='set'?'chat':'set'}" title="הגדרות הסוכן" aria-label="הגדרות הסוכן">${ic(AG.tab==='set'?'back':'gear')}</button>
+      <button type="button" class="icon ghost" data-x aria-label="סגירה">${ic('x')}</button></header><div id="agbody"></div><footer id="agfoot"></footer>`;
+    p.querySelector('[data-x]').onclick=()=>agOpen(false);
+    $$('[data-tab]',p).forEach(b=>b.onclick=()=>{AG.tab=b.dataset.tab;agDraw();});
+    $('#agq').onchange=e=>{AG.quiz=e.target.value;agDraw();};
+  }
+  const sel=$('#agq');sel.innerHTML=`<option value="">+ חידון חדש</option>${Object.entries(me.quizzes).map(([id,z])=>`<option value="${esc(id)}">${esc(z.name)}</option>`).join('')}`;sel.value=AG.quiz||'';sel.disabled=!!AG.live;
+  ({chat:agChat,history:agHistory,set:agSettings}[AG.tab])();
+}
+const hasKey=()=>!!(me.ai&&(me.ai.own||me.ai.shared));
+function agChat(){
+  const body=$('#agbody'),foot=$('#agfoot');
+  if(!hasKey()){foot.innerHTML='';if(body.dataset.v!=='key'){body.dataset.v='key';body.innerHTML='<h3>מחברים פעם אחת, חצי דקה</h3><div id="kwbox"></div>';keyWizard($('#kwbox'),()=>{body.dataset.v='';agDraw();});}return;}
+  body.dataset.v='chat';
+  const turns=(AG.hist||[]).filter(e=>(e.quiz||'')===(AG.quiz||''));
+  const keep=AG.live&&(AG.live.quiz||'')===(AG.quiz||'')?AG.live.el:null;
+  body.innerHTML=(AG.hist===null?'<p class="muted">טוען…</p>':turns.length||keep?turns.map(turnHtml).join(''):`<div class="hello"><div class="orb big"><i></i><i></i></div><h3>מה נעשה היום?</h3><p class="muted">אני כותב, בודק ומסדר. לשאלות חדשות אני מחפש מקורות בחב"דפדיה. שום דבר לא משתנה בלי שתאשרו.</p></div>`);
+  if(keep)body.append(keep);
+  if(!foot.dataset.on||!foot.firstChild){foot.dataset.on='1';
+    foot.innerHTML=`<div class="sugg"></div><form id="agform"><textarea id="agin" rows="1" maxlength="8000" aria-label="הודעה לסוכן" placeholder="כתבו מה לעשות…"></textarea><button class="primary icon" id="ago" aria-label="שליחה">${ic('next')}</button></form><p class="agnote"></p>`;
+    const inp=$('#agin'),grow=()=>{inp.style.height='auto';inp.style.height=Math.min(140,inp.scrollHeight+2)+'px';};
+    inp.value=AG.draft;inp.oninput=()=>{AG.draft=inp.value;grow();};
+    inp.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#agform').requestSubmit();}};
+    $('#agform').onsubmit=e=>{e.preventDefault();if(AG.live){AG.abort?.abort();return;}const t=inp.value.trim();if(t){inp.value=AG.draft='';grow();agSend(t);}};
+  }
+  const sugg=foot.querySelector('.sugg'),chips=hasQuestions()?CHIPS:[['spark','צור לי חידון על…','צור חידון של 8 שאלות על '],['folder','חידון לפי נושאים','צור חידון עם 3 נושאים, 4 שאלות בכל נושא, על ']];
+  sugg.innerHTML=AG.live?'':chips.map(([i,t],k)=>`<button type="button" data-c="${k}">${ic(i)} ${t}</button>`).join('');
+  $$('[data-c]',sugg).forEach(b=>b.onclick=()=>{const t=chips[+b.dataset.c][2];if(t.endsWith(' ')){const inp=$('#agin');inp.value=AG.draft=t;inp.focus();}else agSend(t);});
+  const A=me.ai,n=foot.querySelector('.agnote');n.textContent=(A.own||A.daily<0?'':`נשארו היום ${A.left} הודעות. `)+'ה-AI עלול לטעות, בדקו לפני שימוש.';
+  $('#ago').innerHTML=AG.live?'<b class="stopsq"></b>':ic('next');$('#ago').setAttribute('aria-label',AG.live?'עצירה':'שליחה');
+  $$('.turn[data-e]',body).forEach(t=>{const e=AG.hist.find(x=>x.id===t.dataset.e);if(!e)return;
+    $$('[data-do]',t).forEach(b=>b.onclick=()=>{b.disabled=true;agAct(e.id,[+b.dataset.do]);});
+    $$('[data-undo]',t).forEach(b=>b.onclick=()=>{b.disabled=true;agAct(e.id,[+b.dataset.undo],true);});
+    const all=t.querySelector('[data-all]'),ua=t.querySelector('[data-undoall]');
+    if(all)all.onclick=()=>{all.disabled=true;agAct(e.id,e.ops.map((o,i)=>i).filter(i=>!e.ops[i].unsure&&e.ops[i].op!=='delete'));};
+    if(ua)ua.onclick=()=>{ua.disabled=true;agAct(e.id,Object.keys(e.st).map(Number),true);};});
+  if(AG.scroll!==turns.length+'_'+AG.quiz){AG.scroll=turns.length+'_'+AG.quiz;body.scrollTop=body.scrollHeight;}
+}
+function agHistory(){
+  const body=$('#agbody');$('#agfoot').innerHTML='';$('#agfoot').dataset.on='';body.dataset.v='history';
+  const list=[...(AG.hist||[])].reverse();
+  body.innerHTML=`<h3>מה קרה בשבוע האחרון</h3><p class="muted">אפשר לבטל שינוי, או לקחת הצעה שלא בחרתם.</p>${list.length?list.map(e=>{const done=Object.keys(e.st).length;
+    return`<button type="button" class="hrow" data-h="${e.id}"><b>${esc(e.message.slice(0,70))}</b><span class="muted">${esc(quizName(e.quiz))} · ${heb(e.at,true)}</span><span class="row" style="gap:6px">${done?`<span class="tag">${done} בוצעו</span>`:''}${e.ops.length-done?`<span class="tag joker">${e.ops.length-done} ממתינות</span>`:''}</span></button>`;}).join(''):'<p class="muted">עדיין אין.</p>'}`;
+  $$('[data-h]',body).forEach(b=>b.onclick=()=>{const e=AG.hist.find(x=>x.id===b.dataset.h);AG.quiz=e.quiz&&me.quizzes[e.quiz]?e.quiz:e.quiz||'';AG.tab='chat';agDraw();
+    const t=$(`.turn[data-e="${e.id}"]`);if(t)t.scrollIntoView({block:'start'});
+    else{$('#agbody').innerHTML=turnHtml(e);$$('#agbody button').forEach(x=>x.onclick=()=>say('החידון הזה כבר נמחק'));}});
+}
+function agSettings(){
+  const body=$('#agbody'),o=agOpts(),A=me.ai||{};$('#agfoot').innerHTML='';$('#agfoot').dataset.on='';body.dataset.v='set';
+  body.innerHTML=`<h3>מקורות</h3>
+    ${me.wiki===false?'<p class="muted">החיפוש בחב"דפדיה כבוי כרגע על ידי מנהל האתר.</p>':`<label class="row agsw"><input type="checkbox" id="agwiki" ${o.wiki?'checked':''}> <span class="grow">לחפש מקורות בחב"דפדיה לבד</span></label>`}
+    <label class="field">טקסט משלכם כמקור (לא חובה)<textarea id="agsrc" rows="6" maxlength="20000" placeholder="הדביקו כאן מאמר או ערך. הסוכן יכתוב לפיו. נשמר לחידון הזה.">${esc(store(srcKey())||'')}</textarea></label>
+    <h3>איך לכתוב</h3><div class="row" style="flex-wrap:nowrap"><label class="field grow">תשובות לשאלה<select id="agn"><option value="3">3 (נוח בטלפון)</option><option value="4">4</option></select></label><label class="field grow">רמה<select id="agl"><option>קלה</option><option>בינונית</option><option>קשה</option></select></label></div>
+    <h3>חיבור</h3><p class="muted">${A.own?'מחובר עם המפתח האישי שלכם (מסתיים ב-'+esc(A.tail)+').':A.shared?'עובד עם המפתח של האתר. לא צריך לעשות כלום.':'עדיין לא מחובר.'}</p>
+    <details ${A.own||A.shared?'':'open'}><summary>${A.own?'החלפת המפתח':'חיבור מפתח אישי (בלי הגבלה יומית)'}</summary><div id="kwbox2"></div></details>
+    ${A.own?'<button type="button" class="danger" id="agkdel">ניתוק המפתח שלי</button>':''}
+    <button type="button" id="agclear">${ic('trash')} מחיקת ההיסטוריה</button><p class="muted">${DISCLAIMER}</p>`;
+  if($('#agwiki'))$('#agwiki').onchange=e=>agSet('wiki',e.target.checked);
+  $('#agsrc').oninput=e=>store(srcKey(),e.target.value);
+  $('#agn').value=o.options;$('#agn').onchange=e=>agSet('options',+e.target.value);
+  $('#agl').value=o.level;$('#agl').onchange=e=>agSet('level',e.target.value);
+  keyWizard($('#kwbox2'),()=>{agDraw();});
+  if($('#agkdel'))$('#agkdel').onclick=async()=>{const r=await api({cmd:'aikey',key:''});if(r.ok)agDraw();};
+  $('#agclear').onclick=async()=>{if(!sure('agclear','לחצו שוב למחיקת ההיסטוריה'))return;const r=await api({cmd:'aghist',op:'clear'});if(r.ok){AG.hist=[];say('נמחק');}};
+}
+/* --- שליחה וזרימה: רואים את הסוכן עובד --- */
+async function agSend(message){
+  if(AG.live||!me)return;
+  if(!hasKey())return agDraw();
+  const quiz=AG.quiz||'';
+  if(quiz&&!await agQuiz(quiz))return say('החידון לא נמצא');
+  const el=document.createElement('div');el.className='turn live';
+  el.innerHTML=`<div class="bub me">${esc(message)}</div><div class="think"><div class="thead"><div class="orb"><i></i><i></i></div><b class="shim">חושב…</b><time>0</time></div><ol></ol><div class="srcs"></div><p class="thought" hidden></p></div><div class="bub ai" hidden><div class="rep"></div></div><div class="cards"></div>`;
+  const L=AG.live={quiz,el,ops:[],queue:[],text:'',shown:0,base:[],start:Date.now(),end:null};
+  AG.abort=new AbortController();AG.tab='chat';agDraw();
+  const body=$('#agbody'),follow=()=>{if(body.scrollHeight-body.scrollTop-body.clientHeight<140)body.scrollTop=body.scrollHeight;};
+  body.scrollTop=body.scrollHeight;
+  const q_=el.querySelector.bind(el),rep=q_('.rep');let lastOp=0;
+  // הכתיבה מוצגת בקצב קריא: אות אחרי אות, וכרטיס אחרי כרטיס
+  const tick=setInterval(()=>{
+    q_('time').textContent=Math.round((Date.now()-L.start)/1000)+' ש׳';
+    if(L.shown<L.text.length){L.shown=Math.min(L.text.length,L.shown+Math.max(1,Math.ceil((L.text.length-L.shown)/40)));q_('.ai').hidden=false;rep.textContent=L.text.slice(0,L.shown);follow();}
+    else if(L.queue.length&&Date.now()-lastOp>260){lastOp=Date.now();const i=L.queue.shift();q_('.cards').insertAdjacentHTML('beforeend',card({quiz,st:{},base:L.base},L.ops[i],i,true));follow();}
+    else if(L.end&&!L.queue.length)finish();
+  },24);
+  const step=m=>{let li=el.querySelector(`li[data-s="${m.id}"]`);if(!li){li=document.createElement('li');li.dataset.s=m.id;q_('ol').append(li);}
+    li.className=m.state;li.innerHTML=`<i></i><span>${esc(m.text)}</span>`;if(m.state==='run')q_('.thead b').textContent=m.text+'…';follow();};
+  const redraw=i=>{const c=el.querySelector(`.opc[data-i="${i}"]`);if(c)c.outerHTML=card({quiz,st:{},base:L.base},L.ops[i],i,true).replace('class="opc','class="opc still');};
+  const on=m=>{
+    if(m.t==='step')step(m);
+    else if(m.t==='source')q_('.srcs').insertAdjacentHTML('beforeend',`<a href="${esc(m.url)}" target="_blank" rel="noopener">${ic('book')} ${esc(m.title)}</a>`);
+    else if(m.t==='think'){const t=q_('.thought');t.hidden=false;t.textContent=m.text;}
+    else if(m.t==='reply')L.text+=m.delta;
+    else if(m.t==='op'){L.ops[m.i]={...m.op,checking:m.op.op==='add'||m.op.op==='edit'};L.queue.push(m.i);}
+    else if(m.t==='checked'){const o=L.ops[m.i];if(o){o.checking=false;o.unsure=m.unsure;o.why=m.why;redraw(m.i);}}
+    else if(m.t==='done'||m.t==='error'){L.end=m;if(m.me){me=m.me;side();}}
   };
-  draw();$('#agin').focus();
-  $('#agin').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#agf').requestSubmit();}};
-  $('#agf').onsubmit=async e=>{e.preventDefault();const input=$('#agin'),text=input.value.trim();if(!text||$('#ago').disabled)return;
-    const history=log.slice(-6).map(m=>({me:m.me,text:m.text+(m.done?` [${m.done}]`:'')}));
-    log.push({me:true,text},{text:'חושב…'});const wait=log[log.length-1];input.value='';$('#ago').disabled=true;draw();
-    await flush();const r=await api({cmd:'agent',id:q.id,message:text,history});
-    if(!r.ok)wait.text=r.error||'משהו השתבש';else Object.assign(wait,{text:r.agent.reply+(r.agent.skipped?`\n(${r.agent.skipped} הצעות לא תקינות הושמטו)`:''),ops:r.agent.ops,base:r.agent.base});
-    if(box.isConnected){$('#ago').disabled=false;draw();}};
+  function finish(){
+    const m=L.end;clearInterval(tick);AG.live=null;AG.abort=null;
+    if(m.t==='done'){AG.hist=[...(AG.hist||[]),{id:m.id,quiz,name:quizName(quiz),at:Date.now(),message,reply:m.reply,ops:m.ops,base:m.base,st:{}}];AG.scroll=null;
+      const near=body.scrollHeight-body.scrollTop-body.clientHeight<200,top=body.scrollTop;agDraw();body.scrollTop=near?body.scrollHeight:top;}
+    else{q_('.think')?.remove();q_('.cards').innerHTML='';q_('.ai').hidden=false;rep.innerHTML=`<b style="color:var(--red)">${esc(m.error||'משהו השתבש')}</b>${m.needKey?' <button type="button" class="linkbtn">הגדרות הסוכן</button>':''}`;
+      el.classList.remove('live');AG.draft=message;$('#agfoot').dataset.on='';agDraw();body.append(el);body.scrollTop=body.scrollHeight;
+      const b=el.querySelector('.linkbtn');if(b)b.onclick=()=>{AG.tab='set';agDraw();};}
+  }
+  try{
+    const o=agOpts(),history=(AG.hist||[]).filter(e=>(e.quiz||'')===quiz).slice(-3).flatMap(e=>[{me:true,text:e.message},{me:false,text:e.reply+` [${Object.keys(e.st).length} מתוך ${e.ops.length} ההצעות אושרו]`}]);
+    const res=await fetch('/agent',{method:'POST',headers:{'Content-Type':'application/json'},signal:AG.abort.signal,
+      body:JSON.stringify({id:quiz,message,history,source:store(srcKey())||'',wiki:o.wiki,level:o.level,options:o.options})});
+    if(!(res.headers.get('content-type')||'').includes('ndjson')){const j=await res.json();if(j.auth){clearInterval(tick);AG.live=null;return auth();}on({t:'error',...j});return;}
+    // המספרים בכרטיסים מתייחסים לחידון כפי שנשלח
+    const z=quiz&&(Q&&Q.id===quiz?Q:me.quizzes[quiz]);L.base=z?z.rows.filter(r=>!isTopic(r)).map(r=>r[11]||''):[];
+    const reader=res.body.getReader(),dec=new TextDecoder();let buf='';
+    for(;;){const{value,done}=await reader.read();if(done)break;buf+=dec.decode(value,{stream:true});const lines=buf.split('\n');buf=lines.pop();for(const l of lines)if(l)on(JSON.parse(l));}
+    if(!L.end)on({t:'error',error:'החיבור נקטע, נסו שוב'});
+  }catch(e){on({t:'error',error:e.name==='AbortError'?'עצרתם את הסוכן':'אין חיבור לשרת'});}
+}
+
+/* ========== ניהול האתר (למנהל בלבד) ========== */
+let adm=null,admFind='';
+async function admin(){
+  if(!me.admin)return nav('quizzes');
+  if(!m.querySelector('#adm-page'))m.innerHTML='<div id="adm-page"><p class="muted">טוען…</p></div>';
+  const r=await api({cmd:'adm'});if(!r.ok||route()[0]!=='admin')return;adm=r.adm;drawAdmin();
+}
+async function admDo(o,ok){const r=await api({cmd:'adm',...o});if(!r.ok)return r;if(r.adm){adm=r.adm;drawAdmin();}if(ok)say(ok);return r;}
+function drawAdmin(){
+  const c=adm.cfg,U=adm.users,week=Date.now()-7*864e5,todayAi=U.reduce((a,u)=>a+u.today,0),max=Math.max(1,...adm.days.map(d=>d.ai));
+  m.innerHTML=`<div id="adm-page"><div class="row between"><h1>ניהול האתר</h1><button id="aref">${ic('redo')} רענון</button></div>
+    <div class="stats"><div class="card"><b>${U.length}</b>משתמשים (${U.filter(u=>u.seen>week).length} פעילים השבוע)</div><div class="card"><b>${adm.online.players}</b>שחקנים עכשיו, ב-${adm.online.rooms} משחקים</div><div class="card"><b>${todayAi}</b>הודעות AI היום</div><div class="card"><b>${adm.pending}</b>${adm.pending?'<a href="#library">חידונים ממתינים לאישור</a>':'חידונים ממתינים'} · ${adm.shared} פורסמו</div></div>
+    <section class="card"><h2>שימוש ב-AI, 14 ימים</h2><div class="bars">${adm.days.map(d=>`<div title="${heb(d.day)}: ${d.ai}"><i style="height:${d.ai/max*100}%"></i><span>${d.ai||''}</span><small>${+d.day.slice(8)}.${+d.day.slice(5,7)}</small></div>`).join('')}</div></section>
+    <section class="card"><h2>מפתח AI כללי</h2><p class="muted">כל המשתמשים ישתמשו בו, בלי להגדיר כלום. ${c.key?`<b>מוגדר (מסתיים ב-${esc(c.key)})</b>`:c.envKey?'<b>מוגדר בשרת (GEMINI_API_KEY)</b>':'<b style="color:var(--red)">לא מוגדר</b>'}</p>
+      <div id="akw"></div><div class="row"><button id="atest">בדיקת המפתח</button>${c.key?'<button class="danger" id="adel">מחיקת המפתח</button>':''}<span id="atres" role="status"></span></div>
+      <label class="field" style="margin-top:12px">מודלים (לפי סדר, מופרדים בפסיק)<input id="amodels" dir="ltr" value="${esc(c.models)}"></label></section>
+    <section class="card"><h2>מקורות</h2><label class="row agsw"><input type="checkbox" id="awiki" ${c.wiki?'checked':''}> <span class="grow">לאפשר לסוכן לחפש בחב"דפדיה</span></label><div class="row"><button id="wtest">בדיקת החיבור לחב"דפדיה</button><span id="wres" role="status"></span></div></section>
+    <section class="card"><h2>מכסות והרשמה</h2><div class="row" style="align-items:flex-end;gap:14px"><label class="field" style="max-width:240px">הודעות AI ביום לכל משתמש<input id="aud" type="number" min="0" max="1000" value="${c.userDaily}"></label><label class="field" style="max-width:240px">הודעות ביום לכל האתר<input id="asd" type="number" min="0" max="100000" value="${c.siteDaily}"></label><p class="muted">היום נוצלו ${c.siteUsed}. המכסה חלה רק על המפתח הכללי, ולא עליכם.</p></div>
+      <label class="row agsw"><input type="checkbox" id="asign" ${c.signup?'checked':''}> <span class="grow">אפשר להירשם לאתר</span></label></section>
+    <section class="card"><h2>משתמשים</h2><div class="search">${ic('search')}<input id="afind" placeholder="חיפוש משתמש" value="${esc(admFind)}"></div><div class="scroll"><table id="atable"></table></div></section></div>`;
+  $('#aref').onclick=admin;
+  keyWizardAdmin($('#akw'));
+  const test=async(what,out)=>{out.textContent='בודק…';const r=await api({cmd:'adm',op:'test',what});out.textContent=r.ok?r.test.text:r.error;out.style.color=r.test?.ok?'var(--green)':'var(--red)';};
+  $('#atest').onclick=()=>test('ai',$('#atres'));$('#wtest').onclick=()=>test('wiki',$('#wres'));
+  if($('#adel'))$('#adel').onclick=()=>{if(sure('akey'))admDo({op:'cfg',cfg:{key:''}},'המפתח נמחק');};
+  for(const[id,k]of[['amodels','models'],['aud','userDaily'],['asd','siteDaily'],['awiki','wiki'],['asign','signup']])$('#'+id).onchange=e=>admDo({op:'cfg',cfg:{[k]:e.target.type==='checkbox'?e.target.checked:e.target.value}},'נשמר');
+  $('#afind').oninput=e=>{admFind=e.target.value;drawUsers();};
+  drawUsers();
+}
+function keyWizardAdmin(box){
+  box.innerHTML=`<form class="row" style="margin:10px 0"><input type="password" dir="ltr" autocomplete="off" aria-label="מפתח API כללי" placeholder="הדביקו מפתח API" style="max-width:340px"><button class="primary">שמירה</button><a class="btn" href="${KEY_URL}" target="_blank" rel="noopener">יצירת מפתח</a></form>`;
+  box.querySelector('form').onsubmit=async e=>{e.preventDefault();const v=e.target.querySelector('input').value.trim();if(v)await admDo({op:'cfg',cfg:{key:v}},'המפתח נשמר לכל האתר');};
+}
+function drawUsers(){
+  const list=adm.users.filter(u=>!admFind||u.name.includes(admFind.toLowerCase()));
+  $('#atable').innerHTML=`<tr><th>משתמש</th><th>נראה</th><th>חידונים</th><th>משחקים</th><th>AI היום / 30 יום</th><th>מכסה ביום</th><th></th></tr>${list.slice(0,200).map(u=>`<tr data-u="${u.id}" class="${u.blocked?'blocked':''}"><td><b>${esc(u.name)}</b>${u.admin?' <span class="tag">מנהל</span>':''}${u.blocked?' <span class="tag bad">חסום</span>':''}${u.ownKey?' <span class="tag survey">מפתח אישי</span>':''}<br><span class="muted">נרשם ${heb(u.created)}</span></td>
+    <td>${u.seen?heb(u.seen,true):'—'}</td><td>${u.quizzes}<br><span class="muted">${u.questions} שאלות</span></td><td>${u.games}<br><span class="muted">${u.players} שחקנים${u.open?` · ${u.open} פתוחים`:''}</span></td><td>${u.today} / ${u.total}<br><span class="muted">${u.tokens.toLocaleString('he-IL')} טוקנים</span></td>
+    <td>${u.admin?'בלי הגבלה':`<input type="number" data-lim min="-1" value="${u.limit??''}" placeholder="${adm.cfg.userDaily}" title="ריק: ברירת המחדל. ‎-1: בלי הגבלה" style="min-width:80px;width:90px">`}</td>
+    <td><div class="row" style="flex-wrap:nowrap;gap:6px"><button data-a="pw">סיסמה</button>${u.admin?'':`<button data-a="block">${u.blocked?'ביטול חסימה':'חסימה'}</button><button class="icon danger" data-a="del" aria-label="מחיקה">${ic('trash')}</button>`}</div></td></tr>`).join('')}`;
+  $$('#atable [data-u]').forEach(tr=>{const u=adm.users.find(x=>x.id===tr.dataset.u),o={op:'user',uid:u.id};
+    const lim=tr.querySelector('[data-lim]');if(lim)lim.onchange=()=>admDo({...o,act:'limit',value:lim.value},'נשמר');
+    $$('[data-a]',tr).forEach(b=>b.onclick=()=>{
+      if(b.dataset.a==='block')admDo({...o,act:'block',value:!u.blocked},u.blocked?'החסימה בוטלה':'המשתמש נחסם');
+      else if(b.dataset.a==='del'){if(sure('del'+u.id,`לחצו שוב למחיקת ${u.name} וכל החידונים שלו`))admDo({...o,act:'delete'},'נמחק');}
+      else{modal(`<form id="pwf"><h2>סיסמה חדשה ל-${esc(u.name)}</h2><input id="pwn" minlength="6" maxlength="100" required dir="ltr" autocomplete="off"><div class="row between dfoot"><button type="button" data-close>ביטול</button><button class="primary">החלפה</button></div></form>`);
+        $('#pwf').onsubmit=async e=>{e.preventDefault();const r=await admDo({...o,act:'password',value:$('#pwn').value},'הסיסמה הוחלפה');if(r.ok)dlg.close();};}
+    });});
 }
 
 /* ========== שמירה אוטומטית ========== */
@@ -553,10 +843,10 @@ const qNum=i=>Q.rows.slice(0,i+1).filter(r=>!isTopic(r)).length;
 const qTotal=()=>Q.rows.filter(r=>!isTopic(r)).length;
 function tabQuestions(){
   const box=$('#tab');
-  box.innerHTML=`<div class="row between qbar"><h2 id="count"></h2><div class="row"><button id="agent">${ic('spark')} סוכן AI</button><button id="ai">${ic('spark')} כתיבה מטקסט</button><button id="paste">${ic('text')} הדבקת טקסט</button><button id="imp">${ic('file')} ייבוא</button><button id="exp">${ic('save')} ייצוא</button><button id="addt">${ic('folder')} נושא חדש</button><button class="primary" id="add">${ic('plus')} הוסף שאלה</button></div></div>
+  box.innerHTML=`<div class="row between qbar"><h2 id="count"></h2><div class="row"><button id="agent">${ic('spark')} סוכן AI</button><button id="paste">${ic('text')} הדבקת טקסט</button><button id="imp">${ic('file')} ייבוא</button><button id="exp">${ic('save')} ייצוא</button><button id="addt">${ic('folder')} נושא חדש</button><button class="primary" id="add">${ic('plus')} הוסף שאלה</button></div></div>
     <div class="row" id="tools"><div class="search">${ic('search')}<input id="s" placeholder="חיפוש בשאלות ובתשובות" value="${esc(find)}" aria-label="חיפוש"></div><label class="row" style="gap:8px;cursor:pointer"><input type="checkbox" id="all"> בחר הכל</label></div>
     <div id="list" style="display:flex;flex-direction:column;gap:12px"></div><div class="card bulk row between" id="bulk" hidden></div>`;
-  $('#add').onclick=()=>question(null);$('#ai').onclick=aiForm;$('#agent').onclick=agentForm;$('#addt').onclick=()=>topicForm(null);$('#paste').onclick=pasteText;$('#imp').onclick=()=>importer(Q);
+  $('#add').onclick=()=>question(null);$('#agent').onclick=()=>agOpen(true,Q.id);$('#addt').onclick=()=>topicForm(null);$('#paste').onclick=pasteText;$('#imp').onclick=()=>importer(Q);
   $('#exp').onclick=()=>excel([H,...Q.rows.map(r=>H.map((_,i)=>i===1?(isTopic(r)?'נושא':HE[kind(r[1])]):r[i]??''))],Q.name);
   $('#s').oninput=e=>{find=e.target.value;list();};
   $('#all').onchange=e=>{picked=new Set(e.target.checked?visible().map(([r])=>r).filter(r=>!isTopic(r)):[]);list();};
@@ -988,27 +1278,26 @@ function settings(){
       <div class="row" style="gap:14px;margin-top:14px;align-items:flex-end"><label class="field" style="max-width:260px">מספר הטלפון שמוצג<input id="phone" dir="ltr" inputmode="tel" placeholder="${esc(me.sharedPhone)}" value="${esc(s.phone||'')}"></label>
       <label class="field" style="max-width:260px">זיכוי זמן למתקשרים (שניות)<input id="lag" type="number" min="0" max="5" step="0.5" value="${s.lag}"></label>
       <label class="field" style="max-width:260px">קובץ צליל בימות (למצב "רק צליל")<input id="beepFile" dir="ltr" placeholder="/beep/000" value="${esc(s.beepFile||'')}"></label></div>
+      <label class="field" style="max-width:340px;margin-top:14px">תיקיית הצלילים בימות (לא חובה)<input id="soundDir" dir="ltr" placeholder="hidai" value="${esc(s.soundDir||'')}"></label><p class="muted">מעלים את קבצי 001 עד 007 (מקובץ הצלילים של חידAI) לתיקייה במערכת שלכם, וכותבים כאן את שמה. ישמעו צלילים בכניסה, בשאלה חדשה, בנכון, בלא נכון ובסיום.</p>
       <p class="muted" style="margin-top:8px">מעלים קובץ צליל קצר לשלוחה במערכת שלכם בימות וכותבים כאן את הנתיב שלו. בלי קובץ תישמע המילה "שאלה".</p></section>
     <section class="card"><h2>מוזיקת רקע</h2><label class="field" style="max-width:340px">המנגינות המובנות<select id="musicStyle">${[['calm','רגועה (אקורדים ופעמונים)'],['lively','קצבית (כמו בגרסה הקודמת)'],['off','כבויה']].map(([v,t])=>`<option value="${v}" ${(s.musicStyle||'calm')===v?'selected':''}>${t}</option>`).join('')}</select></label>
       <p class="muted" style="margin-top:12px">אפשר לשים מוזיקה אמיתית לכל חלק: קובץ מהמחשב (נשמר במחשב הזה) או קישור ישיר ל-mp3.</p>
       ${[['lobby','המתנה'],['think','זמן לענות'],['top','מובילים וזרקורים'],['win','טקס הסיום']].map(([k,t])=>{const v=s.music?.[k]||'';return`<div class="music"><b>${t}</b><input data-mu="${k}" dir="ltr" placeholder="https://....mp3" value="${esc(v)}" ${v.startsWith('local:')?'readonly':''}><label class="btn">${ic('file')} קובץ<input type="file" accept="audio/*" data-muf="${k}" hidden></label><button type="button" class="icon" data-mux="${k}" title="חזרה למנגינה המובנית" aria-label="הסרה" ${v?'':'disabled'}>${ic('x')}</button></div>`;}).join('')}</section></div>
     <section class="card"><h2>קו טלפון משלכם</h2><p class="muted">רוצים לא לתלות בקו המשותף? פותחים שלוחה במערכת שלכם בימות המשיח, מדביקים בקובץ ext.ini שלה את השורות האלה, וכותבים למעלה את המספר שלכם. קוד המשחק נשאר אותו דבר.</p>
       <pre class="copybox" id="ini">${esc(api_)}</pre><button id="cpini">${ic('copy')} העתקה</button></section>
-    <section class="card" id="aisec"><h2>AI לכתיבת שאלות</h2><p class="muted">מפתח API אישי של Google, ליצירה בחינם (יש מכסה של Google). <b>אל תפעילו חיוב (Billing) ב-Google, וכך לא תשלמו כלום:</b> כשהמכסה נגמרת פשוט מקבלים הודעה. המפתח נשמר בשרת של האתר, ולא מוצג שוב.</p>
-      <ol style="margin:10px 22px 0 0;line-height:1.9"><li>פותחים את <a href="${KEY_URL}" target="_blank" rel="noopener">Google AI Studio</a> ומתחברים עם חשבון Google</li><li>לוחצים Create API key ומעתיקים</li><li>מדביקים כאן ושומרים</li></ol>
-      <form class="row" id="aik" style="margin-top:10px"><input id="aikv" type="password" autocomplete="off" dir="ltr" aria-label="מפתח API" placeholder="${me.ai?.own?'שמור מפתח שמסתיים ב-'+esc(me.ai.tail):'הדביקו כאן את המפתח'}" style="max-width:340px"><button class="primary">שמירה</button>${me.ai?.own?'<button type="button" class="danger" id="aikdel">הסרה</button>':''}</form>
-      <p class="muted" style="margin-top:8px">לפי Google, בתוכנית החינמית מה ששולחים יכול לשמש לשיפור המוצרים שלה, אז לא שולחים מידע פרטי.</p></section>
+    <section class="card" id="aisec"><h2>סוכן AI</h2><p class="muted">${me.ai?.own?'מחובר עם המפתח האישי שלכם (מסתיים ב-'+esc(me.ai.tail)+').':me.ai?.shared?'עובד עם המפתח של האתר, אין צורך בהגדרה. אפשר לחבר מפתח אישי כדי להסיר את ההגבלה היומית.':'כדי להשתמש בסוכן מחברים פעם אחת מפתח חינמי של Google.'} את הסוכן פותחים בעיגול AI בפינת המסך.</p>
+      <div id="skw" style="max-width:520px;margin-top:10px"></div>${me.ai?.own?'<button type="button" class="danger" id="aikdel">ניתוק המפתח</button>':''}</section>
     <section class="card"><h2>אחסון תמונות</h2><p class="muted">${me.images||0} תמונות באתר, ${((me.imagesKB||0)/1024).toFixed(1)} מ״ב. תמונה שאף משחק כבר לא משתמש בה נמחקת לבד. סרטונים ותמונות שנשמרו "במחשב הזה" לא תופסים מקום באתר.</p></section>
-    ${me.admin?'<section class="card"><h2>ניהול האתר</h2><p class="muted">אתם מנהלי האתר. חידונים שממתינים לאישור מופיעים ב<a href="#library">חידונים מוכנים</a>.</p></section>':me.hasAdmin?'<section class="card"><h2>ניהול האתר</h2><p class="muted">מי שמנהל את האתר מקליד כאן את קוד המנהל (ADMIN_KEY או HOST_KEY שהוגדר ב-Render), ואז יוכל לאשר חידונים.</p><form class="row" id="adm" style="margin-top:10px"><input id="admk" type="password" autocomplete="off" placeholder="קוד מנהל" aria-label="קוד מנהל" style="max-width:280px"><button>הפעלה</button></form></section>':''}
+    ${me.admin?'<section class="card"><h2>ניהול האתר</h2><p class="muted">אתם מנהלי האתר. כל ההגדרות נמצאות ב<a href="#admin">ניהול האתר</a>.</p></section>':me.hasAdmin?'<section class="card"><h2>ניהול האתר</h2><p class="muted">מי שמנהל את האתר מקליד כאן את קוד המנהל (ADMIN_KEY או HOST_KEY שהוגדר ב-Render), ואז יוכל לאשר חידונים.</p><form class="row" id="adm" style="margin-top:10px"><input id="admk" type="password" autocomplete="off" placeholder="קוד מנהל" aria-label="קוד מנהל" style="max-width:280px"><button>הפעלה</button></form></section>':''}
     <section class="card"><h2>החשבון שלי</h2><p class="muted">מחוברים כ-${esc(me.user)}</p><form class="row" id="cp" style="margin-top:10px"><input id="np" type="password" autocomplete="new-password" placeholder="סיסמה חדשה" aria-label="סיסמה חדשה" style="max-width:280px"><button>החלפת סיסמה</button></form></section>`;
-  const saveS=async()=>{const r=await api({cmd:'settings',settings:{read:$('#read').checked,showPhone:$('#showPhone').checked,noButtons:$('#noButtons').checked,lag:$('#lag').value,phone:$('#phone').value,beepFile:$('#beepFile').value,musicStyle:$('#musicStyle').value,
+  const saveS=async()=>{const r=await api({cmd:'settings',settings:{read:$('#read').checked,showPhone:$('#showPhone').checked,noButtons:$('#noButtons').checked,lag:$('#lag').value,phone:$('#phone').value,beepFile:$('#beepFile').value,soundDir:$('#soundDir').value,musicStyle:$('#musicStyle').value,
     music:Object.fromEntries($$('[data-mu]').map(x=>[x.dataset.mu,x.value.trim()]))}});if(r.ok)mark(ic('check')+' נשמר');return r;};
   $('#sf').onchange=async e=>{const f=e.target.dataset.muf;
     if(f){const file=e.target.files[0];if(!file?.type.startsWith('audio/'))return;try{$(`[data-mu=${f}]`).value=await saveLocal(file);}catch{return say('אין מספיק מקום בדפדפן לקובץ הזה');}await saveS();return settings();}
     await saveS();};
   $$('[data-mux]').forEach(b=>b.onclick=async()=>{$(`[data-mu=${b.dataset.mux}]`).value='';await saveS();settings();});
   $('#cpini').onclick=()=>navigator.clipboard.writeText(api_).then(()=>say('הועתק'),()=>say('סמנו את הטקסט והעתיקו'));
-  $('#aik').onsubmit=async e=>{e.preventDefault();if(!$('#aikv').value.trim())return;const r=await api({cmd:'aikey',key:$('#aikv').value});if(r.ok){say('המפתח נשמר');settings();}};
+  keyWizard($('#skw'),settings);
   if($('#aikdel'))$('#aikdel').onclick=async()=>{const r=await api({cmd:'aikey',key:''});if(r.ok)settings();};
   if($('#adm'))$('#adm').onsubmit=async e=>{e.preventDefault();const r=await api({cmd:'admin',key:$('#admk').value});if(r.ok){say('אתם עכשיו מנהלי האתר');settings();}};
   $('#cp').onsubmit=async e=>{e.preventDefault();const r=await api({cmd:'password',pass:$('#np').value});if(r.ok){say('הסיסמה הוחלפה');$('#np').value='';}};

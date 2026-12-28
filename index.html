@@ -458,7 +458,7 @@ body.clean .player,body.preview .player,body.preview .unmute{display:none}
 <main id="app"></main>
 <div id="flash"></div>
 <canvas id="fx"></canvas>
-<div class="ver">גרסה 19</div>
+<div class="ver">גרסה 20</div>
 <script>
 'use strict';
 const $=s=>document.querySelector(s),app=$('#app'),host=location.hash.startsWith('#screen');
@@ -519,7 +519,9 @@ function mediaCmd(s){ // פקודה מהנגן או מהאזור האישי
   const from=q.clip?.from||0,end=clipEnd(el,q.clip)||1e9;
   if(m.act==='restart'){el.currentTime=from;if(s.phase==='question')music('');clip.play();}
   else{
-    if(m.act==='seek'){el.currentTime=Math.max(from,Math.min(m.t,end-.3));clip.over=false;}
+    const own=m.act==='seek'&&Date.now()-lastScrub.at<6000&&Math.abs(m.t-lastScrub.t)<.11;
+    if(own);
+    else if(m.act==='seek'){el.currentTime=Math.max(from,Math.min(m.t,end-.3));clip.over=false;}
     else if(!m.paused&&(clip.over||el.currentTime>=end-.3))el.currentTime=from;
     if(m.paused)el.pause();else{if(s.phase==='question')music('');clip.play();}
   }
@@ -532,7 +534,7 @@ const PL={play:'<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.500z"/></svg>',
   restart:'<svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a5.500 5.500 0 1 1-5.500 5.500h-2A7.500 7.500 0 1 0 12 5z"/></svg>',skip:'<svg viewBox="0 0 24 24"><path d="M19 5v14h-2V5zM15 12 5 19V5z"/></svg>'};
 const mmss=x=>{x=Math.max(0,Math.round(x||0));return(x/60|0)+':'+String(x%60).padStart(2,'0');};
 const playerBar=skip=>`<div class="player" dir="ltr"><button type="button" class="pp" data-pl="toggle" title="ניגון / עצירה">${PL.play}</button><button type="button" class="prs" data-pl="restart" title="מההתחלה">${PL.restart}</button><time class="pc">0:00</time><div class="ptrack" role="slider" aria-label="מיקום בקטע"><i></i><b></b></div><time class="pd">0:00</time>${skip?`<button type="button" data-pl="skip" title="לתשובות">${PL.skip}</button>`:''}</div>`;
-let scrub=null,posAt=0;
+let scrub=null,posAt=0,lastScrub={t:-9,at:0};
 const frac=(t,e)=>{const r=t.getBoundingClientRect();return Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));};
 const paintBar=(box,k,len)=>{box.querySelector('.ptrack i').style.width=k*100+'%';box.querySelector('.ptrack b').style.left=k*100+'%';box.querySelector('.pc').textContent=mmss(k*len);box.querySelector('.pd').textContent=mmss(len);};
 addEventListener('click',e=>{const b=e.target.closest?.('.player button');if(!b)return;b.blur();const act=b.dataset.pl;post('/host',act==='skip'?{code,key,cmd:'next'}:{code,key,cmd:'media',act});});
@@ -540,7 +542,7 @@ addEventListener('pointerdown',e=>{const t=e.target.closest?.('.ptrack');if(!t||
 addEventListener('pointermove',e=>{if(scrub)scrub.k=frac(scrub.t,e);});
 addEventListener('pointerup',()=>{if(!scrub)return;const{t,k}=scrub;scrub=null;t.classList.remove('drag');if(!clip)return;
   const from=clip.set?.from||0,end=clipEnd(clip.el,clip.set);if(!end)return;const at=from+k*(end-from);
-  clip.el.currentTime=Math.min(at,end-.3);clip.over=false;post('/host',{code,key,cmd:'media',act:'seek',t:Math.round(at*10)/10});});
+  const t_=Math.round(Math.min(at,end-.3)*10)/10;lastScrub={t:t_,at:Date.now()};clip.el.currentTime=t_;clip.over=false;post('/host',{code,key,cmd:'media',act:'seek',t:t_});});
 setInterval(()=>{
   const box=$('.player');
   if(!clip)return;
@@ -548,7 +550,7 @@ setInterval(()=>{
   if(box){const k=scrub?scrub.k:len?Math.max(0,Math.min(1,(el.currentTime-from)/len)):0;paintBar(box,k,len);
     const want=el.paused?'play':'pause',pp=box.querySelector('.pp');if(pp.dataset.i!==want){pp.dataset.i=want;pp.innerHTML=PL[want];}}
   // מדווחים לאזור האישי איפה אנחנו
-  if(!preview&&S&&['media','question','reveal'].includes(S.phase)&&Date.now()-posAt>900){posAt=Date.now();post('/host',{code,key,cmd:'mediapos',q:S.i,t:Math.round(el.currentTime*10)/10,dur:el.duration||0,paused:el.paused});}
+  if(!preview&&S&&['media','question','reveal'].includes(S.phase)&&Date.now()-posAt>900){posAt=Date.now();post('/host',{code,key,cmd:'mediapos',q:S.i,n:lastMc||0,t:Math.round(el.currentTime*10)/10,dur:el.duration||0,paused:el.paused});}
 },100);
 /* גלים שנעים עם עוצמת הקטע עצמו */
 async function loudness(ref){
