@@ -555,7 +555,9 @@ const aiError=(status,body)=>{
   return status===429?'המכסה של Google נגמרה כרגע, נסו מאוחר יותר':`שגיאה מ-Google (${status})`;
 };
 // בקשה ל-Google. עם onData התשובה מגיעה בזרימה, חתיכה אחרי חתיכה
-async function gemini(key,system,prompt,schema,{list=models(),meter,onText,onThought,signal}={}){
+async function gemini(key,system,prompt,schema,{list,meter,onText,onThought,signal}={}){
+  // מי שבחר מודל קל: מתחילים מהאחרון ברשימה
+  list=list||(meter?.light?models().reverse():models());
   let status=0,why='';const stream=!!onText;
   for(const model of list){
     for(const [structured,thoughts] of stream?[[true,true],[true,false],[false,false]]:[[true,false],[false,false]]){
@@ -799,6 +801,20 @@ async function aiAgent(key,z,{message,history,source,wiki,level,options},send,si
     }
     step('fix','תוקן','done');
   }
+  // המודל הכריז על שאלות אבל לא מסר אף אחת תקינה: מבקשים אותן שוב, במבנה שמחייב את כל השדות
+  const wanted=/(צור|תיצור|כתוב|תכתוב|הוסף|תוסיף|הכן|תכין|חבר|תחבר|בנה|תבנה)[\s\S]*(שאל|חידון)/.test(message)||/(הצעתי|מציע|הוספתי|כתבתי|יצרתי|הכנתי)[^.]{0,20}שאלות/.test(finalReply);
+  if(wanted&&!ops.some(x=>x.op==='add')){
+    console.log('agent: no usable questions, retrying. skipped:',skipped);
+    step('retry','השאלות לא הגיעו, מבקש אותן שוב');
+    const n=Math.min(40,Number((`${convo}\n${message}`.match(/(\d{1,2})\s*שאלות/g)||[]).pop()?.match(/\d+/)[0])||10);
+    const again=await gemini(key,AGENT_RULES,`${prompt}\n\nכתוב עכשיו בפועל ${n} שאלות טריוויה לבקשה הזו. לכל שאלה: text, answers (${options} תשובות שונות), correct (מספר התשובה הנכונה, החל מ-1).`,
+      {type:'object',properties:{questions:{type:'array',minItems:1,items:{type:'object',properties:{text:{type:'string'},answers:{type:'array',items:{type:'string'}},correct:{type:'integer'},quote:{type:'string'},src:{type:'integer'}},required:['text','answers','correct']}}},required:['questions']},{meter,signal});
+    checkForeign=false;
+    for(const q of again.questions||[])if(!stringsOf(q).some(t=>FOREIGN.test(t)))onOp({...q,op:'add'});
+    const got=ops.filter(x=>x.op==='add').length;
+    step('retry',got?`התקבלו ${got} שאלות`:'לא התקבלו שאלות',got?'done':'fail');
+    finalReply=got?`הנה ${got} שאלות. בדקו אותן לפני שמאשרים.`:'לא הצלחתי להפיק שאלות הפעם. נסו שוב, או בקשו פחות שאלות בכל פעם.';
+  }
   // 3. בדיקה שנייה: פותרים כל שאלה מחדש
   const facts=ops.map((x,i)=>({x,i})).filter(f=>isFact(f.x)).map(({x,i})=>{const r=x.op==='edit'?rows[x.n-1]:null,opts=x.answers||r.slice(2,6).filter(Boolean);return{x,i,q:x.text||r[0],options:opts,right:(x.correct||Number(r[6]))-1};}).filter(f=>f.right>=0);
   if(facts.length){
@@ -829,7 +845,7 @@ async function agentRoute(req,res,d){
   res.writeHead(200,{...SEC,'Content-Type':'application/x-ndjson; charset=utf-8','Cache-Control':'no-store','X-Accel-Buffering':'no'});
   const send=o=>{if(!res.writableEnded&&!res.destroyed)res.write(JSON.stringify(o)+'\n');};
   const stop=new AbortController();res.on('close',()=>stop.abort());
-  const beat=setInterval(()=>send({t:'beat'}),10000),meter={tokens:0};let gotOps=false;
+  const beat=setInterval(()=>send({t:'beat'}),10000),meter={tokens:0,light:d.model==='light'};let gotOps=false;
   try{
     const out=await aiAgent(key,z,{message,
       history:(Array.isArray(d.history)?d.history:[]).slice(-6).map(h=>({me:!!h?.me,text:String(h?.text||'').slice(0,800)})),

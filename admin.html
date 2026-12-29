@@ -531,7 +531,7 @@ function keyWizard(box,done){
 const DISCLAIMER='ה-AI עלול לטעות. בדקו כל שאלה ותשובה לפני שמשתמשים. השימוש והתוכן באחריות המשתמש בלבד.';
 const SETNAMES={time:'זמן לשאלה',shuffleQ:'ערבוב שאלות',shuffleA:'ערבוב תשובות',speed:'ניקוד על מהירות',streak:'ניקוד על רצף',topEvery:'טבלת מובילים',showEvery:'מופע זרקורים',phoneRead:'הקראה בטלפון',phoneResult:'הכרזה אחרי שאלה',auto:'מעבר אוטומטי'};
 const AG={open:false,tab:'chat',quiz:null,hist:null,live:null,abort:null,draft:''};
-const agOpts=()=>{let o={};try{o=JSON.parse(store('bz_agent')||'{}');}catch{}return{wiki:o.wiki!==false,options:o.options===4?4:3,level:o.level||'בינונית'};};
+const agOpts=()=>{let o={};try{o=JSON.parse(store('bz_agent')||'{}');}catch{}return{wiki:o.wiki!==false,model:o.model==='light'?'light':'best',options:o.options===4?4:3,level:o.level||'בינונית'};};
 const agSet=(k,v)=>store('bz_agent',JSON.stringify({...agOpts(),[k]:v}));
 const srcKey=()=>'bz_src_'+me.user+'_'+(AG.quiz||'new');
 const quizName=id=>id?(Q&&Q.id===id?Q.name:me.quizzes[id]?.name)||'חידון שנמחק':'חידון חדש';
@@ -700,7 +700,7 @@ function agSettings(){
   body.innerHTML=`<h3>מקורות</h3>
     ${me.wiki===false?'<p class="muted">החיפוש בחב"דפדיה כבוי כרגע על ידי מנהל האתר.</p>':`<label class="row agsw"><input type="checkbox" id="agwiki" ${o.wiki?'checked':''}> <span class="grow">לחפש מקורות בחב"דפדיה לבד</span></label>`}
     <label class="field">טקסט משלכם כמקור (לא חובה)<textarea id="agsrc" rows="6" maxlength="20000" placeholder="הדביקו כאן מאמר או ערך. הסוכן יכתוב לפיו. נשמר לחידון הזה.">${esc(store(srcKey())||'')}</textarea></label>
-    <h3>איך לכתוב</h3><div class="row" style="flex-wrap:nowrap"><label class="field grow">תשובות לשאלה<select id="agn"><option value="3">3 (נוח בטלפון)</option><option value="4">4</option></select></label><label class="field grow">רמה<select id="agl"><option>קלה</option><option>בינונית</option><option>קשה</option></select></label></div>
+    <h3>איך לכתוב</h3><div class="row" style="flex-wrap:nowrap"><label class="field grow">תשובות לשאלה<select id="agn"><option value="3">3 (נוח בטלפון)</option><option value="4">4</option></select></label><label class="field grow">מודל<select id="agm"><option value="best">חכם (פחות בקשות ביום)</option><option value="light">פשוט (מהיר, יותר בקשות)</option></select></label><label class="field grow">רמה<select id="agl"><option>קלה</option><option>בינונית</option><option>קשה</option></select></label></div>
     <h3>חיבור</h3><p class="muted">${A.own?'מחובר עם המפתח האישי שלכם (מסתיים ב-'+esc(A.tail)+').':A.shared?'עובד עם המפתח של האתר. לא צריך לעשות כלום.':'עדיין לא מחובר.'}</p>
     <details ${A.own||A.shared?'':'open'}><summary>${A.own?'החלפת המפתח':'חיבור מפתח אישי (בלי הגבלה יומית)'}</summary><div id="kwbox2"></div></details>
     ${A.own?'<button type="button" class="danger" id="agkdel">ניתוק המפתח שלי</button>':''}
@@ -708,6 +708,7 @@ function agSettings(){
   if($('#agwiki'))$('#agwiki').onchange=e=>agSet('wiki',e.target.checked);
   $('#agsrc').oninput=e=>store(srcKey(),e.target.value);
   $('#agn').value=o.options;$('#agn').onchange=e=>agSet('options',+e.target.value);
+  $('#agm').value=o.model;$('#agm').onchange=e=>agSet('model',e.target.value);
   $('#agl').value=o.level;$('#agl').onchange=e=>agSet('level',e.target.value);
   keyWizard($('#kwbox2'),()=>{agDraw();});
   if($('#agkdel'))$('#agkdel').onclick=async()=>{const r=await api({cmd:'aikey',key:''});if(r.ok)agDraw();};
@@ -757,7 +758,7 @@ async function agSend(message){
   try{
     const o=agOpts(),history=(AG.hist||[]).filter(e=>(e.quiz||'')===quiz).slice(-3).flatMap(e=>[{me:true,text:e.message},{me:false,text:e.reply+` [${Object.keys(e.st).length} מתוך ${e.ops.length} ההצעות אושרו]`}]);
     const res=await fetch('/agent',{method:'POST',headers:{'Content-Type':'application/json'},signal:AG.abort.signal,
-      body:JSON.stringify({id:quiz,message,history,source:store(srcKey())||'',wiki:o.wiki,level:o.level,options:o.options})});
+      body:JSON.stringify({id:quiz,message,history,source:store(srcKey())||'',wiki:o.wiki,level:o.level,options:o.options,model:o.model})});
     if(!(res.headers.get('content-type')||'').includes('ndjson')){const j=await res.json();if(j.auth){clearInterval(tick);AG.live=null;return auth();}on({t:'error',...j});return;}
     // המספרים בכרטיסים מתייחסים לחידון כפי שנשלח
     const z=quiz&&(Q&&Q.id===quiz?Q:me.quizzes[quiz]);L.base=z?z.rows.filter(r=>!isTopic(r)).map(r=>r[11]||''):[];
