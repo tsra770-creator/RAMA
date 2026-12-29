@@ -320,12 +320,15 @@ tr.blocked{opacity:.6}
 @media(min-width:1280px){body.agopen .page{margin-left:430px}}
 @media(max-width:860px){#fab{left:12px;bottom:78px;width:56px;height:56px}#agp{width:100vw}}
 @media(prefers-reduced-motion:reduce){#fab i,.orb,.orb i,.think,.shim,.live .opc{animation:none}}
+.bless{display:flex;align-items:center;justify-content:center;gap:12px;font-weight:700;text-align:center;letter-spacing:.3px}.bless:before,.bless:after{content:"";height:1px;width:min(70px,8vw);background:linear-gradient(90deg,#0000,currentColor)}.bless:after{transform:scaleX(-1)}
+body>.bless{color:#8a6a14;padding:18px 12px 22px;font-size:.95rem}
 </style>
 <body class="out">
 <nav class="side" id="side"></nav>
 <div class="page"><main class="wrap" id="m"></main></div>
 <dialog id="dlg"></dialog>
 <div id="toast" role="status"></div>
+<footer class="bless">יחי אדוננו מורנו ורבינו מלך המשיח לעולם ועד</footer>
 <script>
 'use strict';
 const $=s=>document.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],m=$('#m'),dlg=$('#dlg');
@@ -539,7 +542,7 @@ function opText(o,before){
     case 'edit':return`<span class="kind">תיקון בשאלה ${o.n}</span>${before?`<s class="muted">${esc(before[0])}</s>`:''}<b>${esc(o.text||before?.[0]||'')}</b>${o.answers?answersHtml(o.answers,o.correct):o.correct?` תשובה נכונה: ${o.correct}`:''}${o.seconds?` <span class="muted">${o.seconds} שניות</span>`:''}`;
     case 'delete':return`<span class="kind del">מחיקה</span><b>שאלה ${o.n}${before?': '+esc(before[0]):''}</b>`;
     case 'move':return`<span class="kind">סדר</span><b>שאלה ${o.n}${before?' ('+esc(before[0])+')':''} עוברת למקום ${o.to}</b>`;
-    case 'topic':return`<span class="kind">נושא חדש</span><b>${esc(o.name)}</b>${o.n?` <span class="muted">לפני שאלה ${o.n}</span>`:''}${o.sub?`<span class="muted">${esc(o.sub)}</span>`:''}`;
+    case 'topic':return`<span class="kind">נושא חדש</span><b>${esc(o.name)}</b>${o.n?` <br><span class="muted">לפני שאלה ${o.n}</span>`:''}${o.sub?`<br><span class="muted">${esc(o.sub)}</span>`:''}`;
     case 'rename':return`<span class="kind">שם החידון</span><b>${esc(o.name)}</b>`;
     default:return`<span class="kind">הגדרה</span><b>${SETNAMES[o.setting]}: ${esc(o.value===true?'פעיל':o.value===false?'כבוי':o.value)}</b>`;
   }
@@ -716,6 +719,7 @@ async function agSend(message){
   if(!hasKey())return agDraw();
   const quiz=AG.quiz||'';
   if(quiz&&!await agQuiz(quiz))return say('החידון לא נמצא');
+  if(quiz){const z=Q&&Q.id===quiz?Q:me.quizzes[quiz];if(z?.rows.some(r=>!r[11]))ensureIds(z.rows,false);if(Q&&Q.id===quiz){pending=true;await flush();}}
   const el=document.createElement('div');el.className='turn live';
   el.innerHTML=`<div class="bub me">${esc(message)}</div><div class="think"><div class="thead"><div class="orb"><i></i><i></i></div><b class="shim">חושב…</b><time>0</time></div><ol></ol><div class="srcs"></div><p class="thought" hidden></p></div><div class="bub ai" hidden><div class="rep"></div></div><div class="cards"></div>`;
   const L=AG.live={quiz,el,ops:[],queue:[],text:'',shown:0,base:[],start:Date.now(),end:null};
@@ -801,11 +805,13 @@ function drawUsers(){
   $('#atable').innerHTML=`<tr><th>משתמש</th><th>נראה</th><th>חידונים</th><th>משחקים</th><th>AI היום / 30 יום</th><th>מכסה ביום</th><th></th></tr>${list.slice(0,200).map(u=>`<tr data-u="${u.id}" class="${u.blocked?'blocked':''}"><td><b>${esc(u.name)}</b>${u.admin?' <span class="tag">מנהל</span>':''}${u.blocked?' <span class="tag bad">חסום</span>':''}${u.ownKey?' <span class="tag survey">מפתח אישי</span>':''}<br><span class="muted">נרשם ${heb(u.created)}</span></td>
     <td>${u.seen?heb(u.seen,true):'—'}</td><td>${u.quizzes}<br><span class="muted">${u.questions} שאלות</span></td><td>${u.games}<br><span class="muted">${u.players} שחקנים${u.open?` · ${u.open} פתוחים`:''}</span></td><td>${u.today} / ${u.total}<br><span class="muted">${u.tokens.toLocaleString('he-IL')} טוקנים</span></td>
     <td>${u.admin?'בלי הגבלה':`<input type="number" data-lim min="-1" value="${u.limit??''}" placeholder="${adm.cfg.userDaily}" title="ריק: ברירת המחדל. ‎-1: בלי הגבלה" style="min-width:80px;width:90px">`}</td>
-    <td><div class="row" style="flex-wrap:nowrap;gap:6px"><button data-a="pw">סיסמה</button>${u.admin?'':`<button data-a="block">${u.blocked?'ביטול חסימה':'חסימה'}</button><button class="icon danger" data-a="del" aria-label="מחיקה">${ic('trash')}</button>`}</div></td></tr>`).join('')}`;
+    <td><div class="row" style="flex-wrap:nowrap;gap:6px"><button data-a="pw">סיסמה</button><button data-a="role">${u.admin?'הסרת ניהול':'הפוך למנהל'}</button>${u.admin?'':`<button data-a="free">${u.limit===-1?'החזרת הגבלה':'בלי הגבלה'}</button>`}${u.admin?'':`<button data-a="block">${u.blocked?'ביטול חסימה':'חסימה'}</button><button class="icon danger" data-a="del" aria-label="מחיקה">${ic('trash')}</button>`}</div></td></tr>`).join('')}`;
   $$('#atable [data-u]').forEach(tr=>{const u=adm.users.find(x=>x.id===tr.dataset.u),o={op:'user',uid:u.id};
     const lim=tr.querySelector('[data-lim]');if(lim)lim.onchange=()=>admDo({...o,act:'limit',value:lim.value},'נשמר');
     $$('[data-a]',tr).forEach(b=>b.onclick=()=>{
-      if(b.dataset.a==='block')admDo({...o,act:'block',value:!u.blocked},u.blocked?'החסימה בוטלה':'המשתמש נחסם');
+      if(b.dataset.a==='role'){if(confirm(u.admin?'להסיר הרשאות ניהול?':'לתת לחשבון הזה גישה מלאה לניהול האתר?'))admDo({...o,act:'role',value:!u.admin},'עודכן');}
+      else if(b.dataset.a==='free')admDo({...o,act:'limit',value:u.limit===-1?'':-1},'עודכן');
+      else if(b.dataset.a==='block')admDo({...o,act:'block',value:!u.blocked},u.blocked?'החסימה בוטלה':'המשתמש נחסם');
       else if(b.dataset.a==='del'){if(sure('del'+u.id,`לחצו שוב למחיקת ${u.name} וכל החידונים שלו`))admDo({...o,act:'delete'},'נמחק');}
       else{modal(`<form id="pwf"><h2>סיסמה חדשה ל-${esc(u.name)}</h2><input id="pwn" minlength="6" maxlength="100" required dir="ltr" autocomplete="off"><div class="row between dfoot"><button type="button" data-close>ביטול</button><button class="primary">החלפה</button></div></form>`);
         $('#pwf').onsubmit=async e=>{e.preventDefault();const r=await admDo({...o,act:'password',value:$('#pwn').value},'הסיסמה הוחלפה');if(r.ok)dlg.close();};}
@@ -844,7 +850,7 @@ const qTotal=()=>Q.rows.filter(r=>!isTopic(r)).length;
 function tabQuestions(){
   const box=$('#tab');
   box.innerHTML=`<div class="row between qbar"><h2 id="count"></h2><div class="row"><button id="agent">${ic('spark')} סוכן AI</button><button id="paste">${ic('text')} הדבקת טקסט</button><button id="imp">${ic('file')} ייבוא</button><button id="exp">${ic('save')} ייצוא</button><button id="addt">${ic('folder')} נושא חדש</button><button class="primary" id="add">${ic('plus')} הוסף שאלה</button></div></div>
-    <div class="row" id="tools"><div class="search">${ic('search')}<input id="s" placeholder="חיפוש בשאלות ובתשובות" value="${esc(find)}" aria-label="חיפוש"></div><label class="row" style="gap:8px;cursor:pointer"><input type="checkbox" id="all"> בחר הכל</label></div>
+    <div class="row" id="tools"><div class="search">${ic('search')}<input id="s" type="search" name="qfind" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" placeholder="חיפוש בשאלות ובתשובות" value="${esc(find)}" aria-label="חיפוש"></div><label class="row" style="gap:8px;cursor:pointer"><input type="checkbox" id="all"> בחר הכל</label></div>
     <div id="list" style="display:flex;flex-direction:column;gap:12px"></div><div class="card bulk row between" id="bulk" hidden></div>`;
   $('#add').onclick=()=>question(null);$('#agent').onclick=()=>agOpen(true,Q.id);$('#addt').onclick=()=>topicForm(null);$('#paste').onclick=pasteText;$('#imp').onclick=()=>importer(Q);
   $('#exp').onclick=()=>excel([H,...Q.rows.map(r=>H.map((_,i)=>i===1?(isTopic(r)?'נושא':HE[kind(r[1])]):r[i]??''))],Q.name);
@@ -1218,7 +1224,7 @@ function people(){
   pplPick=new Set();pplFind='';
   m.innerHTML=`<div class="row between"><div><h1>משתתפים</h1><p class="muted">באתר בוחרים את השם בלחיצה, ובטלפון המתקשר מזוהה לפי המספר.</p></div><span class="saved" id="saved"></span></div>
     <div class="row between"><h2 id="pcount"></h2><div class="row"><button id="ppaste">${ic('text')} הדבקת רשימה</button><button id="pimp">${ic('file')} ייבוא מקובץ</button><button id="pexp">${ic('save')} ייצוא</button><button class="primary" id="padd">${ic('plus')} הוסף משתתף</button></div></div>
-    <div class="row" id="ptools"><div class="search">${ic('search')}<input id="ps" placeholder="חיפוש לפי שם או טלפון" aria-label="חיפוש"></div><button id="psort">מיון לפי שם</button><label class="row" style="gap:8px;cursor:pointer"><input type="checkbox" id="pall"> בחר הכל</label></div>
+    <div class="row" id="ptools"><div class="search">${ic('search')}<input id="ps" type="search" name="pfind" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" placeholder="חיפוש לפי שם או טלפון" aria-label="חיפוש"></div><button id="psort">מיון לפי שם</button><label class="row" style="gap:8px;cursor:pointer"><input type="checkbox" id="pall"> בחר הכל</label></div>
     <div id="plist" style="display:flex;flex-direction:column;gap:8px"></div><div class="card bulk row between" id="pbulk" hidden></div>`;
   $('#padd').onclick=()=>personForm(null);$('#ppaste').onclick=pplPaste;$('#pimp').onclick=pplImport;
   $('#pexp').onclick=()=>excel([['שם','טלפון'],...ppl.map(r=>[r.name,r.phone])],'משתתפים');
