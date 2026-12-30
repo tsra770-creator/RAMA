@@ -200,6 +200,7 @@ function state(r,pid){
     s.players=all.map(([id,p])=>({id,name:p.name,score:p.score,phone:p.phone,off:!!p.off,gain:p.gain,streak:p.streak,
       done:p.choice!==null,choice:shown?p.choice:null,took:p.took,ok:shown&&q.correct>=0?p.choice===q.correct:null}));
     s.answered=all.filter(([,p])=>p.choice!==null).length;
+    s.teams=teamBoard(r);
     if(open&&q.correct>=0){const right=all.filter(([,p])=>p.choice===q.correct).length;s.live={right,wrong:s.answered-right};}
     if(shown){
       s.dist=q.options.map((_,n)=>all.filter(([,p])=>p.choice===n).length);
@@ -208,7 +209,7 @@ function state(r,pid){
     }
   }else{
     const k=all.findIndex(([id])=>id===pid);
-    if(k>=0){const p=all[k][1];s.me={name:p.name,score:p.score,choice:p.choice,gain:shown?p.gain:0,streak:p.streak,rank:rankShown(r,k+1)?k+1:0};}
+    if(k>=0){const p=all[k][1];s.me={name:p.name,score:p.score,choice:p.choice,gain:shown?p.gain:0,streak:p.streak,rank:rankShown(r,k+1)?k+1:0,team:teamCount(r)?TEAMS[teamOf(r,p)][0]:''};}
     s.gone=r.banned.has(pid);
   }
   return s;
@@ -380,8 +381,24 @@ function answer(r,id,n){
   if(allDone(r))reveal(r);
   return true;
 }
+// מצב קבוצות: כל מצטרף נכנס לקבוצה הקטנה ביותר
+const TEAMS=[['האדומים','#ff6b6b'],['הכחולים','#5aa9ff'],['הירוקים','#4fd18b'],['הצהובים','#ffd166']];
+const teamCount=r=>r.opts.teams||0;
+function teamOf(r,p){
+  const n=teamCount(r);if(!n)return null;
+  if(!(p.team>=0&&p.team<n)){const size=Array(n).fill(0);r.players.forEach(x=>{if(x!==p&&x.team>=0&&x.team<n)size[x.team]++;});p.team=size.indexOf(Math.min(...size));}
+  return p.team;
+}
+// ניקוד קבוצתי הוא ממוצע, כדי שקבוצה גדולה לא תנצח רק בגלל הגודל
+function teamBoard(r){
+  const n=teamCount(r);if(!n)return null;
+  const t=TEAMS.slice(0,n).map(([name,color])=>({name,color,sum:0,count:0}));
+  r.players.forEach(p=>{const x=t[teamOf(r,p)];x.sum+=p.score;x.count++;});
+  return t.map(x=>({name:x.name,color:x.color,count:x.count,score:x.count?Math.round(x.sum/x.count):0})).sort((a,b)=>b.score-a.score);
+}
 function join(r,id,name,phone){
   r.players.set(id,{name,phone,off:false,bonus:0,score:0,choice:null,gain:0,took:0,streak:0});
+  teamOf(r,r.players.get(id));
   if(r.log.length)recompute(r);
 }
 function freeName(r,name,id){let n=name,k=2;while([...r.players].some(([i,p])=>i!==id&&p.name===n))n=name.slice(0,15)+' '+k++;return n;}
@@ -474,6 +491,7 @@ const cleanOpts=(o={})=>({time:num(o.time,5,300,20),shuffleQ:!!o.shuffleQ,shuffl
   auto:num(o.auto,0,120,0),topEvery:oneOf(o.topEvery,[0,1,3,5,10],0),showEvery:oneOf(o.showEvery,[0,3,5,10,15,20],10),topicSec:num(o.topicSec,2,20,6),winners:oneOf(o.winners,[3,5],5),
   introSec:num(o.introSec,1,20,4.5),mediaSec:num(o.mediaSec,0,30,0),
   // ברירת המחדל בטלפון היא צלילים בלבד. בחידון ישן, "הכל" היה ברירת המחדל ולא בחירה
+  teams:[2,3,4].includes(+o.teams)?+o.teams:0,
   pv:2,kosher:!!o.kosher,phoneRead:['all','question','none','beep'].includes(o.phoneRead)&&(o.pv===2||o.phoneRead!=='all')?o.phoneRead:'beep',
   // מה מודיעים למתקשר אחרי כל שאלה: נקודות, רק נכון/לא נכון, או כלום
   phoneResult:['sound','points','right','none'].includes(o.phoneResult)&&(o.pv===2||o.phoneResult!=='points')?o.phoneResult:o.pv!==2&&o.phonePoints===false?'right':'sound',phoneLead:num(o.phoneLead,0,5,1),phoneKey:o.phoneKey!==false,
@@ -567,7 +585,8 @@ function yemot(u,res){
     if(!known&&r.phase==='reveal')call.told=r.game+'_'+r.i;
     if(!known&&r.phase==='end')call.endTold=call.rankTold=String(r.game);
     push(r);
-    return read([snd(1),`ברוכים הבאים ${r.title}`],'k',1);
+    const team=teamCount(r)?`אתם בקבוצת ${TEAMS[teamOf(r,r.players.get(pid))][0]}`:'';
+    return read([snd(1),`ברוכים הבאים ${r.title}`,team],'k',1);
   };
 
   if(!call.code){

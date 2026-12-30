@@ -1151,7 +1151,7 @@ function live(s){
 }
 function leaders(s){
   const top=s.players.slice(0,7),max=Math.max(1,top[0]?.score||0);
-  app.innerHTML=`<h1 class="title champ">המובילים</h1><div class="lb grow">${top.map((p,i)=>`<div class="ring-edge" style="animation-delay:${(top.length-1-i)*.14}s"><i data-w="${p.score/max*100}"></i><span class="pl">${i+1}</span><span class="nm">${esc(p.name)}</span><span class="sc">${p.score}</span></div>`).join('')}</div>`;
+  app.innerHTML=`<h1 class="title champ">המובילים</h1>${s.teams?`<div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:14px">${s.teams.map(t=>`<div style="min-width:150px;padding:8px 18px;border-radius:16px;border:3px solid ${t.color};background:#0007;color:#fff;text-align:center"><b>${t.name}</b><div style="font-size:1.8em;color:${t.color}">${t.score}</div><small>ממוצע · ${t.count} משתתפים</small></div>`).join('')}</div>`:''}<div class="lb grow">${top.map((p,i)=>`<div class="ring-edge" style="animation-delay:${(top.length-1-i)*.14}s"><i data-w="${p.score/max*100}"></i><span class="pl">${i+1}</span><span class="nm">${esc(p.name)}</span><span class="sc">${p.score}</span></div>`).join('')}</div>`;
   later(()=>app.querySelectorAll('.lb i').forEach(e=>e.style.width=e.dataset.w+'%'),500);later(()=>{const r=$('.lb div')?.getBoundingClientRect();if(r){burst(r.right,r.y+r.height/2,60,'#f6e2ae');burst(r.left,r.y+r.height/2,60,'#f6e2ae');}},1400);
 }
 
@@ -1292,7 +1292,7 @@ function player(s){
     orb=`<div class="orb" role="button" tabindex="0" aria-label="כוכבים">${esc([...m.name][0]||'★')}</div>`,dots='<div class="dots"><span></span><span></span><span></span></div>';
   const sparkle=()=>{const o=$('.orb');if(o)o.onpointerdown=()=>{const r=o.getBoundingClientRect();burst(r.x+r.width/2,r.y+r.height/2,50,pick(COL));navigator.vibrate?.(20);o.animate([{scale:1},{scale:1.18},{scale:1}],{duration:260});};};
   if(s.paused&&s.phase!=='end'){view(`${orb}<p class="lead">המשחק בהפסקה</p><p class="sub">נמשיך בעוד רגע</p>${dots}`);sparkle();}
-  else if(s.phase==='lobby'){view(`${orb}<p class="lead">${esc(m.name)}, אתם בפנים!</p><p class="sub">השם שלכם כבר על המסך<br>הקישו על העיגול וראו מה קורה</p>${dots}`);sparkle();}
+  else if(s.phase==='lobby'){view(`${orb}<p class="lead">${esc(m.name)}, אתם בפנים!</p>${m.team?`<p class="lead">אתם בקבוצת ${m.team}</p>`:''}<p class="sub">השם שלכם כבר על המסך<br>הקישו על העיגול וראו מה קורה</p>${dots}`);sparkle();}
   else if(s.phase==='media'){view(`${orb}<p class="lead">${s.q?.audio?'הקשיבו':'הביטו במסך'}</p><p class="sub">התשובות יופיעו מייד</p>${dots}`);sparkle();}
   else if(s.phase==='ready'){view(`${orb}<p class="lead">מתכוננים…</p><p class="sub">האצבע מוכנה?</p>${dots}`);sparkle();}
   else if(s.phase==='topic'){view(`<div class="minihex"><i></i><b class="champ">${esc(s.topic?.name||'')}</b></div><p class="sub">${esc(s.topic?.sub||'נושא חדש')}</p>${dots}`);navigator.vibrate?.(30);}
@@ -1328,7 +1328,7 @@ async function enter(c){
 function nameScreen(s){
   if(s.gone){app.innerHTML=`<div class="gate"><p class="lead">הוסרתם מהמשחק</p><button class="btn" id="other">למשחק אחר</button></div>`;$('#other').onclick=()=>codeScreen();return;}
   if($('#nm'))return; // לא מוחקים את מה שמקלידים
-  app.innerHTML=`<div class="gate"><h1 class="title champ">${esc(s.title)}</h1><input id="nm" maxlength="18" placeholder="איך קוראים לך?" value="${esc(store('name')||'')}" ${listOnly?'hidden':''}>${roster.length?`<p class="sub">${listOnly?'בחרו את השם שלכם:':'או בחרו את השם שלכם:'}</p><div class="names">${roster.map(n=>`<button type="button">${esc(n)}</button>`).join('')}</div>`:''}<button class="btn" id="go" ${listOnly?'hidden':''}>אני בפנים!</button><p id="err" role="alert"></p><button class="link" id="other">קוד אחר</button></div>`;
+  app.innerHTML=`<div class="gate"><h1 class="title champ">${esc(s.title)}</h1><input id="nm" maxlength="18" placeholder="מה השם שלכם?" value="${esc(store('name')||'')}" ${listOnly?'hidden':''}>${roster.length?`<p class="sub">${listOnly?'בחרו את השם שלכם:':'או בחרו את השם שלכם:'}</p><div class="names">${roster.map(n=>`<button type="button">${esc(n)}</button>`).join('')}</div>`:''}<button class="btn" id="go" ${listOnly?'hidden':''}>אני בפנים!</button><p id="err" role="alert"></p><button class="link" id="other">קוד אחר</button></div>`;
   const go=async name=>{const r=await post('/join',{code,id,name});if(r.closed)return codeScreen(r.error);if(r.error){if($('#err'))$('#err').textContent=r.error;}else{store('name',name);store('joined',code);}};
   $('#go').onclick=()=>go($('#nm').value);$('#nm').onkeydown=e=>{if(e.key==='Enter')go($('#nm').value);};
   document.querySelectorAll('.names button').forEach(b=>b.onclick=()=>go(b.textContent));$('#other').onclick=()=>codeScreen();
