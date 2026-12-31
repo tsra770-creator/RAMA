@@ -248,6 +248,14 @@ dialog form:has(.dfoot){padding-bottom:0}.dfoot{bottom:0;margin-bottom:0;z-index
 .tcol{border:1px solid var(--line);border-top:6px solid var(--tc);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:6px;min-height:110px}
 .tcol input{font-weight:800}.tcol small{opacity:.65}.tcol>div{display:flex;flex-wrap:wrap;gap:5px;align-content:flex-start}
 .pchip{min-height:34px;padding:3px 10px;border-radius:99px;font-size:.85rem;border-color:var(--tc)}.pchip.off{opacity:.45}
+#premap{display:flex;flex-direction:column;gap:10px;width:min(640px,92vw)}#premap h2,#premap p{margin:0}
+#prelist{display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow:auto}
+.presum{display:flex;flex-wrap:wrap;gap:6px;position:sticky;top:0;z-index:1;background:var(--card);padding-bottom:4px}
+.presum span{background:var(--tc);color:#fff;font-weight:800;border-radius:99px;padding:3px 12px}
+.prow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;border:1px solid var(--line);border-radius:12px;padding:6px 10px}
+.prow>div{display:flex;flex-wrap:wrap;gap:4px}.prow button{min-height:32px;padding:2px 10px;font-size:.82rem;border-radius:99px;border:2px solid var(--tc,var(--line))}
+.prow button.on{background:var(--tc,var(--brand));border-color:var(--tc,var(--brand));color:#fff}
+#preadd textarea{width:100%;margin:6px 0}
 #lv.compact #ctl>.tiles button.conly{display:flex}
 #lv.compact #ctl>.tiles button.scr{background:var(--brand);border-color:var(--brand);color:#fff}
 #lv.compact #ctl>.tiles button.scr .ic{color:#fff;stroke:#fff}
@@ -263,6 +271,7 @@ dialog form:has(.dfoot){padding-bottom:0}.dfoot{bottom:0;margin-bottom:0;z-index
 #lv.compact #ctl .ic{width:19px;height:19px}
 #lv.compact #ctl .more{order:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:80px;min-height:52px;padding:5px 2px;border-radius:12px;font-size:.74rem}
 #lv.compact.open #ctl .more{background:var(--brand);border-color:var(--brand);color:#fff}
+#lv.compact #ctl>.tiles button.noc{display:none}
 #lv.compact #ctl .full-only{display:none}
 #lv.compact.open #ctl .full-only{display:block;position:absolute;z-index:30;bottom:calc(100% + 8px);left:50%;translate:-50% 0;width:min(620px,calc(100% - 20px));max-height:70vh;overflow:auto;padding:4px 16px 16px;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 20px 60px #0a123655}
 #lv.compact #ctl .full-only h3{margin:12px 0 6px!important;font-size:.85rem;color:var(--soft)}
@@ -486,7 +495,7 @@ const newId=()=>[...crypto.getRandomValues(new Uint8Array(6))].map(x=>x.toString
 function ensureIds(rows,fresh){const seen=new Set(),dup=new Map();for(const r of rows){if(!r[11]){if(fresh)r[11]=newId();else{const b=textId(String(r[0]).trim()),k=dup.get(b)||0;dup.set(b,k+1);r[11]=k?b+'_'+k:b;}}if(seen.has(r[11]))r[11]=newId();seen.add(r[11]);}}
 let lastQuiz='';
 const nav=h=>{if(location.hash==='#'+h)show();else location.hash=h;};
-function modal(html){dlg.innerHTML=html;if(!dlg.open)dlg.showModal();$$('[data-close]',dlg).forEach(b=>b.onclick=()=>dlg.close());}
+function modal(html){delete dlg.dataset.dirty;dlg.innerHTML=html;if(!dlg.open)dlg.showModal();$$('[data-close]',dlg).forEach(b=>b.onclick=()=>dlg.close());}
 
 /* ========== קבצים שנשמרים רק במחשב הזה ========== */
 const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open('bz_media',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});
@@ -1474,7 +1483,7 @@ function tabSettings(){
   <section class="card"><h2>${ic('people')} קבוצות</h2>${grid(sel('teams','משחק בקבוצות',[[0,'בלי, כל אחד לעצמו'],[2,'2 קבוצות'],[3,'3 קבוצות'],[4,'4 קבוצות'],[5,'5 קבוצות'],[6,'6 קבוצות']])
       +sel('teamMode','איך משתבצים',[['auto','אוטומטית, מאוזן'],['choose','כל משתתף בוחר בטלפון שלו']])
       +sel('teamScore','ניקוד הקבוצה',[['avg','ממוצע לחבר (הוגן גם כשהגודל שונה)'],['sum','סכום הנקודות']]))}
-    <div class="tnames" id="tnames"></div><p class="muted">מתקשרים בטלפון משובצים אוטומטית ושומעים את שם הקבוצה. בזמן משחק אפשר להעביר משתתפים ולאזן.</p></section>
+    <div class="tnames" id="tnames"></div><div class="row" id="prerow"><button type="button" id="prebtn">${ic('people')} שיבוץ מראש: מי בכל קבוצה</button><span class="muted" id="precount"></span></div><p class="muted">מתקשרים בטלפון משובצים אוטומטית ושומעים את שם הקבוצה. בזמן משחק אפשר להעביר משתתפים ולאזן.</p></section>
   <section class="card"><h2>קצב</h2>${grid(nf('time','זמן לשאלה (שניות)',5,300)
       +sel('auto','מעבר אחרי חשיפת התשובה',[[0,'ידני: אני לוחץ'],[5,'אחרי 5 שניות'],[8,'אחרי 8 שניות'],[12,'אחרי 12 שניות'],[20,'אחרי 20 שניות']])
       +sel('topEvery','הצגת המובילים',[[0,'רק כשאני לוחץ'],[1,'אחרי כל שאלה'],[3,'כל 3 שאלות'],[5,'כל 5 שאלות'],[10,'כל 10 שאלות']])
@@ -1498,11 +1507,13 @@ function tabSettings(){
   // שמות הקבוצות: שדה לכל קבוצה, עם הצבע שלה
   const names=()=>{const own=String(o.teamNames||'').split(',');$('#tnames').innerHTML=[...Array(o.teams||0)].map((_,i)=>`<label class="tname" style="--tc:${TC[i]}"><i></i><input data-tn="${i}" maxlength="18" placeholder="${TEAM_NAMES[i]}" value="${esc(own[i]||'')}" aria-label="שם קבוצה ${i+1}"></label>`).join('');};
   names();
+  const pre=()=>{const n=Object.values(o.teamMap||{}).filter(k=>k<o.teams).length;$('#prerow').hidden=!o.teams;$('#precount').textContent=n?`${n} משובצים מראש`:'';};
+  pre();$('#prebtn').onclick=()=>preBox({map:{...o.teamMap},teams:o.teams,names:String(o.teamNames||'').split(','),save:m=>{o.teamMap=m;pre();changed();}});
   $('#tab').onchange=e=>{const t=e.target,k=t.id;
     if(t.dataset.tn!==undefined){o.teamNames=$$('[data-tn]').map(x=>x.value.replace(/,/g,' ').trim()).join(',');return changed();}
     if(!(k in OPTS))return;
     if(t.type==='checkbox')o[k]=t.checked;else if(typeof OPTS[k]==='number'){const v=t.value===''?OPTS[k]:+t.value;o[k]=t.type==='number'?Math.min(+t.max,Math.max(+t.min,v)):v;t.value=o[k];}else o[k]=t.value.trim();
-    if(k==='teams')names();example();changed();};
+    if(k==='teams'){names();pre();}example();changed();};
 }
 function tabPlay(){
   const bad=Q.rows.filter(problem).length,ok=qTotal()-Q.rows.filter(r=>!isTopic(r)&&problem(r)).length;
@@ -1690,12 +1701,12 @@ function drawLive(){
   put('#ctl',`<button class="primary main" data-c="next" ${!L.total||L.phase==='end'||L.phase==='ready'?'disabled':''}>${ic(L.phase==='lobby'?'play':'next')}<span>${next}<small>${hint}</small></span></button>
     <button class="backq" data-c="back" ${L.phase==='lobby'||(L.phase!=='end'&&L.i<1)?'disabled':''}>${ic('redo')} לשאלה הקודמת</button>
     <h3 style="margin:16px 0 8px">תוך כדי משחק</h3><div class="tiles">${tile('pause',L.paused?'play':'pause',L.paused?'המשך':'השהיה',{on:L.paused,off:!['lobby','question','reveal'].includes(L.phase)})}
-    ${tile('top','chart','מי מוביל',{on:L.view==='top'&&L.phase==='reveal',off:L.phase!=='reveal'})}${tile('spot','spot','מי קלע?',{on:L.view==='spot'&&L.phase==='reveal',off:L.phase!=='reveal'})}${tile('addtime','clock','+10 שניות',{off:L.phase!=='question'})}${tile('lock','lock',L.locked?'הכניסה נעולה':'נעילת כניסה',{on:L.locked})}${tile('u:teams','people','קבוצות',{on:O.teams>0})}${tile('u:screen','screen','מסך מקרן',{cls:'conly scr'})}</div>
+    ${tile('top','chart','מי מוביל',{on:L.view==='top'&&L.phase==='reveal',off:L.phase!=='reveal'})}${tile('spot','spot','מי קלע?',{on:L.view==='spot'&&L.phase==='reveal',off:L.phase!=='reveal'})}${tile('addtime','clock','+10 שניות',{off:L.phase!=='question'})}${tile('lock','lock',L.locked?'הכניסה נעולה':'נעילת כניסה',{on:L.locked})}${tile('u:teams','people','קבוצות',{on:O.teams>0,cls:'noc'})}${tile('u:screen','screen','מסך מקרן',{cls:'conly scr'})}</div>
     <button class="more" data-c="more" aria-expanded="false">${ic('gear')} עוד אפשרויות</button>
     <div class="full-only"><h3 style="margin:16px 0 8px">תצוגה</h3><div class="tiles">${tile('o:theme','image',O.theme==='red'?'אדום־זהב':'עיצוב כחול',{on:O.theme==='red'})}${tile('o:pad','phone',{screen:'בטלפון: שאלות',remote:'בטלפון: שלט',choose:'בטלפון: לבחירה'}[O.pad||'screen'],{on:O.pad&&O.pad!=='screen'})}${tile('o:kosher','phone','טלפון בלבד',{on:O.kosher})}${tile('o:emptySeats','people','כיסאות ריקים',{on:O.emptySeats!==false})}${tile('s:noButtons','eye','מסך בלי כפתורים',{on:S.noButtons})}${tile('o:sound','sound','צלילים',{on:O.sound!==false})}${tile('o:bgm','sound','מנגינת רקע',{on:O.bgm!==false,off:O.sound===false})}</div>
     <h3 style="margin:16px 0 8px">מעבר וסיום</h3><select id="jump" aria-label="קפיצה לשאלה"><option value="">קפיצה לשאלה…</option>${L.questions.map((q,i)=>`<option value="${i}">${i+1}. ${esc(q.slice(0,60))}</option>`).join('')}</select>
     <div class="tiles" style="margin-top:10px">${tile('finish','cup','סיום וטקס',{sure:1,off:!(L.i>=0&&L.phase!=='end')})}${tile('restart','redo','משחק חוזר',{sure:1})}${tile('reset','people','ניקוי שחקנים',{sure:1,bad:1})}${tile('close','x','סגירת המשחק',{sure:1,bad:1})}</div>
-    <div class="tiles conly">${tile('u:copy','link','קישור למסך המקרן')}</div></div>`,el=>{
+    <div class="tiles conly">${tile('u:teams','people','קבוצות',{on:O.teams>0})}${tile('u:copy','link','קישור למסך המקרן')}</div></div>`,el=>{
     $$('[data-c]',el).forEach(b=>b.onclick=async()=>{b.blur();const c=b.dataset.c;
       if(b.hasAttribute('data-sure')&&!sure(c))return;
       if(c==='s:noButtons'){const r=await api({cmd:'settings',settings:{...me.settings,noButtons:!me.settings.noButtons}});if(r.ok)drawLive();return;}
@@ -1736,16 +1747,46 @@ function drawTeamsBox(){
     ${n?`<div class="trow2"><div><p class="muted">איך משתבצים</p>${seg('teamMode',[['auto','אוטומטי'],['choose','המשתתפים בוחרים']])}</div><div><p class="muted">ניקוד הקבוצה</p>${seg('teamScore',[['avg','ממוצע'],['sum','סכום']])}</div></div>
     <div class="tcols">${(room.teams||[]).map(t=>`<div class="tcol" style="--tc:${TC[t.i]}"><input data-tn="${t.i}" value="${esc(t.name)}" maxlength="18" aria-label="שם קבוצה ${t.i+1}"><small>${t.count} משתתפים · ${t.score} נק׳</small><div>${room.players.filter(p=>p.team===t.i).map(p=>`<button type="button" class="pchip ${p.off?'off':''}" data-mv="${esc(p.id)}" data-to="${(t.i+1)%n}" title="העברה לקבוצה הבאה">${esc(p.name)}</button>`).join('')}</div></div>`).join('')}</div>
     <p class="muted">לחיצה על שם מעבירה אותו לקבוצה הבאה. אפשר גם לגרור.</p>`:'<p class="muted">בלי קבוצות: כל אחד משחק לעצמו.</p>'}
-    <div class="row between dfoot">${n?'<button type="button" data-bal>איזון אוטומטי</button>':'<span></span>'}<button type="button" class="primary" data-close>סגירה</button></div>`;
+    <div class="row between dfoot">${n?'<div class="row"><button type="button" data-bal>איזון אוטומטי</button><button type="button" data-pre>שיבוץ מראש</button></div>':'<span></span>'}<button type="button" class="primary" data-close>סגירה</button></div>`;
   if(box._h===html)return;box._h=html;box.innerHTML=html;
   const go=async(cmd,extra)=>{await act(cmd,extra);drawTeamsBox();};
   box.querySelector('[data-close]').onclick=()=>dlg.close();
   $$('[data-k]',box).forEach(b=>b.onclick=()=>go('opt',{key_:b.dataset.k,value:b.dataset.k==='teams'?+b.dataset.v:b.dataset.v}));
   $$('[data-tn]',box).forEach(x=>x.onchange=()=>{x.blur();go('opt',{key_:'teamNames',value:$$('[data-tn]',box).map(y=>y.value.replace(/,/g,' ').trim()).join(',')});});
+  const pb=box.querySelector('[data-pre]');if(pb)pb.onclick=()=>preBox({map:{...O.teamMap},teams:n,names:O.teamNames,extra:room.players.map(p=>p.name),save:m=>act('opt',{key_:'teamMap',value:m}),back:teamsBox});
   if($('[data-bal]',box))box.querySelector('[data-bal]').onclick=()=>go('balance');
   $$('[data-mv]',box).forEach(b=>{b.onclick=()=>go('team',{pid:b.dataset.mv,n:+b.dataset.to});b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',b.dataset.mv);});
   $$('.tcol',box).forEach((col,i)=>{col.ondragover=e=>e.preventDefault();col.ondrop=e=>{e.preventDefault();const pid=e.dataTransfer.getData('text/plain');if(pid)go('team',{pid,n:i});};});
 }
+// שיבוץ מראש: לכל שם קבוצה קבועה. מי שנשאר על "אוטומטי" משובץ כשהוא מצטרף
+function preBox({map,teams,names,extra=[],save,back}){
+  const label=i=>String(names?.[i]||'').trim()||TEAM_NAMES[i];
+  const list=()=>[...new Set([...(me.roster||[]),...Object.values(me.names||{}),...Object.keys(map),...extra])].filter(Boolean).sort((a,b)=>a.localeCompare(b,'he'));
+  modal(`<div id="premap" class="mbox"><h2>שיבוץ מראש לקבוצות</h2><p class="muted">בוחרים לכל אחד קבוצה. השיבוץ נקבע לפי השם, ולכן כדאי שהמשתתפים יבחרו את שמם מהרשימה. מתקשר מזוהה לפי מספר הטלפון שרשום לו בדף המשתתפים.</p>
+    <input id="prefind" placeholder="חיפוש שם" autocomplete="off" data-lpignore="true" name="pre-find"><div id="prelist"></div>
+    <details id="preadd" ${list().length?'':'open'}><summary>הוספת שמות</summary><textarea id="prenames" rows="4" placeholder="שם בכל שורה"></textarea><button type="button" id="predo">הוספה</button></details>
+    <div class="row between dfoot"><div class="row"><button type="button" id="presplit">חלוקה שווה של כולם</button><button type="button" id="preclear">ניקוי</button></div><button type="button" class="primary" id="preok">${back?'חזרה':'סיום'}</button></div></div>`);
+  const draw=()=>{const f=$('#prefind').value.trim(),all=list(),count=i=>Object.values(map).filter(k=>k===i).length;
+    $('#prelist').innerHTML=`<div class="presum">${[...Array(teams)].map((_,i)=>`<span style="--tc:${TC[i]}">${esc(label(i))} <b>${count(i)}</b></span>`).join('')}</div>`+(all.filter(n=>n.includes(f)).map(n=>`<div class="prow" data-n="${esc(n)}"><b>${esc(n)}</b><div><button type="button" data-k="-1" class="${map[n]>=0&&map[n]<teams?'':'on'}">אוטומטי</button>${[...Array(teams)].map((_,i)=>`<button type="button" data-k="${i}" style="--tc:${TC[i]}" class="${map[n]===i?'on':''}">${esc(label(i))}</button>`).join('')}</div></div>`).join('')||'<p class="muted">אין עדיין שמות. מוסיפים למטה.</p>');
+    $$('#prelist [data-k]').forEach(b=>b.onclick=()=>{const n=b.closest('.prow').dataset.n,k=+b.dataset.k;if(k<0)delete map[n];else map[n]=k;save({...map});draw();});};
+  draw();$('#prefind').oninput=draw;
+  $('#predo').onclick=async()=>{const add=$('#prenames').value.split(/[\n,]+/).map(x=>x.trim().slice(0,18)).filter(Boolean);if(!add.length)return;
+    const roster=[...new Set([...(me.roster||[]),...add])];const r=await api({cmd:'roster',roster});if(r.ok){me.roster=roster;pplDirty=false;$('#prenames').value='';draw();say('השמות נוספו גם לרשימת המשתתפים');}};
+  $('#presplit').onclick=()=>{const all=list().sort(()=>Math.random()-.5);all.forEach((n,i)=>map[n]=i%teams);save({...map});draw();};
+  $('#preclear').onclick=()=>{for(const n of Object.keys(map))delete map[n];save({});draw();};
+  $('#preok').onclick=()=>back?back():dlg.close();
+}
+// לחיצה ברקע סוגרת חלונות, כמו בכל אתר. נשארים פתוחים: עריכה שעוד לא נשמרה
+let downAt=null;
+addEventListener('pointerdown',e=>{downAt=e.target;},true);
+dlg.addEventListener('input',()=>{dlg.dataset.dirty='1';},true);
+const keepOpen=()=>dlg.querySelector('#qf,#tf_')||[...dlg.querySelectorAll('textarea')].some(t=>t.value.trim())||(dlg.dataset.dirty&&!dlg.querySelector('#teamsbox,#premap'));
+addEventListener('click',e=>{
+  const t=e.target;if(!t.isConnected)return;
+  if(dlg.open){const r=dlg.getBoundingClientRect(),out=t===dlg&&downAt===dlg&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom);if(out&&!keepOpen())dlg.close();return;}
+  const lv=$('#lv.open');if(lv&&!t.closest('#ctl .full-only,#ctl [data-c=more]'))lv.classList.remove('open');
+  if(AG.open&&!AG.live&&!t.closest('#agp,#fab,#agent,dialog,.toast,[role=status]'))agOpen(false);
+},true);
 // חזרה לשאלה שכבר נשאלה: בוחרים איזה ניסיון נספר. אף אחד לא מקבל נקודות פעמיים
 function goAsked(n){
   if(!room.played.some(q=>q.i===n))return act('jump',{n});

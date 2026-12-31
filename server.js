@@ -188,6 +188,14 @@ const TEAM_NAMES=['האריות','הנשרים','האיילים','הנמרים',
 const teamCount=r=>r.opts.teams>=2?r.opts.teams:0;
 const teamNames=r=>{const own=String(r.opts.teamNames||'').split(/[,\n]+/).map(x=>x.trim().slice(0,18)).filter(Boolean);return[...Array(teamCount(r))].map((_,i)=>own[i]||TEAM_NAMES[i]);};
 const teamOf=(r,p)=>p.team>=0&&p.team<teamCount(r)?p.team:-1;
+// שיבוץ מראש: בעל החידון קובע לפי שם באיזו קבוצה כל אחד
+const fixedTeam=(r,name)=>{const m=r.opts.teamMap,k=m&&Object.hasOwn(m,name)?m[name]:-1;return k>=0&&k<teamCount(r)?k:-1;};
+function applyTeamMap(r){for(const p of r.players.values()){const k=fixedTeam(r,p.name);if(k>=0){p.team=k;r.teamMemory?.delete(p.name);}}}
+function cleanTeamMap(m){
+  const out={};if(!m||typeof m!=='object'||Array.isArray(m))return out;
+  for(const [n,k] of Object.entries(m).slice(0,600)){const name=n.trim().slice(0,18);if(name&&Number.isInteger(k)&&k>=0&&k<6&&name!=='__proto__')out[name]=k;}
+  return out;
+}
 // הקבוצה הקטנה ביותר, כדי שיהיה מאוזן
 function smallest(r){const n=Array(teamCount(r)).fill(0);for(const p of r.players.values())if(!p.off){const t=teamOf(r,p);if(t>=0)n[t]++;}return n.indexOf(Math.min(...n));}
 // משבצים את מי שעוד אין לו קבוצה. בבחירה עצמית מחכים שיבחר, עד שהמשחק מתחיל
@@ -211,6 +219,18 @@ function teamTable(r){
   [...t].sort((a,b)=>b.score-a.score).forEach((g,k,a)=>g.rank=k&&a[k-1].score===g.score?a[k-1].rank:k+1);
   return t.map(({of,...g})=>g);
 }
+// שני תארים לטבלת המובילים: מי הכי מדויק ומי הכי מהיר, מאז הטבלה הקודמת
+function awards(r){
+  const span=r.opts.topEvery||1e9,logs=r.log.filter(l=>!l.void&&l.correct>=0&&l.i>r.i-span&&l.i<=r.i);
+  if(!logs.length)return null;
+  const list=[...r.players].map(([id,p])=>{const got=logs.map(l=>l.ans[id]?.[0]===l.correct?l.ans[id][1]:null).filter(x=>x!==null);
+    return{id,name:p.name,right:got.length,ms:got.reduce((a,b)=>a+b,0)/(got.length||1)};}).filter(x=>x.right);
+  if(!list.length)return null;
+  const wise=[...list].sort((a,b)=>b.right-a.right||a.ms-b.ms)[0];
+  const fast=[...list].sort((a,b)=>a.ms-b.ms||b.right-a.right);
+  const q=fast.find(x=>x.id!==wise.id)||fast[0];
+  return{wise:{name:wise.name,pct:Math.round(wise.right/logs.length*100),right:wise.right,of:logs.length},fast:{name:q.name,sec:Math.round(q.ms/100)/10}};
+}
 const allDone=r=>{const a=online(r);return a.length>0&&a.every(p=>p.choice!==null);};
 
 function state(r,pid){
@@ -231,6 +251,7 @@ function state(r,pid){
       done:p.choice!==null,choice:shown?p.choice:null,took:p.took,ok:shown&&q.correct>=0?p.choice===q.correct:null}));
     s.answered=all.filter(([,p])=>p.choice!==null).length;
     if(open&&q.correct>=0){const right=all.filter(([,p])=>p.choice===q.correct).length;s.live={right,wrong:s.answered-right};}
+    if(shown&&r.view==='top')s.awards=awards(r);
     if(shown){
       s.dist=q.options.map((_,n)=>all.filter(([,p])=>p.choice===n).length);
       // שני הראשונים שענו נכון
@@ -238,7 +259,7 @@ function state(r,pid){
     }
   }else{
     const k=all.findIndex(([id])=>id===pid);
-    if(k>=0){const p=all[k][1];s.me={name:p.name,score:p.score,team:teamOf(r,p),choice:p.choice,gain:shown?p.gain:0,streak:p.streak,rank:rankShown(r,k+1)?k+1:0};}
+    if(k>=0){const p=all[k][1];s.me={name:p.name,score:p.score,team:teamOf(r,p),fixed:fixedTeam(r,p.name)>=0,choice:p.choice,gain:shown?p.gain:0,streak:p.streak,rank:rankShown(r,k+1)?k+1:0};}
     s.gone=r.banned.has(pid);
   }
   return s;
@@ -270,7 +291,7 @@ function autoNext(r){
   const wait=r.view==='top'?sec*1000+2000:r.view==='spot'?sec*1000+14000:r.opts.auto*1000+(q.type==='survey'?q.options.length*1900+1500:0);
   clearTimeout(r.timer);r.timer=setTimeout(()=>next(r),wait);
 }
-const stop=r=>{clearTimeout(r.timer);clearTimeout(r.early);};
+const stop=r=>{clearTimeout(r.timer);clearTimeout(r.early);clearTimeout(r.cueTimer);};
 function arm(r,ms){
   // מרווח חסד לשיחות טלפון: הקשה בשנייה האחרונה עוד בדרך
   const close=()=>{const late=online(r).some(p=>p.phone&&p.choice===null);if(late)r.timer=setTimeout(()=>reveal(r),1500);else reveal(r);};
@@ -297,13 +318,23 @@ function finish(r){
   stop(r);r.paused=0;r.phase='end';r.unveil=(r.opts.winners||5)+1;history(r);changed(r);
   r.timer=setTimeout(()=>{r.unveil=0;changed(r);},90000); // אם אין מסך ראשי פתוח
 }
+const leadOf=r=>online(r).some(p=>p.phone)?(r.opts.phoneLead??1)*1000:0;
+// אחרי פתיח, תמונה או סרטון: הטלפונים מקבלים את השאלה רגע לפני שהיא עולה למסך, כדי שהצפצוף יישמע בדיוק בתחילתה
+function cue(r,ms){
+  clearTimeout(r.cueTimer);if(r.cued)return;
+  r.cueTimer=setTimeout(()=>{r.cued=Date.now();[...r.waiters].forEach(f=>f());},Math.max(0,ms));
+}
+const uncue=r=>{clearTimeout(r.cueTimer);r.cued=0;};
 function open(r){
   const q=r.qs[r.i];
-  // ימות המשיח צריכה רגע להכין את ההקראה, ולכן הטלפון מקבל את השאלה קצת לפני המסך
-  const lead=(r.opts.phoneRead!=='none'&&online(r).some(p=>p.phone)?(r.opts.phoneLead??1):0)*1000;
-  // אחרי השאלה הראשונה המסך מציג מעבר קצר, ולכן השעון מתחיל רק אחריו
-  const hold=Math.max(lead,r.i>0?+(process.env.T_TRANS??900):0);
+  // ימות המשיח צריכה רגע, ולכן הטלפון מקבל את השאלה קצת לפני המסך.
+  // אם כבר קיבל (בסוף פתיח או סרטון) מחכים רק את מה שנשאר. אחרת המסך מציג בינתיים "שאלה N"
+  const lead=leadOf(r);
+  const hold=r.cued?Math.max(0,r.cued+lead-Date.now()):Math.max(lead,r.i>0?+(process.env.T_TRANS??900):0);
+  uncue(r);
   r.phase='question';r.time=q.time;r.start=Date.now()+hold;r.end=r.start+r.time*1000;
+  // תשובות טלפון שהוקשו עוד בזמן הפתיח
+  r.players.forEach(p=>{if(p.early!=null&&p.early<q.options.length&&p.choice===null){p.choice=p.early;p.took=0;}p.early=null;});
   arm(r,hold+r.time*1000);changed(r);
 }
 const showSec=(q,r)=>q.show??r.opts.mediaSec;
@@ -311,9 +342,12 @@ const hasShow=(q,r)=>!!q.video||!!q.audio||(!!q.image&&showSec(q,r)>0);
 function present(r){ // תמונה או סרטון בגדול, לפני שמופיעות התשובות
   const q=r.qs[r.i];
   if(!hasShow(q,r))return open(r);
+  uncue(r);
   // סרטון ושמע: המסך מודיע כשהם נגמרים. הזמן הארוך כאן הוא רק לגיבוי
   const ms=q.video||q.audio?(q.clip.to?(q.clip.to-q.clip.from+30)*1000:600000):showSec(q,r)*1000;
   r.phase='media';r.mpos=null;r.mc={n:r.mc?.n||0,paused:false};r.end=Date.now()+ms;changed(r);
+  // תמונה: הזמן ידוע מראש. סרטון ושמע: לפי הדיווח של המסך איפה הנגינה נמצאת
+  if(!q.video&&!q.audio)cue(r,ms-leadOf(r));
   r.timer=setTimeout(()=>open(r),ms);
 }
 const topicStart=r=>{const t=r.qs[r.i]?.topic;return!!t&&t.k!==r.qs[r.i-1]?.topic?.k;};
@@ -325,13 +359,14 @@ function intro(r){
   if(!introOf(r.qs[r.i],r))return present(r);
   const ms=process.env.T_INTRO?T.intro:(r.opts.introSec||4.5)*1000;
   r.phase='intro';r.end=Date.now()+ms;changed(r);
+  uncue(r);if(!hasShow(r.qs[r.i],r))cue(r,ms-leadOf(r));
   r.timer=setTimeout(()=>present(r),ms);
 }
 function ask(r){
-  stop(r);r.paused=0;
+  stop(r);uncue(r);r.paused=0;
   if(++r.i>=r.qs.length)return finish(r);
   placeTeams(r,true);
-  r.players.forEach(p=>{p.choice=null;p.gain=0;p.took=0;});
+  r.players.forEach(p=>{p.choice=null;p.early=null;p.gain=0;p.took=0;});
   r.view='answers';r.time=r.qs[r.i].time;
   if(r.i!==0||r.log.length)return intro(r);
   r.phase='ready';r.end=Date.now()+T.countdown;changed(r);
@@ -406,6 +441,8 @@ function next(r){
 }
 function answer(r,id,n){
   const p=r.players.get(id),q=r.qs[r.i];
+  // טלפון שומע את השאלה כבר בזמן הפתיח, ומה שהוקש נשמר עד שהיא נפתחת
+  if(!r.paused&&p?.phone&&r.cued&&(r.phase==='intro'||r.phase==='media')&&p.early==null&&q&&Number.isInteger(n)&&n>=0&&n<q.options.length){p.early=n;return true;}
   if(r.paused||r.phase!=='question'||!p||p.choice!==null||!q||!Number.isInteger(n)||n<0||n>=q.options.length)return false;
   p.choice=n;
   // שיחת טלפון שומעת את ההקראה לפני שאפשר לענות, ולכן מקבלת זיכוי זמן
@@ -417,7 +454,8 @@ function answer(r,id,n){
 }
 function join(r,id,name,phone){
   // מי ששיחק כאן קודם חוזר לאותה קבוצה
-  const before=r.teamMemory?.get(name);
+  // העברה ידנית בזמן המשחק קודמת, אחריה השיבוץ מראש
+  const before=r.teamMemory?.get(name)??fixedTeam(r,name);
   r.players.set(id,{name,phone,off:false,bonus:0,score:0,choice:null,gain:0,took:0,streak:0,team:-1});
   if(before>=0&&before<teamCount(r))r.players.get(id).team=before;
   placeTeams(r,r.phase!=='lobby');
@@ -519,7 +557,7 @@ const cleanOpts=(o={})=>({time:num(o.time,5,300,20),shuffleQ:!!o.shuffleQ,shuffl
   bgm:o.bgm!==false,pickName:!!o.pickName,theme:o.theme==='red'?'red':'blue',pad:['remote','choose'].includes(o.pad)?o.pad:'screen',
   listOnly:!!o.listOnly,sound:o.sound!==false,intros:o.intros!==false,introSurvey:String(o.introSurvey||'').trim().slice(0,60),introJoker:String(o.introJoker||'').trim().slice(0,60),
   emptySeats:o.emptySeats!==false,topSec:oneOf(o.topSec,[0,8,12,20],0),
-  teams:oneOf(o.teams,[0,2,3,4,5,6],0),teamMode:o.teamMode==='choose'?'choose':'auto',teamScore:o.teamScore==='sum'?'sum':'avg',teamNames:String(o.teamNames||'').slice(0,160),
+  teams:oneOf(o.teams,[0,2,3,4,5,6],0),teamMode:o.teamMode==='choose'?'choose':'auto',teamScore:o.teamScore==='sum'?'sum':'avg',teamNames:String(o.teamNames||'').slice(0,160),teamMap:cleanTeamMap(o.teamMap),
   introMedia:o.introMedia!==false,introImage:String(o.introImage||'').trim().slice(0,60),introVideo:String(o.introVideo||'').trim().slice(0,60),introAudio:String(o.introAudio||'').trim().slice(0,60)});
 const mix=a=>{for(let i=a.length-1;i>0;i--){const j=crypto.randomInt(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
 function shuffled(qs,o={}){
@@ -636,13 +674,16 @@ function yemot(u,res){
   // הקשה נספרת רק לשאלה שבאמת הוקראה למתקשר הזה
   for(const [k,v] of fresh_){const t=call.reads.get(k);if(k[0]==='k'&&t===tag()&&/^[1-4]$/.test(v))answer(r,pid,v-1);}
 
-  const openNow=()=>!r.paused&&r.phase==='question'&&me()?.choice===null;
+  // בסוף פתיח או סרטון השאלה נשלחת לטלפון רגע לפני שהיא עולה למסך
+  const pre=()=>(r.phase==='intro'||r.phase==='media')&&!!r.cued;
+  const picked=()=>pre()?me()?.early!=null:me()?.choice!=null;
+  const openNow=()=>!r.paused&&(r.phase==='question'||pre())&&!!me()&&!picked();
   const news=()=>r.phase==='reveal'&&!r.paused&&call.told!==tag();
   const ended=()=>r.phase==='end'&&call.endTold!==String(r.game);
   const placed=()=>r.phase==='end'&&!!me()&&call.rankTold!==String(r.game)&&rankShown(r,rankOf(r,pid));
   const halted=()=>!!r.paused&&r.phase!=='end'&&call.pauseTold!==r.paused;
   // צליל קליטה: נשמע מייד כשההקשה נקלטה, לא רק בסוף ההמתנה
-  const ackDue=()=>!!SOUND_DIR&&r.opts.phoneKey!==false&&r.phase==='question'&&!!me()&&me().choice!==null&&call.acked!==tag();
+  const ackDue=()=>!!SOUND_DIR&&r.opts.phoneKey!==false&&(r.phase==='question'||pre())&&!!me()&&picked()&&call.acked!==tag();
   const respond=()=>{
     if(rooms.get(r.code)!==r){call.code='';return askCode('המשחק נסגר להצטרפות למשחק אחר הקישו את הקוד');}
     if(!me()){calls.delete(cid);return reply('id_list_message=t-הוסרתם מהמשחק&go_to_folder=hangup');}
@@ -652,12 +693,14 @@ function yemot(u,res){
       return read([rankOf(r,pid)<=3?snd(7):null,`אתה במקום ${ordinal(rankOf(r,pid))}`,g?`קבוצת ${g.name} במקום ${ordinal(g.rank)}`:null],'k',1);}
     if(halted()){call.pauseTold=r.paused;return read('המשחק בהשהיה','k',1);}
     if(openNow()){
-      const q=r.qs[r.i],left=Math.max(1,Math.ceil((r.end-Date.now())/1000)),mode=r.opts.phoneRead||'beep';
-      // המתנה קצרה להקשה: כך אם עברו שאלה, הטלפון מתעדכן כמעט מייד
-      const wait=Math.max(1,Math.min(mode==='beep'?8:4,left));
-      // מצב צפצוף: רק צליל כשעוברת שאלה
-      if(mode==='beep'){call.heard=tag();return read(snd(2)||'שאלה','k',wait,1,tag());}
-      if(call.heard===tag()||mode==='none'){call.heard=tag();return read('הקישו את התשובה','k',wait,1,tag());}
+      const q=r.qs[r.i],mode=r.opts.phoneRead||'beep';
+      // צליל אחד בתחילת השאלה, ואחריו שקט עד סוף הזמן: ההקשה נקלטת לאורך כל ההמתנה, ושום דבר לא חוזר
+      const left=pre()?q.time+Math.ceil(leadOf(r)/1000):Math.ceil((r.end-Date.now())/1000);
+      const wait=Math.max(1,Math.min(55,left+1));
+      const again=call.heard===tag();
+      if(mode==='beep'||mode==='none'){call.heard=tag();return read(snd(2)||'שאלה','k',wait,1,tag());}
+      // אחרי השהיה צריך להשמיע משהו כדי לחזור להמתין להקשה
+      if(again)return read('הקישו את התשובה','k',wait,1,tag());
       // עברו שאלה בזמן שעוד הקשיב לקודמת: אומרים לו, כדי שידע
       const skipped=call.heard&&call.told!==call.heard&&call.heard.split('_')[0]===String(r.game);
       call.heard=tag();
@@ -675,7 +718,8 @@ function yemot(u,res){
     // צליל אישור פעם אחת, מייד אחרי שהתשובה נקלטה
     const acked=ackDue();if(acked)call.acked=tag();
     // במצב צלילים, אחרי תשובה שומעים רק את צליל האישור
-    read(acked&&SOUND_DIR&&r.opts.phoneRead==='beep'?snd(5):[acked?snd(5):null,'ממשיכים'],'k',1);
+    if(acked&&SOUND_DIR&&r.opts.phoneRead==='beep')return read(snd(5),'k',1);
+    read([acked?snd(5):null,'ממשיכים'],'k',1);
   };
   const ready=()=>rooms.get(r.code)!==r||!me()||openNow()||news()||ended()||placed()||halted()||!!ackDue();
   if(ready())return respond();
@@ -688,7 +732,7 @@ function yemot(u,res){
 /* =================== ממשק אישי =================== */
 const mine=(u,code)=>{const r=rooms.get(String(code));return r&&r.uid===u.id?r:null;};
 function roomView(r){
-  return{code:r.code,token:r.token,title:r.title,phase:r.phase,opts:{kosher:!!r.opts.kosher,sound:r.opts.sound!==false,bgm:r.opts.bgm!==false,emptySeats:r.opts.emptySeats!==false,theme:r.opts.theme||'blue',pad:r.opts.pad||'screen',teams:teamCount(r),teamMode:r.opts.teamMode||'auto',teamScore:r.opts.teamScore||'avg',teamNames:teamNames(r)},teams:teamTable(r),paused:!!r.paused,mpos:r.mpos?.q===r.i?r.mpos:null,view:r.view,i:r.i,total:r.qs.length,locked:r.locked,
+  return{code:r.code,token:r.token,title:r.title,phase:r.phase,opts:{kosher:!!r.opts.kosher,sound:r.opts.sound!==false,bgm:r.opts.bgm!==false,emptySeats:r.opts.emptySeats!==false,theme:r.opts.theme||'blue',pad:r.opts.pad||'screen',teams:teamCount(r),teamMode:r.opts.teamMode||'auto',teamScore:r.opts.teamScore||'avg',teamNames:teamNames(r),teamMap:r.opts.teamMap||{}},teams:teamTable(r),paused:!!r.paused,mpos:r.mpos?.q===r.i?r.mpos:null,view:r.view,i:r.i,total:r.qs.length,locked:r.locked,
     questions:r.qs.map(q=>q.text),current:['ready','topic','intro','media','question','reveal'].includes(r.phase)?r.qs[r.i]||null:null,
     played:r.log.slice().sort((a,b)=>a.i-b.i).map(l=>({i:l.i,text:r.qs[l.i]?.text,options:r.qs[l.i]?.options,correct:l.correct,survey:l.type==='survey',void:!!l.void,
       dist:(r.qs[l.i]?.options||[]).map((_,n)=>Object.values(l.ans).filter(a=>a[0]===n).length)})),
@@ -719,11 +763,12 @@ const aiError=(status,body)=>{
 };
 // בקשה ל-Google. עם onData התשובה מגיעה בזרימה, חתיכה אחרי חתיכה
 async function gemini(key,system,prompt,schema,{list=models(),meter,onText,onThought,signal,files=[]}={}){
-  let status=0,why='';const stream=!!onText;
+  let status=0,why='',bad=false;const stream=!!onText;
   for(const model of list){
-    for(const [structured,thoughts] of stream?[[true,true],[true,false],[false,false]]:[[true,false],[false,false]]){
-      const body={systemInstruction:{parts:[{text:system}]},contents:[{role:'user',parts:[...files.map(f=>({inlineData:{mimeType:f.mime,data:f.data}})),{text:prompt+(structured?'':`\n\nהחזר JSON בלבד, לפי המבנה: ${JSON.stringify(schema)}`)}]}]};
-      const g={};if(structured)g.responseFormat={text:{mimeType:'APPLICATION_JSON',schema}};if(thoughts)g.thinkingConfig={includeThoughts:true};
+    // קודם לפי המבנה המלא (responseFormat). אם Google דוחה, השדה הוותיק למצב JSON, ורק אז בלי כלום
+    for(const [structured,thoughts] of stream?[[1,true],[1,false],[2,false],[0,false]]:[[1,false],[2,false],[0,false]]){
+      const body={systemInstruction:{parts:[{text:system}]},contents:[{role:'user',parts:[...files.map(f=>({inlineData:{mimeType:f.mime,data:f.data}})),{text:prompt+(structured===1?'':`\n\nהחזר JSON בלבד, לפי המבנה: ${JSON.stringify(schema)}`)}]}]};
+      const g={};if(structured===1)g.responseFormat={text:{mimeType:'APPLICATION_JSON',schema}};if(structured===2)g.responseMimeType='application/json';if(thoughts)g.thinkingConfig={includeThoughts:true};
       if(structured||thoughts)body.generationConfig=g;
       const limit=AbortSignal.timeout(120000);let res;
       try{res=await fetch(`${AI_BASE}/v1beta/models/${model}:${stream?'streamGenerateContent?alt=sse':'generateContent'}`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body),signal:signal?AbortSignal.any([signal,limit]):limit});}
@@ -732,10 +777,12 @@ async function gemini(key,system,prompt,schema,{list=models(),meter,onText,onTho
         why=(await res.text().catch(()=>'')).slice(0,300);status=res.status;console.error('gemini',model,status,why.replaceAll(key,'***'));
         if(status===429&&meter&&!/lite/i.test(model))meter.quota=true;
         if(status===401||status===403||/API.?key/i.test(why))throw new Error(aiError(status,why));
+        // קובץ ש-Google לא מקבל ייכשל בכל ניסיון, ולכן אומרים זאת מייד
+        if(status===413||(status===400&&files.length&&/inline_?data|unsupported mime|payload size|too large|document has no pages/i.test(why)))throw new Error('Google לא הצליח לקרוא את הקובץ שצורף. נסו קובץ קטן יותר, או PDF / תמונה / טקסט');
         if(status!==400)break;continue; // 400: מנסים פשוט יותר. כל השאר: המודל הבא
       }
-      let text='',tokens=0;
-      const take=j=>{for(const x of j.candidates?.[0]?.content?.parts||[]){if(!x.text)continue;if(x.thought)onThought?.(x.text);else text+=x.text;}tokens=j.usageMetadata?.totalTokenCount||tokens;};
+      let text='',tokens=0,stop='';
+      const take=j=>{stop=j.promptFeedback?.blockReason||j.candidates?.[0]?.finishReason||stop;for(const x of j.candidates?.[0]?.content?.parts||[]){if(!x.text)continue;if(x.thought)onThought?.(x.text);else text+=x.text;}tokens=j.usageMetadata?.totalTokenCount||tokens;};
       try{
         if(!stream)take(await res.json());
         else{const dec=new TextDecoder();let buf='';
@@ -744,10 +791,16 @@ async function gemini(key,system,prompt,schema,{list=models(),meter,onText,onTho
           line(buf+dec.decode());}
       }catch(e){throw new Error(signal?.aborted?'הופסק':'החיבור ל-Google נקטע, נסו שוב');}
       if(meter)meter.tokens+=tokens;
-      try{return JSON.parse(text.slice(text.indexOf('{'),text.lastIndexOf('}')+1));}catch{throw new Error('התשובה מה-AI לא הייתה תקינה, נסו שוב');}
+      const from=text.indexOf('{'),to=text.lastIndexOf('}');
+      if(from>=0&&to>from)try{return JSON.parse(text.slice(from,to+1));}catch{}
+      console.error('gemini',model,'bad answer',stop,text.length);
+      if(/SAFETY|BLOCK|PROHIBITED|RECITATION/.test(stop))throw new Error('Google חסם את התשובה הזו. נסו לנסח את הבקשה אחרת');
+      // תשובה ריקה או קטועה: מנסים פעם אחת את המודל הבא
+      if(bad||stop==='MAX_TOKENS')throw new Error(stop==='MAX_TOKENS'?'התשובה הייתה ארוכה מדי ונקטעה. בקשו פחות שאלות בבת אחת':'התשובה מה-AI לא הייתה תקינה, נסו שוב');
+      bad=true;break;
     }
   }
-  throw new Error(aiError(status,why));
+  throw new Error(bad?'התשובה מה-AI לא הייתה תקינה, נסו שוב':aiError(status,why));
 }
 // משווים בלי ניקוד, פיסוק וגרשיים
 // ה-AI מערבב לפעמים אותיות בערבית ושפות אחרות בתוך מילה בעברית
@@ -1315,7 +1368,7 @@ function control(r,d){
   const p=r.players.get(d.pid);
   switch(d.cmd){
     case 'next':{ // לחיצה כפולה בטעות לא מדלגת
-      if(Date.now()-(r.pressed||0)<+(process.env.T_GUARD??900))break;
+      if(Date.now()-(r.pressed||0)<+(process.env.T_GUARD??450))break;
       r.pressed=Date.now();next(r);break;}
     case 'mediaend':if(r.phase==='media'&&d.n===r.i){stop(r);open(r);}break;
     // מסך אחד לא הצליח לטעון את הקובץ: מדלגים רק אם אף מסך אחר לא מנגן אותו
@@ -1325,15 +1378,21 @@ function control(r,d){
       const act=['restart','seek','toggle'].includes(d.act)?d.act:'toggle',pos=r.mpos?.q===r.i?r.mpos:null;
       const t=act==='seek'?num(d.t,0,36000,q.clip.from):act==='restart'?q.clip.from:pos?.t??q.clip.from;
       const paused=act==='restart'?false:act==='seek'?!!pos?.paused:!(pos?pos.paused:r.mc?.paused);
+      clearTimeout(r.cueTimer);if(act!=='toggle'||paused)r.cued=0;
       r.mc={n:(r.mc?.n||0)+1,act,t,paused,q:r.i};r.mpos={q:r.i,t,dur:pos?.dur||0,paused};
       // בזמן עצירה שעון הגיבוי לא רץ, כדי שלא יקפוץ לתשובות
       if(r.phase==='media'){stop(r);if(!paused)r.timer=setTimeout(()=>open(r),q.clip.to?(Math.max(0,q.clip.to-t)+30)*1000:600000);}
       push(r);break;}
     // המסך מדווח איפה הנגינה נמצאת, כדי שגם באזור האישי יהיה סרגל
-    case 'mediapos':if(d.q===r.i&&!(r.mc&&d.n<r.mc.n))r.mpos={q:r.i,t:num(d.t,0,36000,0),dur:num(d.dur,0,36000,0),paused:!!d.paused};return{ok:true};
-    case 'opt':{const k=d.key_;if(!['theme','pad','bgm','pickName','phoneKey','kosher','sound','auto','phoneLead','phoneResult','phoneRead','listOnly','topEvery','showEvery','topSec','emptySeats','teams','teamMode','teamScore','teamNames'].includes(k))return{error:'הגדרה לא מוכרת'};
+    case 'mediapos':if(d.q===r.i&&!(r.mc&&d.n<r.mc.n)){
+      r.mpos={q:r.i,t:num(d.t,0,36000,0),dur:num(d.dur,0,36000,0),paused:!!d.paused};
+      const q=r.qs[r.i],end=q?.clip?.to||r.mpos.dur;
+      if(r.phase==='media'&&(q.video||q.audio)&&end){if(r.mpos.paused)clearTimeout(r.cueTimer);else cue(r,(end-r.mpos.t)*1000-leadOf(r));}
+    }return{ok:true};
+    case 'opt':{const k=d.key_;if(!['theme','pad','bgm','pickName','phoneKey','kosher','sound','auto','phoneLead','phoneResult','phoneRead','listOnly','topEvery','showEvery','topSec','emptySeats','teams','teamMode','teamScore','teamNames','teamMap'].includes(k))return{error:'הגדרה לא מוכרת'};
       r.opts=cleanOpts({...r.opts,[k]:d.value});
       const u=users.get(r.uid),z=u?.quizzes[r.quizId];if(z){z.opts=cleanOpts({...z.opts,[k]:d.value});mark('u:'+u.id);}
+      if(k==='teamMap')applyTeamMap(r);
       if(/^team/.test(k)){if(r.phase!=='lobby'||r.opts.teamMode!=='choose')placeTeams(r,true);}changed(r);break;}
     case 'pause':pause(r);break;
     case 'team':if(p&&Number.isInteger(d.n)&&d.n>=0&&d.n<teamCount(r)){p.team=d.n;(r.teamMemory??=new Map()).set(p.name,d.n);changed(r);}break;
@@ -1415,7 +1474,7 @@ async function api(req,res,d){
       }
       u.quizzes[id]=q;save();out.id=id;
       for(const r of rooms.values())if(r.uid===u.id&&r.quizId===id){
-        r.opts=cleanOpts(q.opts);r.title=q.name;syncLive(r,q);placeTeams(r,r.phase!=='lobby');changed(r);
+        const was=JSON.stringify(r.opts.teamMap);r.opts=cleanOpts(q.opts);r.title=q.name;syncLive(r,q);if(was!==JSON.stringify(r.opts.teamMap))applyTeamMap(r);placeTeams(r,r.phase!=='lobby');changed(r);
       }
       gcMedia(u);break;}
     case 'admin':{
@@ -1581,7 +1640,7 @@ const server=http.createServer({maxHeaderSize:128*1024},(req,res)=>{
         setTimeout(()=>{if(rooms.get(r.code)===r&&![...r.phones].some(x=>x.pid===id&&!c.includes(x)))setOff(r,id,true);},1500).unref();return json(res,{ok:true});}
       // בחירת קבוצה מהטלפון: רק לפני שהמשחק מתחיל, או למי שעוד אין לו
       if(u.pathname==='/team'){const p=r.players.get(id),n=d.n;
-        if(!p||r.opts.teamMode!=='choose'||!Number.isInteger(n)||n<0||n>=teamCount(r)||(r.phase!=='lobby'&&teamOf(r,p)>=0))return json(res,{ok:false});
+        if(!p||fixedTeam(r,p.name)>=0||r.opts.teamMode!=='choose'||!Number.isInteger(n)||n<0||n>=teamCount(r)||(r.phase!=='lobby'&&teamOf(r,p)>=0))return json(res,{ok:false});
         p.team=n;(r.teamMemory??=new Map()).set(p.name,n);push(r);return json(res,{ok:true});}
       if(u.pathname==='/answer')return json(res,{ok:answer(r,id,d.choice)});
       res.writeHead(404);res.end();
