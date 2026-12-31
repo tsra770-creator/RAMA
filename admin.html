@@ -230,6 +230,28 @@ dialog form:has(.dfoot){padding-bottom:0}.dfoot{bottom:0;margin-bottom:0;z-index
 #lv.compact .live{display:flex;flex-direction:column}#lv.compact .screenrow{display:none}
 #lv.compact .stagecard{padding:8px}
 #ctl .more{display:none}
+.atabs{margin:4px 0 12px}
+.urow{width:100%;text-align:right;justify-content:space-between;cursor:pointer;font-weight:400}.urow .grow{display:block}.urow small{display:block;opacity:.7}.urow b{margin-inline-end:6px}.urow.blocked{opacity:.55}
+.stats button.card{font:inherit;cursor:pointer;text-align:center}.stats button.card:disabled{opacity:1;cursor:default;color:inherit}
+#ubox h3{margin:14px 0 6px}#ubox .arch{max-height:26vh;overflow:auto}.lim select{min-width:120px}
+.qview{max-height:55vh;overflow:auto;display:flex;flex-direction:column;gap:10px}.qview ul{margin:2px 0;padding-inline-start:20px}.qview li.ok{font-weight:800;color:var(--green)}
+.offscreen{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;opacity:0;pointer-events:none;padding:0;border:0}
+/* ===== קבוצות ===== */
+.tnames{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin:4px 0 10px}
+.tname{display:flex;align-items:center;gap:8px}.tname i,.tdot{width:14px;height:14px;border-radius:50%;background:var(--tc);flex:none}
+.tbars{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.tbars>div{display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-weight:800}.tbars small{font-weight:700;opacity:.55}
+.tbars i{grid-column:1/-1;height:8px;border-radius:9px;background:var(--line);overflow:hidden}.tbars u{display:block;height:100%;background:var(--tc)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{min-width:52px}.seg button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.trow2{display:flex;flex-wrap:wrap;gap:16px;margin:10px 0}
+.tcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;max-height:46vh;overflow:auto}
+.tcol{border:1px solid var(--line);border-top:6px solid var(--tc);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:6px;min-height:110px}
+.tcol input{font-weight:800}.tcol small{opacity:.65}.tcol>div{display:flex;flex-wrap:wrap;gap:5px;align-content:flex-start}
+.pchip{min-height:34px;padding:3px 10px;border-radius:99px;font-size:.85rem;border-color:var(--tc)}.pchip.off{opacity:.45}
+#lv.compact #ctl>.tiles button.conly{display:flex}
+#lv.compact #ctl>.tiles button.scr{background:var(--brand);border-color:var(--brand);color:#fff}
+#lv.compact #ctl>.tiles button.scr .ic{color:#fff;stroke:#fff}
+.mbox{max-height:calc(100dvh - 22px);overflow-y:auto}.mbox h2 .tag{font-size:.6em;vertical-align:middle}
 /* מצומצם: שורה אחת מסודרת של מה שצריך תוך כדי משחק. כל השאר נפתח ב"עוד אפשרויות" */
 #lv.compact #ctl{position:relative;display:flex;flex-wrap:wrap;align-items:stretch;justify-content:center;gap:8px;padding:10px 70px}
 #lv.compact #ctl>h3{display:none}
@@ -666,8 +688,8 @@ function keyWizard(box,done){
 const DISCLAIMER='ה-AI עלול לטעות. בדקו כל שאלה ותשובה לפני שמשתמשים. השימוש והתוכן באחריות המשתמש בלבד.';
 const SETNAMES={time:'זמן לשאלה',shuffleQ:'ערבוב שאלות',shuffleA:'ערבוב תשובות',speed:'ניקוד על מהירות',streak:'ניקוד על רצף',topEvery:'טבלת מובילים כל',showEvery:'הצגת ״מי קלע״ כל',phoneRead:'מה שומעים בטלפון בשאלה',phoneResult:'בטלפון אחרי שאלה',phoneKey:'צליל כשההקשה נקלטת',auto:'מעבר אוטומטי (שניות)',
   points:'נקודות לשאלה',speedDrop:'ירידה למאחרים (%)',streakStep:'תוספת רצף',streakMax:'שלבי רצף',jokerMult:'מכפיל ג׳וקר',winners:'מנצחים בטקס',introSec:'משך פתיח',topicSec:'משך פתיח נושא',phoneLead:'הקדמה לטלפון',kosher:'טלפון בלבד',listOnly:'רק שמות מהרשימה',pickName:'בחירת שם מהרשימה',sound:'צלילים',bgm:'מנגינת רקע',
-  intros:'פתיחים',introMedia:'פתיח לתמונה, וידאו ושמע',introSurvey:'פתיח לסקר',introJoker:'פתיח לג׳וקר',introImage:'פתיח לתמונה',introVideo:'פתיח לוידאו',introAudio:'פתיח לשמע',theme:'עיצוב',pad:'תצוגה בטלפון',noButtons:'מסך בלי כפתורים',showPhone:'הצגת מספר טלפון',musicStyle:'סגנון מנגינה'};
-const SETVALS={theme:{blue:'אבן כחולה',red:'אדום וזהב'},pad:{screen:'שאלות',remote:'שלט',choose:'לבחירה'},phoneRead:{beep:'צליל בלבד',all:'שאלה ותשובות',question:'שאלה',none:'"הקישו תשובה"'},phoneResult:{sound:'צליל בלבד',points:'נכון ונקודות',right:'נכון / לא',none:'כלום'},musicStyle:{calm:'רגועה',lively:'קצבית',off:'כבויה'}};
+  intros:'פתיחים',introMedia:'פתיח לתמונה, וידאו ושמע',introSurvey:'פתיח לסקר',introJoker:'פתיח לג׳וקר',introImage:'פתיח לתמונה',introVideo:'פתיח לוידאו',introAudio:'פתיח לשמע',theme:'עיצוב',pad:'תצוגה בטלפון',teams:'מספר קבוצות',teamMode:'שיבוץ לקבוצות',teamScore:'ניקוד קבוצתי',teamNames:'שמות הקבוצות',emptySeats:'כיסאות ריקים בכניסה',topSec:'משך הצגת המובילים',noButtons:'מסך בלי כפתורים',showPhone:'הצגת מספר טלפון',musicStyle:'סגנון מנגינה'};
+const SETVALS={teamMode:{auto:'אוטומטי',choose:'המשתתפים בוחרים'},teamScore:{avg:'ממוצע',sum:'סכום'},theme:{blue:'אבן כחולה',red:'אדום וזהב'},pad:{screen:'שאלות',remote:'שלט',choose:'לבחירה'},phoneRead:{beep:'צליל בלבד',all:'שאלה ותשובות',question:'שאלה',none:'"הקישו תשובה"'},phoneResult:{sound:'צליל בלבד',points:'נכון ונקודות',right:'נכון / לא',none:'כלום'},musicStyle:{calm:'רגועה',lively:'קצבית',off:'כבויה'}};
 const ACCOUNT_SET=['noButtons','showPhone','musicStyle'];
 const AG={open:false,tab:'chat',quiz:null,hist:null,live:null,abort:null,draft:'',files:{}};
 const agOpts=()=>{let o={};try{o=JSON.parse(store('bz_agent')||'{}');}catch{}return{wiki:o.wiki!==false,options:o.options===4?4:3,level:o.level||'בינונית',economy:!!o.economy,verify:o.verify!==false};};
@@ -958,7 +980,7 @@ function agSettings(){
 async function agSend(message){
   if(AG.live||!me)return;
   if(!hasKey())return agDraw();
-  const quiz=AG.quiz||'',o=agOpts();
+  let quiz=AG.quiz||'';const o=agOpts();
   if(quiz&&!await agQuiz(quiz))return say('החידון לא נמצא');
   const el=document.createElement('div');el.className='turn live';
   el.innerHTML=`<div class="bub me">${esc(message.slice(0,500))}${agFiles().length?`<small class="oline">📎 ${agFiles().map(f=>esc(f.name)).join(', ')}</small>`:''}</div><div class="think"><div class="thead"><div class="orb"><i></i><i></i></div><b class="shim">חושב…</b><time>0</time></div><ol></ol><div class="srcs"></div><p class="thought" hidden></p><div class="prog" hidden><div class="pbar"><i></i></div><p></p><button type="button" data-skip hidden>לדלג על הבדיקה</button></div></div><div class="bub ai" hidden><div class="rep"></div></div><details class="oplist livelist" open><summary hidden></summary><div class="cards"></div></details>`;
@@ -992,7 +1014,10 @@ async function agSend(message){
   };
   const redraw=i=>{const c=el.querySelector(`.opc[data-i="${i}"]`);if(c)c.outerHTML=card({quiz,st:{},base:L.base},L.ops[i],i,true).replace('class="opc','class="opc still');};
   const on=m=>{
-    if(m.t==='step')step(m);
+    if(m.t==='quiz'){ // הבקשה היא על חידון אחר: הסוכן עובר אליו, והצ'אט יחד איתו
+      quiz=L.quiz=AG.quiz=m.id;agQuiz(m.id);q_('.cards').innerHTML='';L.ops=[];L.queue=[];
+      step({id:'quiz',state:'done',text:`עובד על החידון "${m.name}"`});agDraw();}
+    else if(m.t==='step')step(m);
     else if(m.t==='source')q_('.srcs').insertAdjacentHTML('beforeend',`<a href="${esc(m.url)}" target="_blank" rel="noopener">${ic('book')} ${esc(m.title)}</a>`);
     else if(m.t==='think'){const t=q_('.thought');t.hidden=false;t.textContent=m.text;}
     else if(m.t==='reply')L.text+=m.delta;
@@ -1039,12 +1064,20 @@ const DEFS=[['time','זמן לתשובה',[10,15,20,30,45,60,90].map(v=>[v,v+' �
   ['speed','ניקוד לפי מהירות',yesNo],['streak','בונוס על רצף',yesNo],['shuffleQ','ערבוב שאלות',yesNo],['shuffleA','ערבוב תשובות',yesNo],['bgm','מוזיקת רקע',yesNo],['intros','פתיחים לפני שאלות מיוחדות',yesNo],['pickName','בחירת שם מרשימה',yesNo],
   ['phoneRead','מה שומעים בטלפון',[['beep','צלילים בלבד'],['question','את השאלה'],['all','שאלה ותשובות'],['none','כלום']]],['phoneResult','אחרי תשובה בטלפון',[['sound','צליל נכון / לא'],['points','נקודות'],['right','נכון / לא נכון'],['none','כלום']]],['phoneKey','צליל כשההקשה נקלטת',yesNo],
   ['auto','מעבר אוטומטי',[[0,'כבוי'],[5,'5 שניות'],[8,'8 שניות'],[10,'10 שניות'],[15,'15 שניות']]],['topEvery','טבלת מובילים',[[0,'רק בסוף'],[1,'אחרי כל שאלה'],[3,'כל 3'],[5,'כל 5'],[10,'כל 10']]],['showEvery','הצגת ״מי קלע?״',[[0,'בלי'],[3,'כל 3'],[5,'כל 5'],[10,'כל 10'],[15,'כל 15'],[20,'כל 20']]],['winners','מקומות בטקס הסיום',[[3,'3'],[5,'5']]]];
+let admTab='home',admSort='seen';
+const ADM_TABS=[['home','סקירה'],['users','משתמשים'],['quizzes','חידונים'],['set','הגדרות האתר']];
 function drawAdmin(){
   const c=adm.cfg,U=adm.users,week=Date.now()-7*864e5,todayAi=U.reduce((a,u)=>a+u.today,0),max=Math.max(1,...adm.days.map(d=>d.ai));
-  m.innerHTML=`<div id="adm-page"><div class="row between"><h1>ניהול האתר</h1><button id="aref">${ic('redo')} רענון</button></div>
-    <div class="stats"><div class="card"><b>${U.length}</b>משתמשים (${U.filter(u=>u.seen>week).length} פעילים השבוע)</div><div class="card"><b>${adm.online.players}</b>שחקנים עכשיו, ב-${adm.online.rooms} משחקים</div><div class="card"><b>${todayAi}</b>הודעות AI היום</div><div class="card"><b>${adm.pending}</b>${adm.pending?'<a href="#library">חידונים ממתינים לאישור</a>':'חידונים ממתינים'} · ${adm.shared} פורסמו</div></div>
+  const stat=(v,t,go)=>`<button type="button" class="card" ${go?`data-go="${go}"`:'disabled'}><b>${v}</b>${t}</button>`;
+  const home=`<div class="stats">${stat(U.length,`משתמשים (${U.filter(u=>u.seen>week).length} פעילים השבוע)`,'users')}${stat(adm.quizzes.length,'חידונים באתר','quizzes')}${stat(adm.online.players,`שחקנים עכשיו, ב-${adm.online.rooms} משחקים`)}${stat(todayAi,'הודעות AI היום')}</div>
+    ${adm.pending?`<section class="card row between"><b>${adm.pending} חידונים מחכים לאישור שלכם</b><a class="btn primary" href="#library">לאישור</a></section>`:''}
+    ${!c.key&&!c.envKey?'<section class="card row between"><b>עוד לא הוגדר מפתח AI כללי</b><button type="button" data-go="set">להגדרה</button></section>':''}
     <section class="card"><h2>שימוש ב-AI, 14 ימים</h2><div class="bars">${adm.days.map(d=>`<div title="${heb(d.day)}: ${d.ai}"><i style="height:${d.ai/max*100}%"></i><span>${d.ai||''}</span><small>${+d.day.slice(8)}.${+d.day.slice(5,7)}</small></div>`).join('')}</div></section>
-    <section class="card"><h2>מפתח AI כללי</h2><p class="muted">כל המשתמשים ישתמשו בו, בלי להגדיר כלום. ${c.key?`<b>מוגדר (מסתיים ב-${esc(c.key)})</b>`:c.envKey?'<b>מוגדר בשרת (GEMINI_API_KEY)</b>':'<b style="color:var(--red)">לא מוגדר</b>'}</p>
+    <section class="card"><h2>פעילים לאחרונה</h2><div class="arch">${U.filter(u=>!u.deleted).slice(0,6).map(u=>`<button type="button" class="arow urow" data-open="${u.id}"><div class="grow"><b>${esc(u.name)}</b><small>${u.quizzes} חידונים · ${u.games} משחקים</small></div><small>${u.seen?heb(u.seen,true):'—'}</small></button>`).join('')}</div></section>`;
+  const find=ph=>`<div class="search grow">${ic('search')}<input id="afind" placeholder="${ph}" value="${esc(admFind)}" autocomplete="off" data-lpignore="true" data-1p-ignore name="admin-find"></div>`;
+  const users_=`<section class="card"><div class="row">${find('חיפוש משתמש')}<select id="asort" aria-label="מיון">${[['seen','לפי פעילות אחרונה'],['created','לפי הרשמה'],['quizzes','לפי מספר חידונים'],['games','לפי מספר משחקים'],['total','לפי שימוש ב-AI']].map(([v,t])=>`<option value="${v}" ${admSort===v?'selected':''}>${t}</option>`).join('')}</select></div><div class="arch" id="alist"></div></section>`;
+  const quizzes_=`<section class="card"><div class="row">${find('חיפוש לפי שם חידון או משתמש')}</div><div class="arch" id="alist"></div></section>`;
+  const set=`    <section class="card"><h2>מפתח AI כללי</h2><p class="muted">כל המשתמשים ישתמשו בו, בלי להגדיר כלום. ${c.key?`<b>מוגדר (מסתיים ב-${esc(c.key)})</b>`:c.envKey?'<b>מוגדר בשרת (GEMINI_API_KEY)</b>':'<b style="color:var(--red)">לא מוגדר</b>'}</p>
       <div id="akw"></div><div class="row"><button id="atest">בדיקת המפתח</button>${c.key?'<button class="danger" id="adel">מחיקת המפתח</button>':''}<span id="atres" role="status"></span></div>
       <label class="field" style="margin-top:12px">מודלים (לפי סדר, מופרדים בפסיק)<input id="amodels" dir="ltr" value="${esc(c.models)}"></label></section>
     <section class="card"><h2>מקורות</h2><label class="row agsw"><input type="checkbox" id="awiki" ${c.wiki?'checked':''}> <span class="grow">לאפשר לסוכן לחפש בחב"דפדיה</span></label><div class="row"><button id="wtest">בדיקת החיבור לחב"דפדיה</button><span id="wres" role="status"></span></div></section>
@@ -1052,8 +1085,18 @@ function drawAdmin(){
       <label class="row agsw"><input type="checkbox" id="asign" ${c.signup?'checked':''}> <span class="grow">אפשר להירשם לאתר</span></label></section>
     <section class="card"><h2>ברירות מחדל לחידונים חדשים</h2><p class="muted">משפיע רק על חידונים שייפתחו מעכשיו. חידונים קיימים לא משתנים.</p><div class="defs">${DEFS.map(([k,t,list])=>`<label class="field">${t}<select data-def="${k}"><option value="">ברירת המערכת</option>${list.map(([v,n])=>`<option value="${v}" ${String(adm.defs[k]??'')===String(v)?'selected':''}>${n}</option>`).join('')}</select></label>`).join('')}</div></section>
     ${adm.removed.length?`<section class="card"><h2>חידונים שהוסרו מהספרייה</h2><div class="arch">${adm.removed.map(x=>`<div class="arow"><div class="grow"><b>${esc(x.name)}</b><small>${esc(x.author)} · הוסר ${heb(x.at)}</small></div><button type="button" data-lrestore="${x.id}">שחזור</button></div>`).join('')}</div></section>`:''}
-    <section class="card"><h2>משתמשים</h2><div class="search">${ic('search')}<input id="afind" placeholder="חיפוש משתמש" value="${esc(admFind)}"></div><div class="scroll"><table id="atable"></table></div></section></div>`;
+`;
+  m.innerHTML=`<div id="adm-page"><div class="row between"><h1>ניהול האתר</h1><button id="aref">${ic('redo')} רענון</button></div>
+    <nav class="seg atabs">${ADM_TABS.map(([k,t])=>`<button type="button" data-at="${k}" class="${admTab===k?'on':''}">${t}</button>`).join('')}</nav>
+    ${{home,users:users_,quizzes:quizzes_,set}[admTab]}</div>`;
   $('#aref').onclick=admin;
+  const go=t=>{admTab=t;admFind='';drawAdmin();};
+  $$('[data-at]').forEach(b=>b.onclick=()=>go(b.dataset.at));
+  $$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+  $$('#adm-page [data-open]').forEach(b=>b.onclick=()=>userBox(b.dataset.open));
+  if($('#afind')){$('#afind').oninput=e=>{admFind=e.target.value;drawList();};drawList();}
+  if($('#asort'))$('#asort').onchange=e=>{admSort=e.target.value;drawList();};
+  if(admTab!=='set')return;
   $$('[data-def]').forEach(el=>el.onchange=()=>{const defs={};$$('[data-def]').forEach(x=>{if(x.value!=='')defs[x.dataset.def]=x.value==='true'?true:x.value==='false'?false:x.value;});admDo({op:'defs',defs},'נשמר');});
   $$('[data-lrestore]').forEach(b=>b.onclick=()=>admDo({op:'library',id:b.dataset.lrestore},'שוחזר, ומחכה לאישור'));
   keyWizardAdmin($('#akw'));
@@ -1061,31 +1104,52 @@ function drawAdmin(){
   $('#atest').onclick=()=>test('ai',$('#atres'));$('#wtest').onclick=()=>test('wiki',$('#wres'));
   if($('#adel'))$('#adel').onclick=()=>{if(sure('akey'))admDo({op:'cfg',cfg:{key:''}},'המפתח נמחק');};
   for(const[id,k]of[['amodels','models'],['aud','userDaily'],['asd','siteDaily'],['awiki','wiki'],['asign','signup']])$('#'+id).onchange=e=>admDo({op:'cfg',cfg:{[k]:e.target.type==='checkbox'?e.target.checked:e.target.value}},'נשמר');
-  $('#afind').oninput=e=>{admFind=e.target.value;drawUsers();};
-  drawUsers();
+}
+const userTags=u=>`${u.admin?' <span class="tag">מנהל</span>':''}${u.blocked?' <span class="tag bad">חסום</span>':''}${u.deleted?' <span class="tag bad">בארכיון</span>':''}${u.ownKey?' <span class="tag survey">מפתח אישי</span>':''}`;
+function drawList(){
+  const box=$('#alist');if(!box)return;const q=admFind.trim().toLowerCase();
+  if(admTab==='quizzes'){
+    const list=adm.quizzes.filter(z=>!q||z.name.toLowerCase().includes(q)||z.user.includes(q));
+    box.innerHTML=list.slice(0,300).map(z=>`<button type="button" class="arow urow" data-z="${esc(z.id)}" data-zu="${z.uid}"><div class="grow"><b>${esc(z.name)}</b><small>${esc(z.user)} · ${z.count} שאלות</small></div><small>${z.updated?heb(z.updated):''}</small></button>`).join('')||'<p class="muted">לא נמצאו חידונים</p>';
+    $$('[data-z]',box).forEach(b=>b.onclick=()=>quizBox(b.dataset.zu,b.dataset.z));return;
+  }
+  const list=adm.users.filter(u=>!q||u.name.includes(q)).sort((a,b)=>b[admSort]-a[admSort]);
+  box.innerHTML=list.slice(0,300).map(u=>`<button type="button" class="arow urow ${u.blocked||u.deleted?'blocked':''}" data-open="${u.id}"><div class="grow"><b>${esc(u.name)}</b>${userTags(u)}<small>${u.quizzes} חידונים · ${u.questions} שאלות · ${u.games} משחקים · ${u.players} שחקנים</small></div><small>AI היום ${u.today}<br>${u.seen?heb(u.seen,true):'לא נכנס'}</small></button>`).join('')||'<p class="muted">לא נמצאו משתמשים</p>';
+  $$('[data-open]',box).forEach(b=>b.onclick=()=>userBox(b.dataset.open));
+}
+// כרטיס משתמש: הפעולות, החידונים שלו והמשחקים שהעביר
+async function userBox(uid){
+  const u=adm.users.find(x=>x.id===uid);if(!u)return;
+  const o={op:'user',uid},acts=u.deleted?`<button class="primary" data-a="restore">שחזור</button><small class="muted">נמחק ${heb(u.deleted)}</small>`:`${me.boss&&u.name!==me.user?`<button data-a="adm">${u.admin?'הסרת ניהול':'מינוי למנהל'}</button>`:''}${u.admin&&!me.boss&&u.name!==me.user?'':'<button data-a="pw">סיסמה חדשה</button>'}${u.admin?'':`<button data-a="block">${u.blocked?'ביטול חסימה':'חסימה'}</button><button class="danger" data-a="del">${ic('trash')} מחיקה</button>`}`;
+  modal(`<div id="ubox" class="mbox"><h2>${esc(u.name)}${userTags(u)}</h2><p class="muted">נרשם ${heb(u.created)} · ${u.seen?'נראה '+heb(u.seen,true):'לא נכנס'} · ${u.total} הודעות AI ב-30 יום · ${u.tokens.toLocaleString('he-IL')} טוקנים</p>
+    <div class="row">${acts}${u.admin?'':`<label class="row lim">מכסת AI ליום <select data-lim>${[...new Set([null,-1,0,5,10,20,50,100,200,u.limit??null])].map(v=>`<option value="${v??''}" ${(u.limit??null)===v?'selected':''}>${v===null?`רגיל (${adm.cfg.userDaily})`:v<0?'בלי הגבלה':v===0?'בלי AI משותף':v}</option>`).join('')}</select></label>`}</div>
+    <div id="uinfo"><p class="muted">טוען…</p></div><div class="row dfoot"><button type="button" data-close>סגירה</button></div></div>`);
+  const again=()=>{if(dlg.open&&$('#ubox'))userBox(uid);};
+  const lim=$('#ubox [data-lim]');if(lim)lim.onchange=()=>admDo({...o,act:'limit',value:lim.value},'נשמר');
+  $$('#ubox [data-a]').forEach(b=>b.onclick=async()=>{const a=b.dataset.a;
+    if(a==='adm'){if(sure('adm'+uid,u.admin?`לחצו שוב להסרת הניהול מ-${u.name}`:`לחצו שוב: ${u.name} יוכל לנהל את כל האתר`)){await admDo({...o,act:'admin',value:!u.admin},u.admin?'הניהול הוסר':'מונה למנהל');again();}}
+    else if(a==='restore'){await admDo({...o,act:'restore'},'המשתמש שוחזר');again();}
+    else if(a==='block'){await admDo({...o,act:'block',value:!u.blocked},u.blocked?'החסימה בוטלה':'המשתמש נחסם');again();}
+    else if(a==='del'){if(sure('del'+uid,`לחצו שוב למחיקת ${u.name} וכל החידונים שלו`)){await admDo({...o,act:'delete'},'נמחק. אפשר לשחזר במשך שבוע');again();}}
+    else{modal(`<form id="pwf"><h2>סיסמה חדשה ל-${esc(u.name)}</h2><input id="pwn" minlength="6" maxlength="100" required dir="ltr" autocomplete="new-password"><div class="row between dfoot"><button type="button" data-close>ביטול</button><button class="primary">החלפה</button></div></form>`);
+      $('#pwf').onsubmit=async e=>{e.preventDefault();const r=await admDo({...o,act:'password',value:$('#pwn').value},'הסיסמה הוחלפה');if(r.ok)userBox(uid);};}
+  });
+  const r=await api({cmd:'adm',op:'userinfo',uid});const box=$('#uinfo');if(!box||!r.ok)return;
+  box.innerHTML=`<h3>חידונים (${r.info.quizzes.length})</h3><div class="arch">${r.info.quizzes.map(z=>`<button type="button" class="arow urow" data-z="${esc(z.id)}"><div class="grow"><b>${esc(z.name)}</b><small>${z.count} שאלות</small></div><small>${z.updated?heb(z.updated):''}</small></button>`).join('')||'<p class="muted">אין עדיין</p>'}</div>
+    <h3>משחקים שהעביר (${r.info.games.length})</h3><div class="arch">${r.info.games.map(g=>`<div class="arow"><div class="grow"><b>${esc(g.title)}</b><small>${g.count} משתתפים${g.winner?' · ראשון: '+esc(g.winner):''}</small></div><small>${heb(g.date,true)}</small></div>`).join('')||'<p class="muted">אין עדיין</p>'}</div>`;
+  $$('[data-z]',box).forEach(b=>b.onclick=()=>quizBox(uid,b.dataset.z,uid));
+}
+async function quizBox(uid,id,back){
+  const r=await api({cmd:'adm',op:'quiz',uid,id});if(!r.ok)return say(r.error);const z=r.quiz;let n=0;
+  modal(`<div id="qbox" class="mbox"><h2>${esc(z.name)}</h2><p class="muted">של ${esc(z.user)}</p><div class="qview">${z.rows.map(q=>q.topic!==undefined?`<h3>${esc(q.topic)}</h3>`:`<div><b>${++n}. ${esc(q.text)}</b><ul>${q.answers.map((a,i)=>`<li class="${q.correct===i+1?'ok':''}">${esc(a)}</li>`).join('')}</ul></div>`).join('')||'<p class="muted">החידון ריק</p>'}</div>
+    <div class="row between dfoot"><button type="button" data-back>${back?'חזרה למשתמש':'סגירה'}</button><button type="button" class="primary" data-copy>העתקה לחידונים שלי</button></div></div>`);
+  $('#qbox [data-back]').onclick=()=>back?userBox(back):dlg.close();
+  $('#qbox [data-copy]').onclick=async e=>{e.currentTarget.disabled=true;const r=await api({cmd:'adm',op:'copyquiz',uid,id});if(!r.ok)return say(r.error);say('הועתק לחידונים שלכם');};
 }
 function keyWizardAdmin(box){
   box.innerHTML=`<form class="row" style="margin:10px 0"><input type="password" dir="ltr" autocomplete="off" aria-label="מפתח API כללי" placeholder="הדביקו מפתח API" style="max-width:340px"><button class="primary">שמירה</button><a class="btn" href="${KEY_URL}" target="_blank" rel="noopener">יצירת מפתח</a></form>`;
   box.querySelector('form').onsubmit=async e=>{e.preventDefault();const v=e.target.querySelector('input').value.trim();if(v)await admDo({op:'cfg',cfg:{key:v}},'המפתח נשמר לכל האתר');};
 }
-function drawUsers(){
-  const list=adm.users.filter(u=>!admFind||u.name.includes(admFind.toLowerCase()));
-  $('#atable').innerHTML=`<tr><th>משתמש</th><th>נראה</th><th>חידונים</th><th>משחקים</th><th>AI היום / 30 יום</th><th>מכסה ביום</th><th></th></tr>${list.slice(0,200).map(u=>`<tr data-u="${u.id}" class="${u.blocked?'blocked':''}"><td><b>${esc(u.name)}</b>${u.admin?' <span class="tag">מנהל</span>':''}${u.blocked?' <span class="tag bad">חסום</span>':''}${u.deleted?' <span class="tag bad">בארכיון</span>':''}${u.ownKey?' <span class="tag survey">מפתח אישי</span>':''}<br><span class="muted">נרשם ${heb(u.created)}</span></td>
-    <td>${u.seen?heb(u.seen,true):'—'}</td><td>${u.quizzes}<br><span class="muted">${u.questions} שאלות</span></td><td>${u.games}<br><span class="muted">${u.players} שחקנים${u.open?` · ${u.open} פתוחים`:''}</span></td><td>${u.today} / ${u.total}<br><span class="muted">${u.tokens.toLocaleString('he-IL')} טוקנים</span></td>
-    <td>${u.admin?'בלי הגבלה':`<select data-lim aria-label="מכסת AI ליום" style="min-width:128px">${[...new Set([null,-1,0,5,10,20,50,100,200,u.limit??null])].map(v=>`<option value="${v??''}" ${(u.limit??null)===v?'selected':''}>${v===null?`רגיל (${adm.cfg.userDaily})`:v<0?'בלי הגבלה':v===0?'בלי AI משותף':v+' ביום'}</option>`).join('')}</select>`}</td>
-    <td><div class="row" style="flex-wrap:nowrap;gap:6px">${u.deleted?`<button class="primary" data-a="restore">שחזור</button><small class="muted">נמחק ${heb(u.deleted)}</small>`:`${me.boss&&u.name!==me.user?`<button data-a="adm">${u.admin?'הסרת ניהול':'מינוי למנהל'}</button>`:''}${u.admin&&!me.boss&&u.name!==me.user?'':'<button data-a="pw">סיסמה</button>'}${u.admin?'':`<button data-a="block">${u.blocked?'ביטול חסימה':'חסימה'}</button><button class="icon danger" data-a="del" aria-label="מחיקה">${ic('trash')}</button>`}`}</div></td></tr>`).join('')}`;
-  $$('#atable [data-u]').forEach(tr=>{const u=adm.users.find(x=>x.id===tr.dataset.u),o={op:'user',uid:u.id};
-    const lim=tr.querySelector('[data-lim]');if(lim)lim.onchange=()=>admDo({...o,act:'limit',value:lim.value},'נשמר');
-    $$('[data-a]',tr).forEach(b=>b.onclick=()=>{
-      if(b.dataset.a==='adm'){if(sure('adm'+u.id,u.admin?`לחצו שוב להסרת הניהול מ-${u.name}`:`לחצו שוב: ${u.name} יוכל לנהל את כל האתר`))admDo({...o,act:'admin',value:!u.admin},u.admin?'הניהול הוסר':'מונה למנהל');}
-      else if(b.dataset.a==='restore')admDo({...o,act:'restore'},'המשתמש שוחזר');
-      else if(b.dataset.a==='block')admDo({...o,act:'block',value:!u.blocked},u.blocked?'החסימה בוטלה':'המשתמש נחסם');
-      else if(b.dataset.a==='del'){if(sure('del'+u.id,`לחצו שוב למחיקת ${u.name} וכל החידונים שלו`))admDo({...o,act:'delete'},'נמחק. אפשר לשחזר במשך שבוע');}
-      else{modal(`<form id="pwf"><h2>סיסמה חדשה ל-${esc(u.name)}</h2><input id="pwn" minlength="6" maxlength="100" required dir="ltr" autocomplete="off"><div class="row between dfoot"><button type="button" data-close>ביטול</button><button class="primary">החלפה</button></div></form>`);
-        $('#pwf').onsubmit=async e=>{e.preventDefault();const r=await admDo({...o,act:'password',value:$('#pwn').value},'הסיסמה הוחלפה');if(r.ok)dlg.close();};}
-    });});
-}
-
 /* ========== שמירה אוטומטית ========== */
 function changed(){pending=true;mark('שומר…');clearTimeout(saveT);saveT=setTimeout(flush,600);}
 function mark(t){const e=$('#saved');if(e)e.innerHTML=t;}
@@ -1399,18 +1463,23 @@ const template=()=>excel([H,['כמה חומשי תורה יש?','שאלה','שי
 
 /* ---------- לשוניות נוספות ---------- */
 const sw=(id,on,t,small)=>`<label class="switch"><span>${t}<small>${small}</small></span><input type="checkbox" id="${id}" ${on?'checked':''}></label>`;
-const OPTS={time:20,shuffleQ:false,shuffleA:false,points:1000,speed:true,speedDrop:50,streak:true,streakStep:100,streakMax:5,jokerMult:2,auto:0,topEvery:0,winners:5,introSec:4.5,mediaSec:0,showEvery:10,topicSec:6,pv:2,theme:'blue',pad:'screen',phoneKey:true,kosher:false,phoneRead:'beep',phoneResult:'sound',phoneLead:1,listOnly:false,pickName:false,sound:true,bgm:true,intros:true,introSurvey:'',introJoker:'',introMedia:true,introImage:'',introVideo:'',introAudio:''};
+const OPTS={time:20,shuffleQ:false,shuffleA:false,points:1000,speed:true,speedDrop:50,streak:true,streakStep:100,streakMax:5,jokerMult:2,auto:0,topEvery:0,winners:5,introSec:4.5,mediaSec:0,showEvery:10,topicSec:6,pv:2,theme:'blue',pad:'screen',phoneKey:true,kosher:false,phoneRead:'beep',phoneResult:'sound',phoneLead:1,listOnly:false,pickName:false,sound:true,bgm:true,intros:true,introSurvey:'',introJoker:'',introMedia:true,introImage:'',introVideo:'',introAudio:'',emptySeats:true,topSec:0,teams:0,teamMode:'auto',teamScore:'avg',teamNames:''};
 function tabSettings(){
   const o=Q.opts;delete o.phonePoints;o.speed??=me.settings.speed;o.streak??=me.settings.streak;
   const sel=(id,label,list)=>`<label class="field">${label}<select id="${id}">${list.map(([v,t])=>`<option value="${v}" ${String(o[id])===String(v)?'selected':''}>${t}</option>`).join('')}</select></label>`,
     nf=(id,label,min,max,step=1)=>`<label class="field">${label}<input type="number" id="${id}" min="${min}" max="${max}" step="${step}" value="${o[id]}"></label>`,
     grid=h=>`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:14px 0">${h}</div>`;
   $('#tab').innerHTML=`<section class="card"><h2>עיצוב</h2>${grid(sel('theme','עיצוב המסך',[['blue','אבן כחולה (הרגיל)'],['red','אדום וזהב']])+sel('pad','מה רואים המשתתפים בטלפון שלהם',[['screen','השאלה והתשובות'],['remote','שלט עם מספרים, כמו קליקר'],['choose','כל משתתף בוחר']]))}</section>
-  <section class="card"><h2>סוג המשחק</h2>${sw('kosher',o.kosher,'משחק בטלפון בלבד (כשר)','במסך לא מוצגים ברקוד וקישור, ואי אפשר להצטרף מהאתר')}${sw('pickName',o.pickName,'להציע למצטרפים לבחור שם מהרשימה','כבוי: כל אחד כותב את שמו')}${sw('listOnly',o.listOnly,'כניסה מהאתר רק עם שם מהרשימה','השמות נקבעים בדף <a href="#people">משתתפים</a>')}${sw('sound',o.sound,'צלילים במסך הראשי','כיבוי משתיק הכל. אפשר להחליף גם תוך כדי משחק')}${sw('bgm',o.bgm,'מנגינת רקע','כבוי: בלי מוזיקה, והצלילים נשארים')}</section>
+  <section class="card"><h2>סוג המשחק</h2>${sw('kosher',o.kosher,'משחק בטלפון בלבד (כשר)','במסך לא מוצגים ברקוד וקישור, ואי אפשר להצטרף מהאתר')}${sw('pickName',o.pickName,'להציע למצטרפים לבחור שם מהרשימה','כבוי: כל אחד כותב את שמו')}${sw('listOnly',o.listOnly,'כניסה מהאתר רק עם שם מהרשימה','השמות נקבעים בדף <a href="#people">משתתפים</a>')}${sw('emptySeats',o.emptySeats!==false,'כיסאות ריקים במסך הכניסה','כבוי: כיסא מופיע רק כשמישהו נכנס')}${sw('sound',o.sound,'צלילים במסך הראשי','כיבוי משתיק הכל. אפשר להחליף גם תוך כדי משחק')}${sw('bgm',o.bgm,'מנגינת רקע','כבוי: בלי מוזיקה, והצלילים נשארים')}</section>
+  <section class="card"><h2>${ic('people')} קבוצות</h2>${grid(sel('teams','משחק בקבוצות',[[0,'בלי, כל אחד לעצמו'],[2,'2 קבוצות'],[3,'3 קבוצות'],[4,'4 קבוצות'],[5,'5 קבוצות'],[6,'6 קבוצות']])
+      +sel('teamMode','איך משתבצים',[['auto','אוטומטית, מאוזן'],['choose','כל משתתף בוחר בטלפון שלו']])
+      +sel('teamScore','ניקוד הקבוצה',[['avg','ממוצע לחבר (הוגן גם כשהגודל שונה)'],['sum','סכום הנקודות']]))}
+    <div class="tnames" id="tnames"></div><p class="muted">מתקשרים בטלפון משובצים אוטומטית ושומעים את שם הקבוצה. בזמן משחק אפשר להעביר משתתפים ולאזן.</p></section>
   <section class="card"><h2>קצב</h2>${grid(nf('time','זמן לשאלה (שניות)',5,300)
       +sel('auto','מעבר אחרי חשיפת התשובה',[[0,'ידני: אני לוחץ'],[5,'אחרי 5 שניות'],[8,'אחרי 8 שניות'],[12,'אחרי 12 שניות'],[20,'אחרי 20 שניות']])
       +sel('topEvery','הצגת המובילים',[[0,'רק כשאני לוחץ'],[1,'אחרי כל שאלה'],[3,'כל 3 שאלות'],[5,'כל 5 שאלות'],[10,'כל 10 שאלות']])
       +sel('showEvery','להציג ״מי קלע?״ (מי ענה נכון עכשיו)',[[0,'בלי'],[3,'כל 3 שאלות'],[5,'כל 5 שאלות'],[10,'כל 10 שאלות'],[15,'כל 15 שאלות'],[20,'כל 20 שאלות']])
+      +sel('topSec','במעבר אוטומטי, המובילים ו״מי קלע״ נשארים',[[0,'עד שאני לוחץ'],[8,'8 שניות'],[12,'12 שניות'],[20,'20 שניות']])
       +nf('topicSec','כמה שניות פתיח הנושא מוצג',2,20,.5)
       +sel('winners','בטקס הסיום',[[5,'5 המקומות הראשונים'],[3,'3 המקומות הראשונים']]))}
     <p class="muted">כשהמובילים ו״מי קלע״ חלים על אותה שאלה, מוצג רק אחד מהם, לסירוגין. למשל 5 ו-5: אחרי שאלה 5 המובילים, ואחרי שאלה 10 מי קלע.</p>
@@ -1426,9 +1495,14 @@ function tabSettings(){
   <p class="muted">שינויים נשמרים ומתעדכנים מייד, גם במשחק שכבר פתוח.</p>`;
   const example=()=>{const hi=o.points,lo=o.speed?Math.round(o.points*(1-o.speedDrop/100)):o.points;$('#example').textContent=`לדוגמה: תשובה נכונה שווה ${hi===lo?hi:`בין ${lo} ל-${hi}`} נקודות${o.streak?`, ועוד עד ${o.streakStep*o.streakMax} על רצף`:''}.`;};
   example();
-  $('#tab').onchange=e=>{const t=e.target,k=t.id;if(!(k in OPTS))return;
+  // שמות הקבוצות: שדה לכל קבוצה, עם הצבע שלה
+  const names=()=>{const own=String(o.teamNames||'').split(',');$('#tnames').innerHTML=[...Array(o.teams||0)].map((_,i)=>`<label class="tname" style="--tc:${TC[i]}"><i></i><input data-tn="${i}" maxlength="18" placeholder="${TEAM_NAMES[i]}" value="${esc(own[i]||'')}" aria-label="שם קבוצה ${i+1}"></label>`).join('');};
+  names();
+  $('#tab').onchange=e=>{const t=e.target,k=t.id;
+    if(t.dataset.tn!==undefined){o.teamNames=$$('[data-tn]').map(x=>x.value.replace(/,/g,' ').trim()).join(',');return changed();}
+    if(!(k in OPTS))return;
     if(t.type==='checkbox')o[k]=t.checked;else if(typeof OPTS[k]==='number'){const v=t.value===''?OPTS[k]:+t.value;o[k]=t.type==='number'?Math.min(+t.max,Math.max(+t.min,v)):v;t.value=o[k];}else o[k]=t.value.trim();
-    example();changed();};
+    if(k==='teams')names();example();changed();};
 }
 function tabPlay(){
   const bad=Q.rows.filter(problem).length,ok=qTotal()-Q.rows.filter(r=>!isTopic(r)&&problem(r)).length;
@@ -1442,10 +1516,11 @@ function gameCard(g,i,open){
     const c=pct===null?'var(--soft)':pct>=60?'var(--green)':pct>=30?'var(--amber)':'var(--red)';
     return`<div class="qs">${pct===null?`<div class="ring" style="--p:0;--c:var(--soft)"><b>${q.correct<0?'סקר':'—'}</b></div>`:`<div class="ring" style="--p:${pct};--c:${c}" title="אחוז הצודקים"><b>${pct}%</b></div>`}
       <div><b>${n+1}. ${esc(q.text)}</b><p class="muted">${all} ענו${pct===null?'':` · ${q.dist[q.correct]} צדקו`}</p>${(q.options||[]).map((o,k)=>`<div class="row2 ${q.correct===k?'ok':''}"><span>${q.correct===k?'✓ ':''}${esc(o)}</span><span>${q.dist[k]} (${all?Math.round(q.dist[k]/all*100):0}%)</span><div class="bar"><i style="width:${all?q.dist[k]/all*100:0}%"></i></div></div>`).join('')}</div></div>`;});
+  const teamLine=g.teams?`<p class="tline2">${g.teams.map(([n,sc,c],i)=>`<span class="tag">${i?'':'🏆 '}${esc(n)}: ${sc} (${c})</span>`).join(' ')}</p>`:'';
   const avg=g.scores.length?Math.round(g.scores.reduce((a,x)=>a+x[1],0)/g.scores.length):0;
   return`<section class="card"><div class="row between"><div><h2>${esc(g.title)}</h2><p class="muted">${heb(g.date,true)}</p></div><button data-x="${i}">${ic('save')} הורדה ל-Excel</button></div>
   <details style="margin-top:8px" ${open?'open':''}><summary class="muted">${g.scores.length} משתתפים${g.scores[0]?` · ראשון: ${esc(g.scores[0][0])}`:''}</summary>
-  <div class="sum"><div><b>${g.scores.length}</b>משתתפים</div><div><b>${qs.length}</b>שאלות</div><div><b>${answered?Math.round(right/answered*100)+'%':'—'}</b>תשובות נכונות</div><div><b>${avg}</b>ניקוד ממוצע</div></div>
+  <div class="sum"><div><b>${g.scores.length}</b>משתתפים</div><div><b>${qs.length}</b>שאלות</div><div><b>${answered?Math.round(right/answered*100)+'%':'—'}</b>תשובות נכונות</div><div><b>${avg}</b>ניקוד ממוצע</div></div>${teamLine}
   <div class="podium">${g.scores.slice(0,3).map((x,k)=>`<div class="p${k+1}"><i>${['🥇','🥈','🥉'][k]}</i><b>${esc(x[0])}</b><span class="muted">${x[1]} נק׳</span></div>`).join('')}</div>
   <details><summary class="muted">כל הדירוג</summary><div class="scroll"><table><tr><th>מקום</th><th>שם</th><th>ניקוד</th></tr>${g.scores.map((x,k)=>`<tr><td>${k+1}</td><td>${esc(x[0])}</td><td>${x[1]}</td></tr>`).join('')}</table></div></details>
   ${rows.length?`<h3 style="margin:14px 0 4px">שאלה אחר שאלה</h3>${rows.join('')}`:''}</details></section>`;
@@ -1550,16 +1625,16 @@ function settings(){
     <section class="card"><h2>המסך הראשי</h2>${sw('noButtons',s.noButtons,'מסך הקרנה בלי כפתורים','הכל נשלט מהאזור האישי (מקשי המקלדת עדיין עובדים)')}${sw('showPhone',s.showPhone,'להציג את מספר הטלפון על המסך','')}</section>
     <section class="card"><h2>מוזיקת רקע</h2><label class="field" style="max-width:340px">המנגינות המובנות<select id="musicStyle">${[['calm','רגועה (אקורדים ופעמונים)'],['lively','קצבית (כמו בגרסה הקודמת)'],['off','כבויה']].map(([v,t])=>`<option value="${v}" ${(s.musicStyle||'calm')===v?'selected':''}>${t}</option>`).join('')}</select></label>
       <p class="muted" style="margin-top:12px">אפשר לשים מוזיקה אמיתית לכל חלק: קובץ מהמחשב (נשמר במחשב הזה) או קישור ישיר ל-mp3.</p>
-      ${[['lobby','המתנה'],['think','זמן לענות'],['top','מובילים ו״מי קלע״'],['win','טקס הסיום']].map(([k,t])=>{const v=s.music?.[k]||'';return`<div class="music"><b>${t}</b><input data-mu="${k}" dir="ltr" placeholder="https://....mp3" value="${esc(v)}" ${v.startsWith('local:')?'readonly':''}><label class="btn">${ic('file')} קובץ<input type="file" accept="audio/*" data-muf="${k}" hidden></label><button type="button" class="icon" data-mux="${k}" title="חזרה למנגינה המובנית" aria-label="הסרה" ${v?'':'disabled'}>${ic('x')}</button></div>`;}).join('')}</section>
+      ${[['lobby','המתנה'],['think','זמן לענות'],['top','מובילים ו״מי קלע״'],['cer','טקס הסיום, בזמן ההכרזות'],['win','אחרי ההכרזה על המנצח']].map(([k,t])=>{const v=s.music?.[k]||'';return`<div class="music"><b>${t}</b><input data-mu="${k}" name="music-${k}" dir="ltr" autocomplete="off" data-lpignore="true" data-1p-ignore placeholder="https://....mp3" value="${esc(v)}" ${v.startsWith('local:')?'readonly':''}><label class="btn">${ic('file')} קובץ<input type="file" accept="audio/*" data-muf="${k}" hidden></label><button type="button" class="icon" data-mux="${k}" title="חזרה למנגינה המובנית" aria-label="הסרה" ${v?'':'disabled'}>${ic('x')}</button></div>`;}).join('')}</section>
     ${me.admin?`<details class="card adv"><summary><b>הגדרות מתקדמות (מנהל)</b></summary>
-      <div class="row" style="gap:14px;margin-top:14px;align-items:flex-end"><label class="field" style="max-width:260px">מספר הטלפון שמוצג<input id="phone" dir="ltr" inputmode="tel" placeholder="${esc(me.sharedPhone)}" value="${esc(s.phone||'')}"></label>
+      <div class="row" style="gap:14px;margin-top:14px;align-items:flex-end"><label class="field" style="max-width:260px">מספר הטלפון שמוצג<input id="phone" autocomplete="off" dir="ltr" inputmode="tel" placeholder="${esc(me.sharedPhone)}" value="${esc(s.phone||'')}"></label>
       <label class="field" style="max-width:260px">זיכוי זמן למתקשרים (שניות)<input id="lag" type="number" min="0" max="5" step="0.5" value="${s.lag}"></label></div>
       <h3 style="margin-top:14px">קו טלפון נוסף</h3><p class="muted">בשלוחה בימות המשיח, בקובץ ext.ini:</p><pre class="copybox" id="ini">${esc(api_)}</pre><button type="button" id="cpini">${ic('copy')} העתקה</button>
       <p class="muted" style="margin-top:10px">תמונות: ${me.images||0}, ${((me.imagesKB||0)/1024).toFixed(1)} מ״ב. צלילי הטלפון נלקחים מתיקיית hidai במערכת.</p></details>`:''}
     </div>
     <section class="card" id="aisec"><h2>סוכן AI</h2><p class="muted">${me.ai?.own?'מחובר עם המפתח האישי שלכם (מסתיים ב-'+esc(me.ai.tail)+').':me.ai?.shared?'עובד עם המפתח של האתר, אין צורך בהגדרה.':'כדי להשתמש בסוכן מחברים פעם אחת מפתח חינמי של Google.'} את הסוכן פותחים בעיגול AI בפינת המסך.</p>
       <details ${me.ai?.own||me.ai?.shared?'':'open'}><summary>${me.ai?.own?'החלפת המפתח':'חיבור מפתח אישי (בלי הגבלה יומית)'}</summary><div id="skw" style="max-width:520px;margin-top:10px"></div></details>${me.ai?.own?'<button type="button" class="danger" id="aikdel">ניתוק המפתח</button>':''}</section>
-    <section class="card"><h2>החשבון שלי</h2><p class="muted">מחוברים כ-${esc(me.user)}</p><form class="row" id="cp" style="margin-top:10px"><input id="np" type="password" autocomplete="new-password" placeholder="סיסמה חדשה" aria-label="סיסמה חדשה" style="max-width:280px"><button>החלפת סיסמה</button></form></section>`;
+    <section class="card"><h2>החשבון שלי</h2><p class="muted">מחוברים כ-${esc(me.user)}</p><form class="row" id="cp" style="margin-top:10px"><input type="text" name="username" autocomplete="username" value="${esc(me.user)}" readonly tabindex="-1" aria-hidden="true" class="offscreen"><input id="np" type="password" autocomplete="new-password" placeholder="סיסמה חדשה" aria-label="סיסמה חדשה" style="max-width:280px"><button>החלפת סיסמה</button></form></section>`;
   const saveS=async()=>{const r=await api({cmd:'settings',settings:{...me.settings,showPhone:$('#showPhone').checked,noButtons:$('#noButtons').checked,lag:$('#lag')?.value??me.settings.lag,phone:$('#phone')?.value??me.settings.phone,musicStyle:$('#musicStyle').value,
     music:Object.fromEntries($$('[data-mu]').map(x=>[x.dataset.mu,x.value.trim()]))}});if(r.ok)mark(ic('check')+' נשמר');return r;};
   $('#sf').onchange=async e=>{const f=e.target.dataset.muf;
@@ -1599,7 +1674,7 @@ function drawLive(){
         <section class="card stagecard"><div class="stagewrap"><div class="stagebox"><iframe title="תצוגת המסך הראשי" tabindex="-1" src="${esc(screenUrl())}&preview"></iframe></div></div><div id="lplayer"></div>
           <div class="row between screenrow"><a class="btn primary" href="${esc(screenUrl())}" target="_blank">${ic('screen')} פתיחת המסך למקרן</a><button id="copy">${ic('link')} קישור למחשב אחר</button></div></section>
         <section class="card" id="ctl"></section><div id="fix"></div></div>
-      <div><section class="card codebox" id="join"></section><section class="card" id="players"></section></div></div></div>`;
+      <div><section class="card codebox" id="join"></section><section class="card" id="tboard" hidden></section><section class="card" id="players"></section></div></div></div>`;
     stageWatch.disconnect();stageWatch.observe($('.stagebox'));
     $('#copy').onclick=()=>navigator.clipboard.writeText(screenUrl()).then(()=>say('הקישור הועתק. מי שמחזיק בו יכול לשלוט במשחק הזה'),()=>say(screenUrl()));
   }
@@ -1611,29 +1686,33 @@ function drawLive(){
   put('#rooms',me.rooms.length>1?`<div class="row">${me.rooms.map(r=>`<button class="${r.code===roomCode?'primary':''}" data-room="${r.code}">${esc(r.title)} · ${r.code}</button>`).join('')}</div>`:'',el=>$$('[data-room]',el).forEach(b=>b.onclick=()=>{roomCode=b.dataset.room;live();}));
   put('#head',`<div class="row between"><h1>${esc(L.title)}</h1><div class="now"><span class="state ${L.paused?'warn':''}">${L.paused?'מושהה':label}</span><span class="state">שאלה ${Math.max(0,Math.min(L.i+1,L.total))}/${L.total}</span><span class="state">${ic('people')} ${on}</span><span class="state conly">קוד ${L.code}</span>${L.phase==='question'?`<span class="state">ענו ${done}/${on}</span>`:''}<button id="cmpct" title="מצב תצוגה">${ic('eye')} ${store('bz_compact')?'תצוגה מלאה':'תצוגה מצומצמת'}</button></div></div>`,el=>{
     el.querySelector('#cmpct').onclick=()=>{store('bz_compact',store('bz_compact')?'':'1');$('#head')._h='';drawLive();fitStage();};});
-  const tile=(c,i,t,o={})=>`<button data-c="${c}" class="${o.on?'on':''} ${o.bad?'bad':''}" ${o.off?'disabled':''} ${o.sure?'data-sure':''}>${ic(i)}<span>${t}</span></button>`,S=me.settings,O=L.opts||{};
+  const tile=(c,i,t,o={})=>`<button data-c="${c}" class="${o.on?'on':''} ${o.bad?'bad':''} ${o.cls||''}" ${o.off?'disabled':''} ${o.sure?'data-sure':''}>${ic(i)}<span>${t}</span></button>`,S=me.settings,O=L.opts||{};
   put('#ctl',`<button class="primary main" data-c="next" ${!L.total||L.phase==='end'||L.phase==='ready'?'disabled':''}>${ic(L.phase==='lobby'?'play':'next')}<span>${next}<small>${hint}</small></span></button>
     <button class="backq" data-c="back" ${L.phase==='lobby'||(L.phase!=='end'&&L.i<1)?'disabled':''}>${ic('redo')} לשאלה הקודמת</button>
     <h3 style="margin:16px 0 8px">תוך כדי משחק</h3><div class="tiles">${tile('pause',L.paused?'play':'pause',L.paused?'המשך':'השהיה',{on:L.paused,off:!['lobby','question','reveal'].includes(L.phase)})}
-    ${tile('top','chart','מי מוביל',{on:L.view==='top'&&L.phase==='reveal',off:L.phase!=='reveal'})}${tile('spot','spot','מי קלע?',{on:L.view==='spot'&&L.phase==='reveal',off:L.phase!=='reveal'})}${tile('addtime','clock','+10 שניות',{off:L.phase!=='question'})}${tile('lock','lock',L.locked?'הכניסה נעולה':'נעילת כניסה',{on:L.locked})}</div>
+    ${tile('top','chart','מי מוביל',{on:L.view==='top'&&L.phase==='reveal',off:L.phase!=='reveal'})}${tile('spot','spot','מי קלע?',{on:L.view==='spot'&&L.phase==='reveal',off:L.phase!=='reveal'})}${tile('addtime','clock','+10 שניות',{off:L.phase!=='question'})}${tile('lock','lock',L.locked?'הכניסה נעולה':'נעילת כניסה',{on:L.locked})}${tile('u:teams','people','קבוצות',{on:O.teams>0})}${tile('u:screen','screen','מסך מקרן',{cls:'conly scr'})}</div>
     <button class="more" data-c="more" aria-expanded="false">${ic('gear')} עוד אפשרויות</button>
-    <div class="full-only"><h3 style="margin:16px 0 8px">תצוגה</h3><div class="tiles">${tile('o:theme','image',O.theme==='red'?'אדום־זהב':'עיצוב כחול',{on:O.theme==='red'})}${tile('o:pad','phone',{screen:'בטלפון: שאלות',remote:'בטלפון: שלט',choose:'בטלפון: לבחירה'}[O.pad||'screen'],{on:O.pad&&O.pad!=='screen'})}${tile('o:kosher','phone','טלפון בלבד',{on:O.kosher})}${tile('s:noButtons','eye','מסך בלי כפתורים',{on:S.noButtons})}${tile('o:sound','sound','צלילים',{on:O.sound!==false})}${tile('o:bgm','sound','מנגינת רקע',{on:O.bgm!==false,off:O.sound===false})}</div>
+    <div class="full-only"><h3 style="margin:16px 0 8px">תצוגה</h3><div class="tiles">${tile('o:theme','image',O.theme==='red'?'אדום־זהב':'עיצוב כחול',{on:O.theme==='red'})}${tile('o:pad','phone',{screen:'בטלפון: שאלות',remote:'בטלפון: שלט',choose:'בטלפון: לבחירה'}[O.pad||'screen'],{on:O.pad&&O.pad!=='screen'})}${tile('o:kosher','phone','טלפון בלבד',{on:O.kosher})}${tile('o:emptySeats','people','כיסאות ריקים',{on:O.emptySeats!==false})}${tile('s:noButtons','eye','מסך בלי כפתורים',{on:S.noButtons})}${tile('o:sound','sound','צלילים',{on:O.sound!==false})}${tile('o:bgm','sound','מנגינת רקע',{on:O.bgm!==false,off:O.sound===false})}</div>
     <h3 style="margin:16px 0 8px">מעבר וסיום</h3><select id="jump" aria-label="קפיצה לשאלה"><option value="">קפיצה לשאלה…</option>${L.questions.map((q,i)=>`<option value="${i}">${i+1}. ${esc(q.slice(0,60))}</option>`).join('')}</select>
     <div class="tiles" style="margin-top:10px">${tile('finish','cup','סיום וטקס',{sure:1,off:!(L.i>=0&&L.phase!=='end')})}${tile('restart','redo','משחק חוזר',{sure:1})}${tile('reset','people','ניקוי שחקנים',{sure:1,bad:1})}${tile('close','x','סגירת המשחק',{sure:1,bad:1})}</div>
-    <div class="tiles conly">${tile('u:screen','screen','מסך מקרן')}${tile('u:copy','link','קישור')}</div></div>`,el=>{
+    <div class="tiles conly">${tile('u:copy','link','קישור למסך המקרן')}</div></div>`,el=>{
     $$('[data-c]',el).forEach(b=>b.onclick=async()=>{b.blur();const c=b.dataset.c;
       if(b.hasAttribute('data-sure')&&!sure(c))return;
       if(c==='s:noButtons'){const r=await api({cmd:'settings',settings:{...me.settings,noButtons:!me.settings.noButtons}});if(r.ok)drawLive();return;}
       if(c==='more'){$('#lv').classList.toggle('open');return;}
       if(c==='back')return goAsked(room.phase==='end'?room.total-1:room.i-1);
+      if(c==='u:teams')return teamsBox();
       if(c==='u:screen')return void window.open(screenUrl(),'_blank');if(c==='u:copy')return $('#copy').click();
-      if(c.startsWith('o:')){const k=c.slice(2);return act('opt',{key_:k,value:k==='theme'?(room.opts.theme==='red'?'blue':'red'):k==='pad'?({screen:'remote',remote:'choose',choose:'screen'})[room.opts.pad||'screen']:k==='sound'||k==='bgm'?room.opts[k]===false:!room.opts[k]});}
+      if(c.startsWith('o:')){const k=c.slice(2);return act('opt',{key_:k,value:k==='theme'?(room.opts.theme==='red'?'blue':'red'):k==='pad'?({screen:'remote',remote:'choose',choose:'screen'})[room.opts.pad||'screen']:k==='sound'||k==='bgm'||k==='emptySeats'?room.opts[k]===false:!room.opts[k]});}
       if(c==='next'){if(b.classList.contains('going'))return;b.classList.add('going');const t=b.querySelector('span');if(t)t.firstChild.textContent='עובר…';setTimeout(()=>{$('#ctl')._h='';drawLive();},1100);}
       act(c);});
     $('#jump').onchange=e=>{if(e.target.value!==''){e.target.blur();const n=+e.target.value;if(room.played.some(q=>q.i===n))goAsked(n);else act('jump',{n});e.target.value='';}};
   });
   put('#join',`<p class="muted">קוד המשחק</p><div class="code">${L.code}</div>${O.kosher?'':'<div class="qrbox" id="qr" style="margin:8px auto"></div>'}<p class="muted">${O.kosher?'בטלפון בלבד: ':esc(location.host)+' או '}<span dir="ltr">${esc(me.phone)}</span></p>`,()=>{if(window.QRCode&&$('#qr'))new QRCode($('#qr'),{text:location.origin+'/?code='+L.code,width:300,height:300});});
-  if(!$('#players input:focus'))put('#players',`<h2>משתתפים (${L.players.length})</h2>${L.players.length?`<div class="plist">${L.players.map(p=>`<div class="pl" data-pid="${esc(p.id)}"><span class="dot ${p.off?'off':''}" title="${p.off?'לא מחובר':'מחובר'}"></span>${ic(p.phone?'phone':'screen')}<input value="${esc(p.name)}" maxlength="18" data-rename aria-label="שם, לשינוי כותבים ולוחצים Enter">${p.done?ic('check'):''}<b>${p.score}</b><button data-d="100" title="הוספת 100 נקודות">+</button><button data-d="-100" title="הורדת 100 נקודות">−</button><button class="danger" data-kick aria-label="הסרה">${ic('x')}</button></div>`).join('')}</div>`:'<p class="muted">עוד לא הצטרף אף אחד</p>'}`,el=>{
+  const tb=$('#tboard');tb.hidden=!L.teams;
+  put('#tboard',L.teams?`<div class="row between"><h2>קבוצות</h2><button type="button" data-tm>${ic('edit')} ניהול</button></div>${teamBars(L.teams)}`:'',el=>{const b=el.querySelector('[data-tm]');if(b)b.onclick=()=>teamsBox();});
+  if($('#teamsbox')&&dlg.open&&!dlg.querySelector('input:focus'))drawTeamsBox();
+  if(!$('#players input:focus'))put('#players',`<h2>משתתפים (${L.players.length})</h2>${L.players.length?`<div class="plist">${L.players.map(p=>`<div class="pl" data-pid="${esc(p.id)}"><span class="dot ${p.off?'off':''}" title="${p.off?'לא מחובר':'מחובר'}"></span>${ic(p.phone?'phone':'screen')}${L.teams?`<i class="tdot" style="--tc:${TC[p.team]||'#999'}" title="${esc(L.teams[p.team]?.name||'בלי קבוצה')}"></i>`:''}<input value="${esc(p.name)}" maxlength="18" data-rename aria-label="שם, לשינוי כותבים ולוחצים Enter">${p.done?ic('check'):''}<b>${p.score}</b><button data-d="100" title="הוספת 100 נקודות">+</button><button data-d="-100" title="הורדת 100 נקודות">−</button><button class="danger" data-kick aria-label="הסרה">${ic('x')}</button></div>`).join('')}</div>`:'<p class="muted">עוד לא הצטרף אף אחד</p>'}`,el=>{
     $$('.pl',el).forEach(row=>{const pid=row.dataset.pid;
       row.querySelector('[data-rename]').onchange=e=>{e.target.blur();act('rename',{pid,name:e.target.value});};
       $$('[data-d]',row).forEach(b=>b.onclick=()=>{b.blur();act('score',{pid,delta:+b.dataset.d});});
@@ -1645,6 +1724,27 @@ function drawLive(){
     $$('[data-fix]',el).forEach(b=>b.onclick=async()=>{b.blur();const r=await act('correct',{n:+b.dataset.fix,correct:+b.dataset.k});if(r?.ok)say('הניקוד עודכן');});
     $$('[data-void]',el).forEach(b=>b.onclick=()=>{b.blur();act('void',{n:+b.dataset.void});});
   });
+}
+/* --- קבוצות בזמן משחק --- */
+const TC=['#2f8cff','#1fa35a','#8e5bff','#f07a12','#0e9fb0','#e6438a'],TEAM_NAMES=['האריות','הנשרים','האיילים','הנמרים','הדולפינים','הצבאים'];
+const teamBars=t=>{const max=Math.max(1,...t.map(x=>x.score));return`<div class="tbars">${[...t].sort((a,b)=>b.score-a.score).map(x=>`<div style="--tc:${TC[x.i]}"><span>${esc(x.name)} <small>${x.count}</small></span><b>${x.score}</b><i><u style="width:${x.score/max*100}%"></u></i></div>`).join('')}</div>`;};
+function teamsBox(){modal('<div id="teamsbox" class="mbox"></div>');drawTeamsBox();}
+function drawTeamsBox(){
+  const box=$('#teamsbox');if(!box||!room)return;const O=room.opts,n=O.teams;
+  const seg=(k,list)=>`<div class="seg">${list.map(([v,t])=>`<button type="button" data-k="${k}" data-v="${v}" class="${String(O[k])===String(v)?'on':''}">${t}</button>`).join('')}</div>`;
+  const html=`<h2>קבוצות</h2><p class="muted">כמה קבוצות?</p>${seg('teams',[[0,'בלי'],[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6']])}
+    ${n?`<div class="trow2"><div><p class="muted">איך משתבצים</p>${seg('teamMode',[['auto','אוטומטי'],['choose','המשתתפים בוחרים']])}</div><div><p class="muted">ניקוד הקבוצה</p>${seg('teamScore',[['avg','ממוצע'],['sum','סכום']])}</div></div>
+    <div class="tcols">${(room.teams||[]).map(t=>`<div class="tcol" style="--tc:${TC[t.i]}"><input data-tn="${t.i}" value="${esc(t.name)}" maxlength="18" aria-label="שם קבוצה ${t.i+1}"><small>${t.count} משתתפים · ${t.score} נק׳</small><div>${room.players.filter(p=>p.team===t.i).map(p=>`<button type="button" class="pchip ${p.off?'off':''}" data-mv="${esc(p.id)}" data-to="${(t.i+1)%n}" title="העברה לקבוצה הבאה">${esc(p.name)}</button>`).join('')}</div></div>`).join('')}</div>
+    <p class="muted">לחיצה על שם מעבירה אותו לקבוצה הבאה. אפשר גם לגרור.</p>`:'<p class="muted">בלי קבוצות: כל אחד משחק לעצמו.</p>'}
+    <div class="row between dfoot">${n?'<button type="button" data-bal>איזון אוטומטי</button>':'<span></span>'}<button type="button" class="primary" data-close>סגירה</button></div>`;
+  if(box._h===html)return;box._h=html;box.innerHTML=html;
+  const go=async(cmd,extra)=>{await act(cmd,extra);drawTeamsBox();};
+  box.querySelector('[data-close]').onclick=()=>dlg.close();
+  $$('[data-k]',box).forEach(b=>b.onclick=()=>go('opt',{key_:b.dataset.k,value:b.dataset.k==='teams'?+b.dataset.v:b.dataset.v}));
+  $$('[data-tn]',box).forEach(x=>x.onchange=()=>{x.blur();go('opt',{key_:'teamNames',value:$$('[data-tn]',box).map(y=>y.value.replace(/,/g,' ').trim()).join(',')});});
+  if($('[data-bal]',box))box.querySelector('[data-bal]').onclick=()=>go('balance');
+  $$('[data-mv]',box).forEach(b=>{b.onclick=()=>go('team',{pid:b.dataset.mv,n:+b.dataset.to});b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',b.dataset.mv);});
+  $$('.tcol',box).forEach((col,i)=>{col.ondragover=e=>e.preventDefault();col.ondrop=e=>{e.preventDefault();const pid=e.dataTransfer.getData('text/plain');if(pid)go('team',{pid,n:i});};});
 }
 // חזרה לשאלה שכבר נשאלה: בוחרים איזה ניסיון נספר. אף אחד לא מקבל נקודות פעמיים
 function goAsked(n){
