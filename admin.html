@@ -447,6 +447,27 @@ tr.blocked{opacity:.6}
 #agform #agclip{flex:none}
 .agmode{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:.82rem}.agmode button{min-height:30px;padding:3px 12px;font-size:.82rem;border-radius:99px}.agmode button.on{background:var(--brand);border-color:var(--brand);color:#fff}.agmode label{display:flex;gap:5px;align-items:center;margin-inline-start:auto;cursor:pointer}.agmode input{width:auto;min-height:0}
 .main.going{opacity:.6;pointer-events:none}
+/* תפריט שלוש הנקודות, כרטיסים נלחצים ושורות לתיקון */
+.q,.card.game{cursor:pointer}
+.dots{flex:none;background:none;border-color:transparent;color:var(--soft)}.dots:hover,.dots[aria-expanded=true]{background:var(--brand2);color:var(--brand)}
+.dots .ic,.popm button[data-x] .ic{stroke-width:3.4}
+.popm{position:fixed;z-index:60;min-width:190px;max-width:min(300px,calc(100vw - 16px));display:flex;flex-direction:column;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px #0a123640;animation:fadein .12s}
+.popm button{justify-content:flex-start;border:0;border-radius:10px;min-height:40px;padding:6px 12px;background:none;box-shadow:none;translate:none;white-space:normal;text-align:right;font-weight:600}
+.popm button:hover{background:var(--brand2)}.popm button.danger{color:var(--red)}.popm button.danger:hover{background:var(--red2)}
+.q.bad{border:2px solid var(--amber);background:linear-gradient(90deg,var(--card) 55%,var(--amber2))}
+.warnline{display:flex;gap:7px;align-items:center;margin:9px 0 0;color:var(--amber);font-weight:700;font-size:.9rem}
+.warnline .ic,.warnh .ic,.tag.bad .ic{width:1.15em;height:1.15em;flex:none}
+button.tag.bad{min-height:0;border:0;cursor:pointer}
+.warnh{display:flex;gap:10px;align-items:center}.warnh .ic{color:var(--amber)}
+.badlist{list-style:none;padding:0;margin:12px 0;display:flex;flex-direction:column;gap:8px}
+.badlist li{display:grid;grid-template-columns:auto 1fr;gap:0 10px;padding:9px 13px;border-radius:12px;background:var(--amber2)}
+.badlist span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.badlist em{grid-column:2;font-style:normal;font-size:.85rem;color:var(--amber);font-weight:700}
+.quiet{border-style:dashed;color:var(--soft);font-weight:600}
+.sliderow{border-style:dashed;align-items:center}.tag.slidetag{background:var(--line);color:var(--ink)}
+.adv{display:flex;flex-direction:column;gap:14px}.adv[open]{display:block}.adv>section{margin-top:14px}
+.adv>summary{display:flex;gap:12px;align-items:center;cursor:pointer;list-style:none;padding:14px 20px;border:1.5px dashed var(--line);border-radius:18px;background:var(--panel)}
+.adv>summary::-webkit-details-marker{display:none}.adv>summary small{display:block;color:var(--soft)}.adv>summary:after{content:"▾";margin-inline-start:auto;transition:rotate .2s}.adv[open]>summary:after{rotate:180deg}
+.adv>summary .ic{color:var(--soft)}
 </style>
 <body class="out">
 <nav class="side" id="side"></nav>
@@ -458,7 +479,7 @@ tr.blocked{opacity:.6}
 const $=s=>document.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],m=$('#m'),dlg=$('#dlg');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}};
-const P={clip:'M20 11l-8.500 8.500a5 5 0 0 1-7-7l9-9a3.500 3.500 0 0 1 5 5l-9 9a2 2 0 0 1-3-3L15 6',book:'M4 5c3-1.500 5-1.500 8 0 3-1.500 5-1.500 8 0v14c-3-1.500-5-1.500-8 0-3-1.500-5-1.500-8 0zM12 5v14',share:'M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.500 10.500l7-4M8.500 13.500l7 4',
+const P={warn:'M12 4 2.5 20h19zM12 10v4M12 17h.01',more:'M12 5h.01M12 12h.01M12 19h.01',clip:'M20 11l-8.500 8.500a5 5 0 0 1-7-7l9-9a3.500 3.500 0 0 1 5 5l-9 9a2 2 0 0 1-3-3L15 6',book:'M4 5c3-1.500 5-1.500 8 0 3-1.500 5-1.500 8 0v14c-3-1.500-5-1.500-8 0-3-1.500-5-1.500-8 0zM12 5v14',share:'M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.500 10.500l7-4M8.500 13.500l7 4',
 spark:'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 15l1 3 3 1-3 1-1 3-1-3-3-1 3-1z',sun:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500 19 19M19 5l-1.500 1.500M6.500 17.500 5 19',
 folder:'M3 6h6l2 2h10v11H3z',spot:'M9 3h6l4 13H5zM4 21h16',quiz:'M4 4h16v16H4zM8 9h8M8 13h8M8 17h5',people:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 0 1 0 7M19 15c2 1 3 3 3 6',data:'M5 20v-8M12 20V4M19 20v-11',gear:'M10.3 2h3.4l.5 2.7 1.6.7 2.3-1.6 2.4 2.4-1.6 2.3.7 1.6 2.4.5v3.4l-2.4.5-.7 1.6 1.6 2.3-2.4 2.4-2.3-1.6-1.6.7-.5 2.4h-3.4l-.5-2.4-1.6-.7-2.3 1.6-2.4-2.4 1.6-2.3-.7-1.6-2.4-.5v-3.4l2.4-.5.7-1.6-1.6-2.3 2.4-2.4 2.3 1.6 1.6-.7zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
 play:'M7 4l13 8-13 8z',next:'M15 5l-7 7 7 7M20 5l-7 7 7 7',cup:'M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1.5 4 3 4M17 6h3c0 3-1.5 4-3 4M12 14v4M8 20h8',chart:'M5 20v-8M12 20V4M19 20v-11',
@@ -469,6 +490,9 @@ const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${P
 const HE={TRIVIA:'שאלה',JOKER:'ג׳וקר',SURVEY:'סקר'};
 const TYPE={TRIVIA:'שאלה רגילה',JOKER:'ג׳וקר ×2',SURVEY:'סקר'};
 const isTopic=r=>/topic|נושא/i.test(r[1]);
+// שקופית: פתיח, טקסט, תמונה, סרטון או שמע בין השאלות. לא נספרת כשאלה
+const isSlide=r=>/slide|שקופית/i.test(r[1]),isQ=r=>!isTopic(r)&&!isSlide(r);
+const SLIDE={title:'פתיח',text:'טקסט',image:'תמונה',video:'סרטון',audio:'שמע'};
 const kind=v=>/survey|סקר/i.test(v)?'SURVEY':/joker|ג.?וקר/i.test(v)?'JOKER':'TRIVIA';
 const H=['שאלה','סוג','תשובה 1','תשובה 2','תשובה 3','תשובה 4','נכונה (1-4)','שניות','תמונה / סרטון / שמע','פתיח','הגדרות מדיה'];
 let me,Q=null,room=null,roomCode='',shown='',toastT,armed='',find='',picked=new Set(),saveT=null,saving=null,pending=false;
@@ -589,6 +613,26 @@ function auth(mode='login'){
   $('#f').onsubmit=async e=>{e.preventDefault();const r=await api({cmd:mode,user:$('#u').value,pass:$('#p').value});if(r.ok){if(r.admin&&!location.hash)return nav('admin');show();}};
 }
 
+/* ---------- תפריט שלוש הנקודות ---------- */
+let pop=null;
+const closePop=()=>{pop?.remove();pop?._btn.setAttribute('aria-expanded','false');pop=null;};
+function popMenu(btn,items){
+  const same=pop?._btn===btn;closePop();if(same)return;
+  pop=document.createElement('div');pop.className='popm';pop.setAttribute('role','menu');pop._btn=btn;btn.setAttribute('aria-expanded','true');
+  for(const [icon,label,run,cls] of items){const b=document.createElement('button');b.type='button';b.setAttribute('role','menuitem');b.className=cls||'';b.innerHTML=ic(icon)+`<span>${label}</span>`;b.onclick=()=>{closePop();run();};pop.append(b);}
+  document.body.append(pop);
+  const r=btn.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;
+  pop.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';
+  pop.style.top=(r.bottom+h+10>innerHeight&&r.top-h-6>0?r.top-h-6:r.bottom+6)+'px';
+}
+const dots=()=>`<button type="button" class="icon dots" data-menu aria-haspopup="menu" aria-expanded="false" title="אפשרויות" aria-label="אפשרויות">${ic('more')}</button>`;
+addEventListener('pointerdown',e=>{if(pop&&!pop.contains(e.target)&&!pop._btn.contains(e.target))closePop();},true);
+addEventListener('keydown',e=>{if(e.key==='Escape')closePop();});addEventListener('scroll',closePop,true);addEventListener('resize',closePop);addEventListener('hashchange',closePop);
+// לחיצה על הכרטיס עצמו (לא על כפתור או שדה) פותחת אותו
+const opens=(el,run)=>el.onclick=e=>{if(!e.target.closest('button,a,input,select,textarea,label,.handle')&&!String(getSelection()))run();};
+// שורות שלא ישתתפו במשחק כמו שהן
+const badRows=rows=>{let n=0;return rows.map(r=>{const q=isQ(r);if(q)n++;const why=problem(r);return why?{why,q,n,text:String(r[0]||'').trim()}:null;}).filter(Boolean);};
+
 /* ========== המשחקים שלי ========== */
 function quizzes(){
   const all=Object.entries(me.quizzes).sort((a,b)=>(b[1].updated||0)-(a[1].updated||0));
@@ -599,17 +643,18 @@ function quizzes(){
   <div class="grid" id="grid"></div>`;
   const draw=()=>{
     const list=all.filter(([,q])=>q.name.includes(find));
-    $('#grid').innerHTML=list.map(([id,q],i)=>`<article class="card game h${i%4}" data-id="${id}"><a class="cover" href="#quiz/${id}"><b>${q.rows.filter(r=>!isTopic(r)).length}<small>${q.rows.filter(r=>!isTopic(r)).length===1?'שאלה':'שאלות'}</small></b></a>
-      <div class="body"><div><h3>${esc(q.name)}</h3><p class="muted">עודכן ${q.updated?heb(q.updated):'מזמן'}</p></div>
-      <div class="row"><button class="primary grow" data-a="launch">${ic('play')} הפעלה</button><a class="btn icon" href="#quiz/${id}" title="עריכה" aria-label="עריכה">${ic('edit')}</a><button class="icon" data-a="copy" title="שכפול" aria-label="שכפול">${ic('copy')}</button><button class="icon" data-a="share" title="שיתוף לכולם" aria-label="שיתוף לכולם">${ic('share')}</button><button class="icon" data-a="del" title="מחיקה" aria-label="מחיקה">${ic('trash')}</button></div></div></article>`).join('')
+    $('#grid').innerHTML=list.map(([id,q],i)=>`<article class="card game h${i%4}" data-id="${id}"><a class="cover" href="#quiz/${id}"><b>${q.rows.filter(isQ).length}<small>${q.rows.filter(isQ).length===1?'שאלה':'שאלות'}</small></b></a>
+      <div class="body"><div><h3>${esc(q.name)}</h3><p class="muted">עודכן ${q.updated?heb(q.updated):'מזמן'}</p>${(n=>n?`<p class="warnline">${ic('warn')} ${n===1?'שורה אחת דורשת תיקון':n+' שורות דורשות תיקון'}</p>`:'')(badRows(q.rows).length)}</div>
+      <div class="row"><button class="primary grow" data-a="launch">${ic('play')} הפעלה</button>${dots()}</div></div></article>`).join('')
       +(find?'':`<button class="newcard" id="new2">${ic('plus')}משחק חדש</button>`);
     if($('#new2'))$('#new2').onclick=newQuiz;
-    $$('article',m).forEach(a=>{const id=a.dataset.id,q=me.quizzes[id];$$('[data-a]',a).forEach(b=>b.onclick=async()=>{
-      if(b.dataset.a==='launch')launch(id);
-      else if(b.dataset.a==='share')shareForm(id);
-      else if(b.dataset.a==='copy'){await api({cmd:'save',name:q.name+' (עותק)',rows:q.rows,opts:q.opts});quizzes();}
-      else{const name=q.name;await api({cmd:'delete',id});quizzes();say(`"${name}" נמחק. נשמר בארכיון לשבוע`,async()=>{const t=await api({cmd:'trash'}),x=t.trash?.find(x=>x.kind==='quiz'&&x.name===name);if(x){await api({cmd:'trash',op:'restore',id:x.id});quizzes();}});}
-    });});
+    $$('article',m).forEach(a=>{const id=a.dataset.id,q=me.quizzes[id];
+      opens(a,()=>nav('quiz/'+id));
+      a.querySelector('[data-a=launch]').onclick=()=>launch(id);
+      const dup=async()=>{await api({cmd:'save',name:q.name+' (עותק)',rows:q.rows,opts:q.opts});quizzes();};
+      const del=async()=>{const name=q.name;await api({cmd:'delete',id});quizzes();say(`"${name}" נמחק. נשמר בארכיון לשבוע`,async()=>{const t=await api({cmd:'trash'}),x=t.trash?.find(x=>x.kind==='quiz'&&x.name===name);if(x){await api({cmd:'trash',op:'restore',id:x.id});quizzes();}});};
+      a.querySelector('[data-menu]').onclick=e=>popMenu(e.currentTarget,[['edit','עריכה',()=>nav('quiz/'+id)],['copy','שכפול',dup],['share','שיתוף לכולם',()=>shareForm(id)],['trash','מחיקה',del,'danger']]);
+    });
   };
   draw();
   if($('#s'))$('#s').oninput=e=>{find=e.target.value;draw();};
@@ -632,6 +677,16 @@ function newQuiz(){
 }
 async function launch(id){
   await flush();
+  const z=Q&&Q.id===id?Q:me.quizzes[id],bad=z?badRows(z.rows):[];
+  if(!bad.length)return start(id);
+  const ok=z.rows.filter(r=>isQ(r)&&!problem(r)).length;
+  modal(`<div class="mbox"><h2 class="warnh">${ic('warn')} יש מה לתקן לפני שמתחילים</h2><p class="muted">${bad.some(b=>b.q)?'שאלות לא תקינות לא ישתתפו במשחק.':'שקופיות ריקות לא יוצגו.'}</p>
+    <ul class="badlist">${bad.slice(0,8).map(b=>`<li><b>${b.q?'שאלה '+b.n:'שורה'}</b><span>${esc(b.text)||'ללא טקסט'}</span><em>${b.why}</em></li>`).join('')}${bad.length>8?`<li class="muted">ועוד ${bad.length-8}</li>`:''}</ul>
+    <div class="row between dfoot"><button type="button" id="skipbad" ${ok?'':'disabled'}>להפעיל בלעדיהן</button><button type="button" class="primary" id="fixbad">${ic('edit')} לתקן</button></div></div>`);
+  $('#skipbad').onclick=()=>{dlg.close();start(id);};
+  $('#fixbad').onclick=()=>{dlg.close();find='';nav('quiz/'+id+'/questions');setTimeout(()=>$('.q.bad')?.scrollIntoView({block:'center',behavior:'smooth'}),150);};
+}
+async function start(id){
   const r=await api({cmd:'launch',id});if(!r.ok)return;
   roomCode=r.code;nav('live');say(`המשחק פתוח! קוד ${r.code}`);
 }
@@ -669,7 +724,7 @@ async function library(list){
 async function libView(x){
   const r=await api({cmd:'libget',id:x.id});if(!r.ok)return;let n=0;
   modal(`<form><div class="row between"><h2>${esc(x.name)}</h2><button type="button" class="icon ghost" data-close aria-label="סגירה">${ic('x')}</button></div>
-    ${r.item.rows.map(row=>isTopic(row)?`<h3>${esc(row[0])}</h3>`:`<div style="border-top:1px solid var(--line);padding-top:10px"><b>${++n}. ${esc(row[0])}</b>${row[8]?' <span class="tag">עם מדיה</span>':''}<div class="answers">${answersOf(row).map(([o,k])=>`<span class="${kind(row[1])!=='SURVEY'&&+row[6]===k?'ok':''}">${esc(o)}</span>`).join('')}</div>${String(row[8]||'').startsWith('http')||String(row[8]||'').startsWith('/m/')?`<p class="muted" dir="ltr" style="overflow-wrap:anywhere">${esc(row[8])}</p>`:''}</div>`).join('')}</form>`);
+    ${r.item.rows.map(row=>isSlide(row)?`<p class="muted">שקופית: ${esc(row[0]||row[3])}</p>`:isTopic(row)?`<h3>${esc(row[0])}</h3>`:`<div style="border-top:1px solid var(--line);padding-top:10px"><b>${++n}. ${esc(row[0])}</b>${row[8]?' <span class="tag">עם מדיה</span>':''}<div class="answers">${answersOf(row).map(([o,k])=>`<span class="${kind(row[1])!=='SURVEY'&&+row[6]===k?'ok':''}">${esc(o)}</span>`).join('')}</div>${String(row[8]||'').startsWith('http')||String(row[8]||'').startsWith('/m/')?`<p class="muted" dir="ltr" style="overflow-wrap:anywhere">${esc(row[8])}</p>`:''}</div>`).join('')}</form>`);
 }
 
 /* ========== מפתח AI: הכי קצר שאפשר ========== */
@@ -697,7 +752,7 @@ function keyWizard(box,done){
 const DISCLAIMER='ה-AI עלול לטעות. בדקו כל שאלה ותשובה לפני שמשתמשים. השימוש והתוכן באחריות המשתמש בלבד.';
 const SETNAMES={time:'זמן לשאלה',shuffleQ:'ערבוב שאלות',shuffleA:'ערבוב תשובות',speed:'ניקוד על מהירות',streak:'ניקוד על רצף',topEvery:'טבלת מובילים כל',showEvery:'הצגת ״מי קלע״ כל',phoneRead:'מה שומעים בטלפון בשאלה',phoneResult:'בטלפון אחרי שאלה',phoneKey:'צליל כשההקשה נקלטת',auto:'מעבר אוטומטי (שניות)',
   points:'נקודות לשאלה',speedDrop:'ירידה למאחרים (%)',streakStep:'תוספת רצף',streakMax:'שלבי רצף',jokerMult:'מכפיל ג׳וקר',winners:'מנצחים בטקס',introSec:'משך פתיח',topicSec:'משך פתיח נושא',phoneLead:'הקדמה לטלפון',kosher:'טלפון בלבד',listOnly:'רק שמות מהרשימה',pickName:'בחירת שם מהרשימה',sound:'צלילים',bgm:'מנגינת רקע',
-  intros:'פתיחים',introMedia:'פתיח לתמונה, וידאו ושמע',introSurvey:'פתיח לסקר',introJoker:'פתיח לג׳וקר',introImage:'פתיח לתמונה',introVideo:'פתיח לוידאו',introAudio:'פתיח לשמע',theme:'עיצוב',pad:'תצוגה בטלפון',teams:'מספר קבוצות',teamMode:'שיבוץ לקבוצות',teamScore:'ניקוד קבוצתי',teamNames:'שמות הקבוצות',emptySeats:'כיסאות ריקים בכניסה',topSec:'משך הצגת המובילים',noButtons:'מסך בלי כפתורים',showPhone:'הצגת מספר טלפון',musicStyle:'סגנון מנגינה'};
+  intros:'פתיחים',introMedia:'פתיח לתמונה, וידאו ושמע',introSurvey:'פתיח לסקר',introJoker:'פתיח לג׳וקר',introImage:'פתיח לתמונה',introVideo:'פתיח לוידאו',introAudio:'פתיח לשמע',theme:'עיצוב',pad:'תצוגה בטלפון',teams:'מספר קבוצות',teamMode:'שיבוץ לקבוצות',ansOpen:'מתי מופיעות התשובות',teamScore:'ניקוד קבוצתי',teamNames:'שמות הקבוצות',emptySeats:'כיסאות ריקים בכניסה',topSec:'משך הצגת המובילים',noButtons:'מסך בלי כפתורים',showPhone:'הצגת מספר טלפון',musicStyle:'סגנון מנגינה'};
 const SETVALS={teamMode:{auto:'אוטומטי',choose:'המשתתפים בוחרים'},teamScore:{avg:'ממוצע',sum:'סכום'},theme:{blue:'אבן כחולה',red:'אדום וזהב'},pad:{screen:'שאלות',remote:'שלט',choose:'לבחירה'},phoneRead:{beep:'צליל בלבד',all:'שאלה ותשובות',question:'שאלה',none:'"הקישו תשובה"'},phoneResult:{sound:'צליל בלבד',points:'נכון ונקודות',right:'נכון / לא',none:'כלום'},musicStyle:{calm:'רגועה',lively:'קצבית',off:'כבויה'}};
 const ACCOUNT_SET=['noButtons','showPhone','musicStyle'];
 const AG={open:false,tab:'chat',quiz:null,hist:null,live:null,abort:null,draft:'',files:{}};
@@ -1053,7 +1108,7 @@ async function agSend(message){
       body:JSON.stringify({id:quiz,message,files:agFiles(),wiki:o.wiki,level:o.level,options:o.options,economy:o.economy,verify:o.verify})});
     if(!(res.headers.get('content-type')||'').includes('ndjson')){const j=await res.json();if(j.auth){clearInterval(tick);AG.live=null;return auth();}on({t:'error',...j});return;}
     // המספרים בכרטיסים מתייחסים לחידון כפי שנשלח
-    const z=quiz&&(Q&&Q.id===quiz?Q:me.quizzes[quiz]);L.base=z?z.rows.filter(r=>!isTopic(r)).map(r=>r[11]||''):[];
+    const z=quiz&&(Q&&Q.id===quiz?Q:me.quizzes[quiz]);L.base=z?z.rows.filter(isQ).map(r=>r[11]||''):[];
     const reader=res.body.getReader(),dec=new TextDecoder();let buf='';
     for(;;){const{value,done}=await reader.read();if(done)break;buf+=dec.decode(value,{stream:true});const lines=buf.split('\n');buf=lines.pop();for(const l of lines)if(l)on(JSON.parse(l));}
     if(!L.end)on({t:'error',error:'החיבור נקטע, נסו שוב'});
@@ -1072,7 +1127,7 @@ const yesNo=[[true,'כן'],[false,'לא']];
 const DEFS=[['time','זמן לתשובה',[10,15,20,30,45,60,90].map(v=>[v,v+' שניות'])],['theme','עיצוב המסך',[['blue','כחול'],['red','אדום־זהב']]],['pad','תצוגה בטלפון',[['screen','שאלות'],['remote','שלט'],['choose','לבחירת המשתתף']]],
   ['speed','ניקוד לפי מהירות',yesNo],['streak','בונוס על רצף',yesNo],['shuffleQ','ערבוב שאלות',yesNo],['shuffleA','ערבוב תשובות',yesNo],['bgm','מוזיקת רקע',yesNo],['intros','פתיחים לפני שאלות מיוחדות',yesNo],['pickName','בחירת שם מרשימה',yesNo],
   ['phoneRead','מה שומעים בטלפון',[['beep','צלילים בלבד'],['question','את השאלה'],['all','שאלה ותשובות'],['none','כלום']]],['phoneResult','אחרי תשובה בטלפון',[['sound','צליל נכון / לא'],['points','נקודות'],['right','נכון / לא נכון'],['none','כלום']]],['phoneKey','צליל כשההקשה נקלטת',yesNo],
-  ['auto','מעבר אוטומטי',[[0,'כבוי'],[5,'5 שניות'],[8,'8 שניות'],[10,'10 שניות'],[15,'15 שניות']]],['topEvery','טבלת מובילים',[[0,'רק בסוף'],[1,'אחרי כל שאלה'],[3,'כל 3'],[5,'כל 5'],[10,'כל 10']]],['showEvery','הצגת ״מי קלע?״',[[0,'בלי'],[3,'כל 3'],[5,'כל 5'],[10,'כל 10'],[15,'כל 15'],[20,'כל 20']]],['winners','מקומות בטקס הסיום',[[3,'3'],[5,'5']]]];
+  ['auto','מעבר אוטומטי',[[0,'כבוי'],[5,'5 שניות'],[8,'8 שניות'],[10,'10 שניות'],[15,'15 שניות']]],['topEvery','טבלת מובילים',[[0,'רק בסוף'],[1,'אחרי כל שאלה'],[3,'כל 3'],[5,'כל 5'],[10,'כל 10']]],['showEvery','הצגת ״מי קלע?״',[[0,'בלי'],[3,'כל 3'],[5,'כל 5'],[10,'כל 10'],[15,'כל 15'],[20,'כל 20']]],['winners','מקומות בטקס הסיום',[[3,'3'],[5,'5']]],['ansOpen','מתי מופיעות התשובות',[['auto','עם השאלה'],['click','בלחיצה'],['each','אחת אחת']]]];
 let admTab='home',admSort='seen';
 const ADM_TABS=[['home','סקירה'],['users','משתמשים'],['quizzes','חידונים'],['set','הגדרות האתר']];
 function drawAdmin(){
@@ -1150,7 +1205,7 @@ async function userBox(uid){
 }
 async function quizBox(uid,id,back){
   const r=await api({cmd:'adm',op:'quiz',uid,id});if(!r.ok)return say(r.error);const z=r.quiz;let n=0;
-  modal(`<div id="qbox" class="mbox"><h2>${esc(z.name)}</h2><p class="muted">של ${esc(z.user)}</p><div class="qview">${z.rows.map(q=>q.topic!==undefined?`<h3>${esc(q.topic)}</h3>`:`<div><b>${++n}. ${esc(q.text)}</b><ul>${q.answers.map((a,i)=>`<li class="${q.correct===i+1?'ok':''}">${esc(a)}</li>`).join('')}</ul></div>`).join('')||'<p class="muted">החידון ריק</p>'}</div>
+  modal(`<div id="qbox" class="mbox"><h2>${esc(z.name)}</h2><p class="muted">של ${esc(z.user)}</p><div class="qview">${z.rows.map(q=>q.slide!==undefined?`<p class="muted">שקופית: ${esc(q.slide)}</p>`:q.topic!==undefined?`<h3>${esc(q.topic)}</h3>`:`<div><b>${++n}. ${esc(q.text)}</b><ul>${q.answers.map((a,i)=>`<li class="${q.correct===i+1?'ok':''}">${esc(a)}</li>`).join('')}</ul></div>`).join('')||'<p class="muted">החידון ריק</p>'}</div>
     <div class="row between dfoot"><button type="button" data-back>${back?'חזרה למשתמש':'סגירה'}</button><button type="button" class="primary" data-copy>העתקה לחידונים שלי</button></div></div>`);
   $('#qbox [data-back]').onclick=()=>back?userBox(back):dlg.close();
   $('#qbox [data-copy]').onclick=async e=>{e.currentTarget.disabled=true;const r=await api({cmd:'adm',op:'copyquiz',uid,id});if(!r.ok)return say(r.error);say('הועתק לחידונים שלכם');};
@@ -1185,58 +1240,68 @@ function quizPage(id,tab){
   ({questions:tabQuestions,settings:tabSettings,play:tabPlay,stats:tabStats}[tab]||tabQuestions)();
 }
 const answersOf=r=>[2,3,4,5].filter(x=>String(r[x]??'').trim()!=='').map(x=>[r[x],x-1]);
-const problem=r=>isTopic(r)?(String(r[0]).trim()?'':'חסר שם לנושא'):!String(r[0]).trim()?'חסר טקסט':answersOf(r).length<2?'צריך 2 תשובות':kind(r[1])!=='SURVEY'&&!String(r[(+r[6])+1]??'').trim()?'לא סומנה תשובה נכונה':'';
-const qNum=i=>Q.rows.slice(0,i+1).filter(r=>!isTopic(r)).length;
-const qTotal=()=>Q.rows.filter(r=>!isTopic(r)).length;
+const problem=r=>isSlide(r)?(r[2]==='title'||r[2]==='text'?(String(r[0]+r[3]).trim()?'':'השקופית ריקה'):r[8]?'':'לא צורף קובץ לשקופית'):isTopic(r)?(String(r[0]).trim()?'':'חסר שם לנושא'):!String(r[0]).trim()?'חסר טקסט':answersOf(r).length<2?'צריך 2 תשובות':kind(r[1])!=='SURVEY'&&!String(r[(+r[6])+1]??'').trim()?'לא סומנה תשובה נכונה':'';
+const qNum=i=>Q.rows.slice(0,i+1).filter(isQ).length;
+const qTotal=()=>Q.rows.filter(isQ).length;
 function tabQuestions(){
   const box=$('#tab');
-  box.innerHTML=`<div class="row between qbar"><h2 id="count"></h2><div class="row"><button id="agent">${ic('spark')} סוכן AI</button><button id="paste">${ic('text')} הדבקת טקסט</button><button id="imp">${ic('file')} ייבוא</button><button id="exp">${ic('save')} ייצוא</button><button id="addt">${ic('folder')} נושא חדש</button><button class="primary" id="add">${ic('plus')} הוסף שאלה</button></div></div>
+  box.innerHTML=`<div class="row between qbar"><h2 id="count"></h2><div class="row"><button id="agent">${ic('spark')} סוכן AI</button><button id="paste">${ic('text')} הדבקת טקסט</button><button id="imp">${ic('file')} ייבוא</button><button id="exp">${ic('save')} ייצוא</button><button id="addt">${ic('folder')} נושא חדש</button><button id="adds" class="quiet" title="להוסיף בין השאלות תמונה, טקסט, סרטון, שמע או פתיח">${ic('plus')} הוספה</button><button class="primary" id="add">${ic('plus')} הוסף שאלה</button></div></div>
     <div class="row" id="tools"><div class="search">${ic('search')}<input id="s" placeholder="חיפוש בשאלות ובתשובות" value="${esc(find)}" aria-label="חיפוש"></div><label class="row" style="gap:8px;cursor:pointer"><input type="checkbox" id="all"> בחר הכל</label></div>
     <div id="list" style="display:flex;flex-direction:column;gap:12px"></div><div class="card bulk row between" id="bulk" hidden></div>`;
-  $('#add').onclick=()=>question(null);$('#agent').onclick=()=>agOpen(true,Q.id);$('#addt').onclick=()=>topicForm(null);$('#paste').onclick=pasteText;$('#imp').onclick=()=>importer(Q);
-  $('#exp').onclick=()=>excel([H,...Q.rows.map(r=>H.map((_,i)=>i===1?(isTopic(r)?'נושא':HE[kind(r[1])]):r[i]??''))],Q.name);
+  $('#add').onclick=()=>question(null);$('#agent').onclick=()=>agOpen(true,Q.id);$('#addt').onclick=()=>topicForm(null);
+  $('#adds').onclick=e=>popMenu(e.currentTarget,[['spot','פתיח (כותרת גדולה)',()=>slideForm(null,'title')],['text','טקסט',()=>slideForm(null,'text')],['image','תמונה',()=>slideForm(null,'image')],['video','סרטון',()=>slideForm(null,'video')],['sound','שמע',()=>slideForm(null,'audio')]]);$('#paste').onclick=pasteText;$('#imp').onclick=()=>importer(Q);
+  $('#exp').onclick=()=>excel([H,...Q.rows.map(r=>H.map((_,i)=>i===1?(isTopic(r)?'נושא':isSlide(r)?'שקופית':HE[kind(r[1])]):r[i]??''))],Q.name);
   $('#s').oninput=e=>{find=e.target.value;list();};
-  $('#all').onchange=e=>{picked=new Set(e.target.checked?visible().map(([r])=>r).filter(r=>!isTopic(r)):[]);list();};
+  $('#all').onchange=e=>{picked=new Set(e.target.checked?visible().map(([r])=>r).filter(isQ):[]);list();};
   list();
 }
 const visible=()=>Q.rows.map((r,i)=>[r,i]).filter(([r])=>!find||r.slice(0,6).join(' ').includes(find));
 const handle=(i,label)=>`<div class="handle" title="גררו לשינוי הסדר"><button data-a="up" aria-label="העלאה" ${i&&!find?'':'disabled'}>${ic('up')}</button>${label}<button data-a="down" aria-label="הורדה" ${i<Q.rows.length-1&&!find?'':'disabled'}>${ic('down')}</button></div>`;
 function topicCard(r,i){
-  let n=0;for(let k=i+1;k<Q.rows.length&&!isTopic(Q.rows[k]);k++)n++;
-  return`<article class="card q topicrow" data-i="${i}">${handle(i,`<span title="גררו">${ic('grip')}</span>`)}
-    <div class="grow"><span class="tag">נושא</span> <span class="muted">${n===1?'שאלה אחת':n+' שאלות'}</span><h3 data-a="edit">${esc(r[0])||'<span class="muted">נושא ללא שם</span>'}</h3>${r[9]?`<p class="muted">${esc(r[9])}</p>`:''}</div>${thumb(r[8],'thumb')}
-    <div class="row" style="gap:6px"><button data-a="addq">${ic('plus')} שאלה לנושא</button><button class="icon" data-a="edit" title="עריכה" aria-label="עריכה">${ic('edit')}</button><button class="icon" data-a="del" title="מחיקת הנושא (השאלות נשארות)" aria-label="מחיקה">${ic('trash')}</button></div></article>`;
+  let n=0;for(let k=i+1;k<Q.rows.length&&!isTopic(Q.rows[k]);k++)if(isQ(Q.rows[k]))n++;
+  return`<article class="card q topicrow ${problem(r)?'bad':''}" data-i="${i}">${handle(i,`<span title="גררו">${ic('grip')}</span>`)}
+    <div class="grow"><span class="tag">נושא</span> <span class="muted">${n===1?'שאלה אחת':n+' שאלות'}</span><h3>${esc(r[0])||'<span class="muted">נושא ללא שם</span>'}</h3>${r[9]?`<p class="muted">${esc(r[9])}</p>`:''}</div>${thumb(r[8],'thumb')}
+    ${dots()}</article>`;
+}
+function slideCard(r,i){
+  const p=problem(r),k=SLIDE[r[2]]?r[2]:'title',info=[r[6]==='1'?'וילון':'',+r[7]?(k==='video'||k==='audio'?'ממשיך לבד בסוף':`ממשיך לבד אחרי ${+r[7]} ש׳`):''].filter(Boolean).join(' · ');
+  return`<article class="card q sliderow ${p?'bad':''}" data-i="${i}">${handle(i,`<span title="גררו">${ic('grip')}</span>`)}
+    <div class="grow"><span class="tag slidetag">${SLIDE[k]}</span> <span class="muted">${info}</span><h3>${esc(r[0]||r[3])||`<span class="muted">${p||SLIDE[k]}</span>`}</h3>${p?`<p class="warnline">${ic('warn')} ${p}</p>`:''}</div>${k==='text'||k==='title'?'':thumb(r[8],'thumb')}
+    ${dots()}</article>`;
 }
 function list(){
   const box=$('#list');if(!box)return;const rows=visible(),bad=Q.rows.filter(problem).length,total=qTotal();
-  $('#count').innerHTML=`${total===1?'שאלה אחת':total+' שאלות'}${bad?` <span class="tag bad">${bad} לתיקון</span>`:''}`;$('#tools').hidden=!Q.rows.length;
-  box.innerHTML=rows.map(([r,i])=>{if(isTopic(r))return topicCard(r,i);const t=kind(r[1]),p=problem(r);return`<article class="card q ${picked.has(r)?'sel':''}" data-i="${i}">
+  $('#count').innerHTML=`${total===1?'שאלה אחת':total+' שאלות'}${bad?` <button type="button" class="tag bad" id="gobad">${ic('warn')} ${bad} לתיקון</button>`:''}`;$('#tools').hidden=!Q.rows.length;
+  box.innerHTML=rows.map(([r,i])=>{if(isTopic(r))return topicCard(r,i);if(isSlide(r))return slideCard(r,i);const t=kind(r[1]),p=problem(r);return`<article class="card q ${picked.has(r)?'sel':''} ${p?'bad':''}" data-i="${i}">
       <input type="checkbox" data-pick ${picked.has(r)?'checked':''} aria-label="בחירה">
       ${handle(i,`<button type="button" class="num" data-a="pos" title="לחצו כדי לקבוע מספר">${qNum(i)}</button>`)}
-      <div class="grow"><div class="row" style="gap:8px"><span class="tag ${t.toLowerCase()}">${TYPE[t]}</span><span class="muted">${r[7]||Q.opts.time} שניות</span>${r[9]&&r[9]!=='none'?`<span class="muted">פתיח: ${esc(r[9])}</span>`:''}${p?`<span class="tag bad">${p}</span>`:''}</div>
-        <h3 data-a="edit" style="margin-top:6px">${esc(r[0])||'<span class="muted">שאלה ללא טקסט</span>'}</h3>
-        <div class="answers">${answersOf(r).map(([o,n])=>`<span class="${t!=='SURVEY'&&+r[6]===n?'ok':''}">${esc(o)}</span>`).join('')}</div></div>
+      <div class="grow"><div class="row" style="gap:8px"><span class="tag ${t.toLowerCase()}">${TYPE[t]}</span><span class="muted">${r[7]||Q.opts.time} שניות</span>${r[9]&&r[9]!=='none'?`<span class="muted">פתיח: ${esc(r[9])}</span>`:''}</div>
+        <h3 style="margin-top:6px">${esc(r[0])||'<span class="muted">שאלה ללא טקסט</span>'}</h3>
+        <div class="answers">${answersOf(r).map(([o,n])=>`<span class="${t!=='SURVEY'&&+r[6]===n?'ok':''}">${esc(o)}</span>`).join('')}</div>${p?`<p class="warnline">${ic('warn')} ${p}. השאלה לא תשתתף במשחק</p>`:''}</div>
       ${thumb(r[8],'thumb')}
-      <div class="row" style="flex-direction:column;gap:6px"><button class="icon" data-a="edit" title="עריכה" aria-label="עריכה">${ic('edit')}</button><button class="icon" data-a="copy" title="שכפול" aria-label="שכפול">${ic('copy')}</button><button class="icon" data-a="del" title="מחיקה" aria-label="מחיקה">${ic('trash')}</button></div></article>`;}).join('')
+      ${dots()}</article>`;}).join('')
     ||`<div class="card empty">${ic('quiz')}<h2>${find?'לא נמצאו שאלות':'עוד אין שאלות'}</h2>${find?'':'<p class="muted">מוסיפים אחת אחת, מדביקים טקסט מוכן, או מייבאים קובץ Excel</p><button class="primary big" id="first">'+ic('plus')+' הוסף שאלה ראשונה</button>'}</div>`;
+  if($('#gobad'))$('#gobad').onclick=()=>$('#list .q.bad')?.scrollIntoView({block:'center',behavior:'smooth'});
   if($('#first'))$('#first').onclick=()=>question(null);
   bulk();fillMedia(box);
   $$('.q',box).forEach(el=>{
     const i=+el.dataset.i,r=Q.rows[i],pick=el.querySelector('[data-pick]');
     if(pick)pick.onchange=e=>{e.target.checked?picked.add(r):picked.delete(r);el.classList.toggle('sel',e.target.checked);bulk();};
+    const edit=()=>isTopic(r)?topicForm(i):isSlide(r)?slideForm(i):question(i);
+    const copy=()=>{const c=[...r];c[11]=newId();Q.rows.splice(i+1,0,c);changed();list();};
+    const addq=()=>{let k=i+1;while(k<Q.rows.length&&!isTopic(Q.rows[k]))k++;question(null,k);};
+    opens(el,edit);
+    el.querySelector('[data-menu]').onclick=e=>popMenu(e.currentTarget,isTopic(r)?[['edit','עריכה',edit],['plus','שאלה לנושא הזה',addq],['trash','מחיקת הנושא (השאלות נשארות)',()=>remove([r]),'danger']]
+      :[['edit','עריכה',edit],['copy','שכפול',copy],...(isSlide(r)?[]:[['plus','שאלה אחרי זו',()=>question(null,i+1)]]),['trash','מחיקה',()=>remove([r]),'danger']]);
     $$('[data-a]',el).forEach(b=>b.onclick=()=>{const a=b.dataset.a;
-      if(a==='edit')return isTopic(r)?topicForm(i):question(i);
-      if(a==='del')return remove([r]);
       if(a==='pos')return askPos(b,i);
-      if(a==='addq'){let k=i+1;while(k<Q.rows.length&&!isTopic(Q.rows[k]))k++;return question(null,k);}
-      if(a==='copy'){const c=[...r];c[11]=newId();Q.rows.splice(i+1,0,c);}else move(i,a==='up'?i-1:i+1);
-      changed();list();});
+      move(i,a==='up'?i-1:i+1);changed();list();});
     const h=el.querySelector('.handle');h.onpointerdown=e=>{if(!e.target.closest('[data-a=up],[data-a=down],input')&&!find&&e.button===0)dragRow(e,el,i);};
   });
 }
 const move=(a,b)=>{const [x]=Q.rows.splice(a,1);Q.rows.splice(b,0,x);};
 // מעבירים שאלה למספר שבוחרים (הנושאים לא נספרים)
-function toNumber(i,n){const at=Q.rows.map((r,k)=>[r,k]).filter(([r])=>!isTopic(r)),t=at[Math.max(0,Math.min(at.length-1,n-1))]?.[1];if(t!==undefined&&t!==i){move(i,t);changed();}}
+function toNumber(i,n){const at=Q.rows.map((r,k)=>[r,k]).filter(([r])=>isQ(r)),t=at[Math.max(0,Math.min(at.length-1,n-1))]?.[1];if(t!==undefined&&t!==i){move(i,t);changed();}}
 function askPos(btn,i){
   const inp=Object.assign(document.createElement('input'),{type:'number',className:'pos',min:1,max:qTotal(),value:qNum(i),title:'מספר השאלה בסדר, ואז Enter'});
   btn.replaceWith(inp);inp.select();let done=false;
@@ -1255,6 +1320,45 @@ function dragRow(e,card,from){
   const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);cancelAnimationFrame(raf);line.remove();ghost.remove();card.classList.remove('drag');
     if(on&&ev.type==='pointerup'&&to!==null){const t=to>from?to-1:to;if(t!==from){move(from,t);changed();list();}}};
   addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);
+}
+/* ---------- חלון שקופית ---------- */
+function slideForm(i,first){
+  const r=i===null?['','שקופית',first,'','','','1','','','','',newId()]:[...Q.rows[i]],k=SLIDE[r[2]]?r[2]:'title';
+  const file=k==='image'||k==='video'||k==='audio',timed=k==='video'||k==='audio';
+  let ref=String(r[8]||'');const ms=new URLSearchParams(String(r[10]||''));let from=+ms.get('from')||0,to=+ms.get('to')||0,fade=ms.get('fade')==='1';
+  const what={image:'תמונה',video:'סרטון',audio:'קובץ שמע'}[k],auto=+r[7]||0;
+  const places=[['end','בסוף החידון'],...Q.rows.filter(x=>isQ(x)).map((x,n)=>[x[11],`לפני שאלה ${n+1}: ${String(x[0]).slice(0,40)}`])];
+  modal(`<form id="sf"><div class="row between"><h2>${i===null?'הוספה: '+SLIDE[k]:'עריכה: '+SLIDE[k]}</h2><button type="button" class="icon ghost" data-close aria-label="סגירה">${ic('x')}</button></div>
+    <label class="field">${k==='title'?'הכותרת הגדולה':'כותרת (לא חובה)'}<input id="st" maxlength="120" value="${esc(r[0])}" placeholder="${k==='title'?'למשל: ועכשיו, הסיבוב הגדול!':''}"></label>
+    <label class="field">${k==='text'?'הטקסט':k==='title'?'שורה קטנה מתחת (לא חובה)':'כיתוב מתחת (לא חובה)'}<textarea id="sb" rows="${k==='text'?5:2}" maxlength="400">${esc(r[3])}</textarea></label>
+    ${file?`<label class="drop" id="sdrop"><input type="file" id="sfile" accept="${k}/*" hidden><span id="spv"></span><span class="grow"><b id="sdt"></b><br><span class="muted">לוחצים לבחירה, או גוררים לכאן</span></span></label>
+      <input id="surl" dir="ltr" aria-label="קישור" placeholder="או קישור (${{image:'jpg / png',video:'mp4',audio:'mp3'}[k]})" value="${esc(ref.startsWith('http')?ref:'')}"><div id="strim"></div>`:''}
+    <label class="switch"><span>לסגור את הוילון לפני<small>הוילון נסגר, מחליפים מאחוריו, ונפתח</small></span><input type="checkbox" id="sc" ${r[6]==='1'?'checked':''}></label>
+    <label class="field">ממשיכים הלאה<select id="sa">${(timed?[[0,'כשאני לוחץ'],[1,'לבד, כשהקטע נגמר']]:[[0,'כשאני לוחץ'],...[...new Set([5,8,12,20,auto].filter(Boolean))].sort((a,b)=>a-b).map(v=>[v,`לבד אחרי ${v} שניות`])]).map(([v,n])=>`<option value="${v}" ${v===(timed?+!!auto:auto)?'selected':''}>${n}</option>`).join('')}</select></label>
+    ${i===null?`<label class="field">איפה בחידון<select id="sp">${places.map(([v,n])=>`<option value="${esc(v)}">${esc(n)}</option>`).join('')}</select></label>`:''}
+    <p id="serr" style="color:var(--red);font-weight:700" role="alert"></p>
+    <div class="row between dfoot"><button type="button" data-close>ביטול</button><button class="primary">${i===null?'הוספה':'שמירה'}</button></div></form>`);
+  const paint=()=>{if(!file)return;
+    $('#sdt').textContent=ref?'החלפת '+what:'בחירת '+what;$('#spv').innerHTML=ref?thumb(ref,''):ic(k==='audio'?'sound':k);fillMedia($('#spv'));
+    const box=$('#strim');if(!timed||box.dataset.ref===ref)return;box.dataset.ref=ref;box.innerHTML='';
+    if(ref){box.innerHTML=`<div class="clipbox">${k==='video'?'<video preload="auto" playsinline></video>':'<audio preload="auto"></audio>'}<div class="trim"></div></div>`;
+      trimmer(box.querySelector('.trim'),box.querySelector(k),ref,{get:()=>({from,to,fade}),set:(a,b)=>{from=a;to=b;}});}};
+  if(file){
+    const upload=async f=>{if(!f||!f.type.startsWith(k+'/'))return;$('#sdt').textContent='טוען…';
+      try{if(timed){ref=await saveLocal(f);from=to=0;}else{const u=await api({cmd:'upload',data:await shrink(f)});if(u.ok)ref=u.url;}$('#surl').value='';}
+      catch{say(timed?'אין מספיק מקום בדפדפן לקובץ הזה':'לא הצלחנו לקרוא את התמונה');}paint();};
+    $('#sfile').onchange=e=>upload(e.target.files[0]);
+    const d=$('#sdrop');d.ondragover=e=>{e.preventDefault();d.classList.add('over');};d.ondragleave=()=>d.classList.remove('over');d.ondrop=e=>{e.preventDefault();d.classList.remove('over');upload(e.dataTransfer.files[0]);};
+    $('#sf').onpaste=e=>{const f=[...e.clipboardData.files][0];if(f){e.preventDefault();upload(f);}};
+    $('#surl').onchange=e=>{ref=e.target.value.trim();paint();};
+  }
+  paint();if(k!=='image'&&k!=='video'&&k!=='audio')$(k==='text'?'#sb':'#st').focus();
+  $('#sf').onsubmit=e=>{e.preventDefault();
+    r[0]=$('#st').value.trim();r[2]=k;r[3]=$('#sb').value.trim();r[6]=$('#sc').checked?'1':'';r[7]=+$('#sa').value||'';r[8]=file?ref:'';
+    r[10]=timed?String(new URLSearchParams({...(from?{from}:{}),...(to>from?{to}:{})})):'';
+    const err=problem(r);if(err){$('#serr').textContent=err;return;}
+    if(i===null){const at=$('#sp').value,n=at==='end'?-1:Q.rows.findIndex(x=>x[11]===at);n<0?Q.rows.push(r):Q.rows.splice(n,0,r);}else Q.rows[i]=r;
+    changed();dlg.close();list();if(i===null)say('נוסף לחידון. אפשר לגרור אותו למקום אחר');};
 }
 /* ---------- חלון נושא ---------- */
 function topicForm(i){
@@ -1459,7 +1563,7 @@ function pasteText(){
 function importer(q){
   modal(`<form><h2>ייבוא מקובץ Excel</h2><p class="muted">מורידים תבנית, ממלאים שורה לכל שאלה, ומעלים.</p><button type="button" id="tpl">${ic('save')} הורדת קובץ תבנית</button><label class="drop" id="fd">${ic('file')}<b class="grow">בחירת קובץ, או גרירה לכאן</b><input type="file" id="ff" accept=".xlsx,.xls,.csv" hidden></label><button type="button" data-close>ביטול</button></form>`);
   $('#tpl').onclick=template;
-  const go=async f=>{if(!f)return;let rows;try{const w=XLSX.read(await f.arrayBuffer());rows=XLSX.utils.sheet_to_json(w.Sheets[w.SheetNames[0]],{header:1,defval:''}).filter(r=>r[0]&&!/^(טקסט השאלה|שאלה$)/.test(String(r[0]).trim())).map(r=>H.map((h,x)=>r[x]??''));}catch{return say('לא הצלחנו לקרוא את הקובץ');}
+  const go=async f=>{if(!f)return;let rows;try{const w=XLSX.read(await f.arrayBuffer());rows=XLSX.utils.sheet_to_json(w.Sheets[w.SheetNames[0]],{header:1,defval:''}).filter(r=>(r[0]||/שקופית/.test(r[1]))&&!/^(טקסט השאלה|שאלה$)/.test(String(r[0]).trim())).map(r=>H.map((h,x)=>r[x]??''));}catch{return say('לא הצלחנו לקרוא את הקובץ');}
     if(!rows.length)return say('לא נמצאו שאלות בקובץ');
     dlg.close();
     if(q){q.rows.push(...rows);changed();list();}
@@ -1472,27 +1576,33 @@ const template=()=>excel([H,['כמה חומשי תורה יש?','שאלה','שי
 
 /* ---------- לשוניות נוספות ---------- */
 const sw=(id,on,t,small)=>`<label class="switch"><span>${t}<small>${small}</small></span><input type="checkbox" id="${id}" ${on?'checked':''}></label>`;
-const OPTS={time:20,shuffleQ:false,shuffleA:false,points:1000,speed:true,speedDrop:50,streak:true,streakStep:100,streakMax:5,jokerMult:2,auto:0,topEvery:0,winners:5,introSec:4.5,mediaSec:0,showEvery:10,topicSec:6,pv:2,theme:'blue',pad:'screen',phoneKey:true,kosher:false,phoneRead:'beep',phoneResult:'sound',phoneLead:1,listOnly:false,pickName:false,sound:true,bgm:true,intros:true,introSurvey:'',introJoker:'',introMedia:true,introImage:'',introVideo:'',introAudio:'',emptySeats:true,topSec:0,teams:0,teamMode:'auto',teamScore:'avg',teamNames:''};
+const OPTS={time:20,shuffleQ:false,shuffleA:false,points:1000,speed:true,speedDrop:50,streak:true,streakStep:100,streakMax:5,jokerMult:2,auto:0,topEvery:0,winners:5,introSec:4.5,mediaSec:0,showEvery:10,topicSec:6,pv:2,theme:'blue',pad:'screen',phoneKey:true,kosher:false,phoneRead:'beep',phoneResult:'sound',phoneLead:1,listOnly:false,pickName:false,sound:true,bgm:true,intros:true,introSurvey:'',introJoker:'',introMedia:true,introImage:'',introVideo:'',introAudio:'',emptySeats:true,topSec:0,ansOpen:'auto',teams:0,teamMode:'auto',teamScore:'avg',teamNames:''};
 function tabSettings(){
   const o=Q.opts;delete o.phonePoints;o.speed??=me.settings.speed;o.streak??=me.settings.streak;
   const sel=(id,label,list)=>`<label class="field">${label}<select id="${id}">${list.map(([v,t])=>`<option value="${v}" ${String(o[id])===String(v)?'selected':''}>${t}</option>`).join('')}</select></label>`,
     nf=(id,label,min,max,step=1)=>`<label class="field">${label}<input type="number" id="${id}" min="${min}" max="${max}" step="${step}" value="${o[id]}"></label>`,
     grid=h=>`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:14px 0">${h}</div>`;
   $('#tab').innerHTML=`<section class="card"><h2>עיצוב</h2>${grid(sel('theme','עיצוב המסך',[['blue','אבן כחולה (הרגיל)'],['red','אדום וזהב']])+sel('pad','מה רואים המשתתפים בטלפון שלהם',[['screen','השאלה והתשובות'],['remote','שלט עם מספרים, כמו קליקר'],['choose','כל משתתף בוחר']]))}</section>
-  <section class="card"><h2>סוג המשחק</h2>${sw('kosher',o.kosher,'משחק בטלפון בלבד (כשר)','במסך לא מוצגים ברקוד וקישור, ואי אפשר להצטרף מהאתר')}${sw('pickName',o.pickName,'להציע למצטרפים לבחור שם מהרשימה','כבוי: כל אחד כותב את שמו')}${sw('listOnly',o.listOnly,'כניסה מהאתר רק עם שם מהרשימה','השמות נקבעים בדף <a href="#people">משתתפים</a>')}${sw('emptySeats',o.emptySeats!==false,'כיסאות ריקים במסך הכניסה','כבוי: כיסא מופיע רק כשמישהו נכנס')}${sw('sound',o.sound,'צלילים במסך הראשי','כיבוי משתיק הכל. אפשר להחליף גם תוך כדי משחק')}${sw('bgm',o.bgm,'מנגינת רקע','כבוי: בלי מוזיקה, והצלילים נשארים')}</section>
+  <section class="card"><h2>סוג המשחק</h2>${sw('kosher',o.kosher,'משחק בטלפון בלבד (כשר)','במסך לא מוצגים ברקוד וקישור, ואי אפשר להצטרף מהאתר')}${sw('sound',o.sound,'צלילים במסך הראשי','כיבוי משתיק הכל. אפשר להחליף גם תוך כדי משחק')}${sw('bgm',o.bgm,'מנגינת רקע','כבוי: בלי מוזיקה, והצלילים נשארים')}</section>
   <section class="card"><h2>${ic('people')} קבוצות</h2>${grid(sel('teams','משחק בקבוצות',[[0,'בלי, כל אחד לעצמו'],[2,'2 קבוצות'],[3,'3 קבוצות'],[4,'4 קבוצות'],[5,'5 קבוצות'],[6,'6 קבוצות']])
       +sel('teamMode','איך משתבצים',[['auto','אוטומטית, מאוזן'],['choose','כל משתתף בוחר בטלפון שלו']])
       +sel('teamScore','ניקוד הקבוצה',[['avg','ממוצע לחבר (הוגן גם כשהגודל שונה)'],['sum','סכום הנקודות']]))}
     <div class="tnames" id="tnames"></div><div class="row" id="prerow"><button type="button" id="prebtn">${ic('people')} שיבוץ מראש: מי בכל קבוצה</button><span class="muted" id="precount"></span></div><p class="muted">מתקשרים בטלפון משובצים אוטומטית ושומעים את שם הקבוצה. בזמן משחק אפשר להעביר משתתפים ולאזן.</p></section>
   <section class="card"><h2>קצב</h2>${grid(nf('time','זמן לשאלה (שניות)',5,300)
+      +sel('ansOpen','מתי מופיעות התשובות',[['auto','יחד עם השאלה'],['click','בלחיצה, כולן יחד'],['each','בלחיצה, אחת אחת']])
       +sel('auto','מעבר אחרי חשיפת התשובה',[[0,'ידני: אני לוחץ'],[5,'אחרי 5 שניות'],[8,'אחרי 8 שניות'],[12,'אחרי 12 שניות'],[20,'אחרי 20 שניות']])
       +sel('topEvery','הצגת המובילים',[[0,'רק כשאני לוחץ'],[1,'אחרי כל שאלה'],[3,'כל 3 שאלות'],[5,'כל 5 שאלות'],[10,'כל 10 שאלות']])
-      +sel('showEvery','להציג ״מי קלע?״ (מי ענה נכון עכשיו)',[[0,'בלי'],[3,'כל 3 שאלות'],[5,'כל 5 שאלות'],[10,'כל 10 שאלות'],[15,'כל 15 שאלות'],[20,'כל 20 שאלות']])
+      )}
+    ${sw('shuffleQ',o.shuffleQ,'ערבוב סדר השאלות','בכל הפעלה השאלות יגיעו בסדר אחר')}${sw('shuffleA',o.shuffleA,'ערבוב סדר התשובות','נכון / לא נכון נשאר בסדרו')}</section>
+  <details class="adv" id="adv" ${store('bz_adv')?'open':''}><summary>${ic('gear')}<span><b>הגדרות מתקדמות</b><small>ניקוד, טלפון, פתיחים, טקס והצטרפות. ברוב המשחקים אין צורך לשנות</small></span></summary>
+  <section class="card"><h2>הצטרפות</h2>${sw('pickName',o.pickName,'להציע למצטרפים לבחור שם מהרשימה','כבוי: כל אחד כותב את שמו')}${sw('listOnly',o.listOnly,'כניסה מהאתר רק עם שם מהרשימה','השמות נקבעים בדף <a href="#people">משתתפים</a>')}${sw('emptySeats',o.emptySeats!==false,'כיסאות ריקים במסך הכניסה','כבוי: כיסא מופיע רק כשמישהו נכנס')}</section>
+  <section class="card"><h2>מהלך המשחק</h2>${grid(
+      sel('showEvery','להציג ״מי קלע?״ (מי ענה נכון עכשיו)',[[0,'בלי'],[3,'כל 3 שאלות'],[5,'כל 5 שאלות'],[10,'כל 10 שאלות'],[15,'כל 15 שאלות'],[20,'כל 20 שאלות']])
       +sel('topSec','במעבר אוטומטי, המובילים ו״מי קלע״ נשארים',[[0,'עד שאני לוחץ'],[8,'8 שניות'],[12,'12 שניות'],[20,'20 שניות']])
       +nf('topicSec','כמה שניות פתיח הנושא מוצג',2,20,.5)
       +sel('winners','בטקס הסיום',[[5,'5 המקומות הראשונים'],[3,'3 המקומות הראשונים']]))}
     <p class="muted">כשהמובילים ו״מי קלע״ חלים על אותה שאלה, מוצג רק אחד מהם, לסירוגין. למשל 5 ו-5: אחרי שאלה 5 המובילים, ואחרי שאלה 10 מי קלע.</p>
-    ${sw('shuffleQ',o.shuffleQ,'ערבוב סדר השאלות','בכל הפעלה השאלות יגיעו בסדר אחר')}${sw('shuffleA',o.shuffleA,'ערבוב סדר התשובות','נכון / לא נכון נשאר בסדרו')}</section>
+  </section>
   <section class="card"><h2>ניקוד</h2>${grid(nf('points','נקודות לתשובה נכונה',100,100000,100)+nf('jokerMult','שאלת ג׳וקר: כפול',1,10,.5))}
     ${sw('speed',o.speed,'ניקוד לפי מהירות','מי שעונה מהר מקבל יותר')}${grid(nf('speedDrop','כמה אחוזים יורדים למי שעונה ברגע האחרון',0,90,5))}
     ${sw('streak',o.streak,'בונוס רצף','תוספת על כל תשובה נכונה ברצף')}${grid(nf('streakStep','תוספת לכל שלב ברצף (נקודות)',0,10000,50)+nf('streakMax','מקסימום שלבים',1,50))}<p class="muted" id="example"></p></section>
@@ -1501,7 +1611,9 @@ function tabSettings(){
   <section class="card"><h2>פתיחים</h2>${sw('intros',o.intros,'פתיחים אוטומטיים','כיבוי מבטל את כולם. פתיח שכתבתם לשאלה מסוימת יופיע תמיד')}
     ${grid(`<label class="field">פתיח לסקר<input id="introSurvey" maxlength="60" placeholder="זמן סקר!" value="${esc(o.introSurvey)}"></label><label class="field">פתיח לג׳וקר<input id="introJoker" maxlength="60" placeholder="שאלת ג׳וקר!" value="${esc(o.introJoker)}"></label>`+nf('introSec','כמה שניות הפתיח מוצג',1,20,.5))}
     ${sw('introMedia',o.introMedia,'פתיח לחידת תמונה, וידאו ושמע','לפני כל שאלה שיש בה קובץ')}${grid([['introImage','תמונה','חידת תמונה!'],['introVideo','וידאו','חידת וידאו!'],['introAudio','שמע','חידת שמע!']].map(([id,t,d])=>`<label class="field">פתיח לחידת ${t}<input id="${id}" maxlength="60" placeholder="${d}" value="${esc(o[id])}"></label>`).join(''))}</section>
+  </details>
   <p class="muted">שינויים נשמרים ומתעדכנים מייד, גם במשחק שכבר פתוח.</p>`;
+  $('#adv').ontoggle=e=>store('bz_adv',e.target.open?'1':'');
   const example=()=>{const hi=o.points,lo=o.speed?Math.round(o.points*(1-o.speedDrop/100)):o.points;$('#example').textContent=`לדוגמה: תשובה נכונה שווה ${hi===lo?hi:`בין ${lo} ל-${hi}`} נקודות${o.streak?`, ועוד עד ${o.streakStep*o.streakMax} על רצף`:''}.`;};
   example();
   // שמות הקבוצות: שדה לכל קבוצה, עם הצבע שלה
@@ -1516,7 +1628,7 @@ function tabSettings(){
     if(k==='teams'){names();pre();}example();changed();};
 }
 function tabPlay(){
-  const bad=Q.rows.filter(problem).length,ok=qTotal()-Q.rows.filter(r=>!isTopic(r)&&problem(r)).length;
+  const bad=Q.rows.filter(problem).length,ok=qTotal()-Q.rows.filter(r=>isQ(r)&&problem(r)).length;
   $('#tab').innerHTML=`<section class="card empty"><h2>${ok?'המשחק מוכן':'קודם מוסיפים שאלות'}</h2><p class="muted">${ok} שאלות תקינות${bad?` · ${bad} שאלות חסרות ולא ישתתפו`:''}</p><button class="primary big" id="go" ${ok?'':'disabled'}>${ic('play')} פתיחת משחק וקבלת קוד</button></section>
     <div class="steps"><div><span class="num">1</span>פותחים את המסך הראשי במקרן</div><div><span class="num">2</span>משתתפים נכנסים לאתר ומקישים קוד, או מחייגים ${esc(me.phone)}</div><div><span class="num">3</span>לוחצים רווח כדי להתקדם</div></div>`;
   $('#go').onclick=()=>launch(Q.id);
@@ -1636,7 +1748,7 @@ function settings(){
     <section class="card"><h2>המסך הראשי</h2>${sw('noButtons',s.noButtons,'מסך הקרנה בלי כפתורים','הכל נשלט מהאזור האישי (מקשי המקלדת עדיין עובדים)')}${sw('showPhone',s.showPhone,'להציג את מספר הטלפון על המסך','')}</section>
     <section class="card"><h2>מוזיקת רקע</h2><label class="field" style="max-width:340px">המנגינות המובנות<select id="musicStyle">${[['calm','רגועה (אקורדים ופעמונים)'],['lively','קצבית (כמו בגרסה הקודמת)'],['off','כבויה']].map(([v,t])=>`<option value="${v}" ${(s.musicStyle||'calm')===v?'selected':''}>${t}</option>`).join('')}</select></label>
       <p class="muted" style="margin-top:12px">אפשר לשים מוזיקה אמיתית לכל חלק: קובץ מהמחשב (נשמר במחשב הזה) או קישור ישיר ל-mp3.</p>
-      ${[['lobby','המתנה'],['think','זמן לענות'],['top','מובילים ו״מי קלע״'],['cer','טקס הסיום, בזמן ההכרזות'],['win','אחרי ההכרזה על המנצח']].map(([k,t])=>{const v=s.music?.[k]||'';return`<div class="music"><b>${t}</b><input data-mu="${k}" name="music-${k}" dir="ltr" autocomplete="off" data-lpignore="true" data-1p-ignore placeholder="https://....mp3" value="${esc(v)}" ${v.startsWith('local:')?'readonly':''}><label class="btn">${ic('file')} קובץ<input type="file" accept="audio/*" data-muf="${k}" hidden></label><button type="button" class="icon" data-mux="${k}" title="חזרה למנגינה המובנית" aria-label="הסרה" ${v?'':'disabled'}>${ic('x')}</button></div>`;}).join('')}</section>
+      ${[['lobby','המתנה'],['start','פתיחה (הספירה לאחור)'],['stage','בין לבין: נושאים, פתיחים ושקופיות'],['think','זמן לענות'],['top','מובילים ו״מי קלע״'],['cer','טקס הסיום, בזמן ההכרזות'],['win','אחרי ההכרזה על המנצח']].map(([k,t])=>{const v=s.music?.[k]||'';return`<div class="music"><b>${t}</b><input data-mu="${k}" name="music-${k}" dir="ltr" autocomplete="off" data-lpignore="true" data-1p-ignore placeholder="https://....mp3" value="${esc(v)}" ${v.startsWith('local:')?'readonly':''}><label class="btn">${ic('file')} קובץ<input type="file" accept="audio/*" data-muf="${k}" hidden></label><button type="button" class="icon" data-mux="${k}" title="חזרה למנגינה המובנית" aria-label="הסרה" ${v?'':'disabled'}>${ic('x')}</button></div>`;}).join('')}</section>
     ${me.admin?`<details class="card adv"><summary><b>הגדרות מתקדמות (מנהל)</b></summary>
       <div class="row" style="gap:14px;margin-top:14px;align-items:flex-end"><label class="field" style="max-width:260px">מספר הטלפון שמוצג<input id="phone" autocomplete="off" dir="ltr" inputmode="tel" placeholder="${esc(me.sharedPhone)}" value="${esc(s.phone||'')}"></label>
       <label class="field" style="max-width:260px">זיכוי זמן למתקשרים (שניות)<input id="lag" type="number" min="0" max="5" step="0.5" value="${s.lag}"></label></div>
@@ -1690,8 +1802,8 @@ function drawLive(){
     $('#copy').onclick=()=>navigator.clipboard.writeText(screenUrl()).then(()=>say('הקישור הועתק. מי שמחזיק בו יכול לשלוט במשחק הזה'),()=>say(screenUrl()));
   }
   $('#lv').classList.toggle('compact',!!store('bz_compact'));document.body.classList.toggle('lvc',!!store('bz_compact'));livePlayer(L);
-  const label={lobby:'ממתינים למשתתפים',ready:'ספירה לאחור',topic:'פתיח לנושא',intro:'פתיח',media:'תמונה / סרטון',question:'שאלה פתוחה',reveal:L.view==='top'?'מוצגים המובילים':L.view==='spot'?'מוצג מי קלע':'מוצגת התשובה',end:'המשחק הסתיים'}[L.phase];
-  const [next,hint]={lobby:['התחלת המשחק','ספירה לאחור והשאלה הראשונה'],ready:['מתחילים…',''],topic:['להמשיך','לדלג על פתיח הנושא'],intro:['לשאלה','לדלג על הפתיח'],media:['לתשובות','לדלג אל התשובות'],question:['חשיפת התשובה','לסגור את ההצבעה עכשיו'],
+  const label={lobby:'ממתינים למשתתפים',ready:'ספירה לאחור',topic:'פתיח לנושא',intro:'פתיח',slide:'שקופית',read:'השאלה מוצגת',media:'תמונה / סרטון',question:'שאלה פתוחה',reveal:L.view==='top'?'מוצגים המובילים':L.view==='spot'?'מוצג מי קלע':'מוצגת התשובה',end:'המשחק הסתיים'}[L.phase];
+  const [next,hint]={lobby:['התחלת המשחק','ספירה לאחור והשאלה הראשונה'],ready:['מתחילים…',''],topic:['להמשיך','לדלג על פתיח הנושא'],slide:['להמשיך',L.slide?esc(String(L.slide.title||'').slice(0,40)):''],read:[L.opts?.ansOpen==='each'?'התשובה הבאה':'לפתוח תשובות',L.current?`${L.shown} מתוך ${L.current.options.length} פתוחות`:''],intro:['לשאלה','לדלג על הפתיח'],media:['לתשובות','לדלג אל התשובות'],question:['חשיפת התשובה','לסגור את ההצבעה עכשיו'],
     reveal:L.i+1<L.total?['לשאלה הבאה',`שאלה ${L.i+2} מתוך ${L.total}`]:['לטקס המנצחים','הכרזה על המקומות'],end:['המשחק הסתיים','']}[L.phase];
   const on=L.players.filter(p=>!p.off).length,done=L.players.filter(p=>p.done&&!p.off).length;
   put('#rooms',me.rooms.length>1?`<div class="row">${me.rooms.map(r=>`<button class="${r.code===roomCode?'primary':''}" data-room="${r.code}">${esc(r.title)} · ${r.code}</button>`).join('')}</div>`:'',el=>$$('[data-room]',el).forEach(b=>b.onclick=()=>{roomCode=b.dataset.room;live();}));
@@ -1799,9 +1911,10 @@ function goAsked(n){
 // סרגל הנגינה של הסרטון / שמע. נבנה פעם אחת לכל שאלה, כדי שאפשר יהיה לגרור בנוחות
 let seeking=false;
 function livePlayer(L){
-  const box=$('#lplayer'),q=L.current;if(!box)return;
-  if(!q||!(q.video||q.audio)||!['media','question','reveal'].includes(L.phase)){box.innerHTML='';box.dataset.k='';return;}
-  const key=L.code+'_'+L.i;
+  const box=$('#lplayer');let q=L.current;if(!box)return;
+  if(L.phase==='slide')q=L.slide;
+  if(!q||!(q.video||q.audio)||!['slide','media','question','reveal'].includes(L.phase)){box.innerHTML='';box.dataset.k='';return;}
+  const key=L.code+'_'+L.i+'_'+(L.slide?.title||'')+L.phase.replace(/media|question|reveal/,'q');
   if(box.dataset.k!==key){box.dataset.k=key;seeking=false;
     box.innerHTML=`<div class="lplayer"><button type="button" class="icon primary" data-p="toggle" title="ניגון / עצירה"></button><button type="button" class="icon" data-p="restart" title="מההתחלה">${ic('redo')}</button><time data-a></time><input type="range" step="0.1" aria-label="מיקום בקטע"><time data-b></time></div>`;
     $$('[data-p]',box).forEach(b=>b.onclick=()=>{b.blur();act('media',{act:b.dataset.p});});
